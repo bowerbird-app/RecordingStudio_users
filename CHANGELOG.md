@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.44.0] - 2026-11-30
+
+### Changed
+
+- The Users admin screen date range uses the FlatPack date range picker and defaults to Last 4 weeks (28 days ending today) when the range is missing or blank. An explicit preset or custom start and end still filters to that range.
+
+### Upgrade notes
+
+- Bump to `0.44.0`. No Users migration. Authorization is unchanged.
+- The Users admin screen no longer opens on the last 30 days. A visit with no date params, or with a blank range, shows the last 4 weeks. Pass `start_date` and `end_date`, or `date_range_preset`, to choose another range.
+
 ## [0.43.2] - 2026-11-27
 
 ### Fixed

@@ -4,6 +4,18 @@ require "recording_studio_admin"
 
 module RecordingStudioUser
   module Admin
+    # One date-range filter for every admin screen. A missing or blank range
+    # is Last 4 weeks (28 days ending today). FlatPack's date range picker
+    # already offers that preset, so the field shows it as selected. An
+    # explicit preset or start and end still wins.
+    module DateRangeFilter
+      DEFAULT_PRESET = :last_4_weeks
+
+      def date_range_filter(field:)
+        filter :date_range, field: field, default: DEFAULT_PRESET
+      end
+    end
+
     class UsersSection < RecordingStudioAdmin::Section
       key "users"
       icon :user_group
@@ -19,13 +31,15 @@ module RecordingStudioUser
     end
 
     class UsersScreen < RecordingStudioAdmin::Screen
+      extend DateRangeFilter
+
       key "recording_studio_users"
       icon :user_group
       title "Users"
       subtitle "Review sitewide user accounts"
       blast_radius :site
       query { |_context| RecordingStudioUser.config.user_class.order(created_at: :desc) }
-      filter :date_range, field: :created_at, default: :last_30_days
+      date_range_filter field: :created_at
       filter :group_by, values: %i[day week month], default: :day
 
       chart do

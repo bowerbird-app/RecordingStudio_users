@@ -1,5 +1,9 @@
 # Upgrading
 
+## 0.44.0
+
+Bump to `0.44.0`. No Users migration. Authorization is unchanged. The Users admin screen date range defaults to Last 4 weeks (28 days ending today) when `start_date` and `end_date` are missing or blank. Pass those params, or `date_range_preset`, to choose another range.
+
 ## 0.43.2
 
 Bump to `0.43.2`. No Users migration. Authorization is unchanged. `McpCopy.tool_names(api: :operations)` now matches the metrics that actually registered. When the users table or `confirmed_at` is missing, the list omits `users-confirmation`. Hosts that splat that list on an operations MCP server do not need a code change.

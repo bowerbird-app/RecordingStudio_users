@@ -206,6 +206,78 @@ class AdminUsersTest < ActionDispatch::IntegrationTest
     refute_includes admin_definitions, "can_access?"
   end
 
+  test "a missing date range defaults to the last 4 weeks" do
+    window = last_4_weeks_window
+    recent = create_user("recent-#{SecureRandom.hex(4)}@example.com", created_at: Time.current)
+    on_first_day = create_user(
+      "edge-#{SecureRandom.hex(4)}@example.com",
+      created_at: window.begin.in_time_zone.change(hour: 12)
+    )
+    before_window = create_user(
+      "old-#{SecureRandom.hex(4)}@example.com",
+      created_at: (window.begin - 1).in_time_zone.change(hour: 12)
+    )
+    sign_in @admin
+    bootstrap_owner_access!(@admin, @admin_recording)
+
+    get "/admin/screens/recording_studio_users/table"
+
+    assert_response :success
+    assert_includes response.body, recent.email
+    assert_includes response.body, on_first_day.email
+    refute_includes response.body, before_window.email
+
+    get "/admin/screens/recording_studio_users/table", params: { start_date: "", end_date: "" }
+
+    assert_response :success
+    assert_includes response.body, recent.email
+    refute_includes response.body, before_window.email
+  end
+
+  test "an explicit date range overrides the last 4 weeks default" do
+    window = last_4_weeks_window
+    recent = create_user("kept-#{SecureRandom.hex(4)}@example.com", created_at: Time.current)
+    outside = create_user(
+      "picked-#{SecureRandom.hex(4)}@example.com",
+      created_at: (window.begin - 10).in_time_zone.change(hour: 12)
+    )
+    day = (window.begin - 10)
+    sign_in @admin
+    bootstrap_owner_access!(@admin, @admin_recording)
+
+    get "/admin/screens/recording_studio_users/table", params: {
+      start_date: day.iso8601,
+      end_date: day.iso8601
+    }
+
+    assert_response :success
+    assert_includes response.body, outside.email
+    refute_includes response.body, recent.email
+
+    get "/admin/screens/recording_studio_users/table", params: { date_range_preset: "today" }
+
+    assert_response :success
+    assert_includes response.body, recent.email
+    refute_includes response.body, outside.email
+  end
+
+  test "the last 4 weeks preset is selected when no range is given" do
+    window = last_4_weeks_window
+    sign_in @admin
+    bootstrap_owner_access!(@admin, @admin_recording)
+
+    get "/admin/screens/recording_studio_users"
+
+    assert_response :success
+    assert_equal Date.current, window.end
+    assert_equal 28, (window.end - window.begin).to_i + 1
+    assert_select "input[name='start_date'][value='#{window.begin.iso8601}']"
+    assert_select "input[name='end_date'][value='#{window.end.iso8601}']"
+    assert_select "input[name='date_range_preset'][value='last_4_weeks']"
+    assert_select "input[value='Last 4 weeks']"
+    assert_select "[data-flat-pack-date-picker-preset='last_4_weeks']"
+  end
+
   test "the gem does not add an outer card around the admin screen" do
     sign_in @admin
     bootstrap_owner_access!(@admin, @admin_recording)
@@ -220,6 +292,14 @@ class AdminUsersTest < ActionDispatch::IntegrationTest
   end
 
   private
+
+  def last_4_weeks_window
+    period = RecordingStudioAdmin::Period.from_preset_key(
+      RecordingStudioUser::Admin::DateRangeFilter::DEFAULT_PRESET,
+      reference_date: Date.current
+    )
+    period.start_date..period.end_date
+  end
 
   def create_user(email, created_at: nil)
     user = User.new(
