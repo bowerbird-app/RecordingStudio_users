@@ -30,9 +30,10 @@ module RecordingStudioUser
       def create_password
         email = sign_in_params[:email]
         user = resource_class.find_for_database_authentication(email: email)
-        unless password_attempt_allowed?(:sign_in, email) && password_sign_in_allowed?(user)
-          return render_password_failure(I18n.t("recording_studio_user.auth.email_or_password_mismatch"))
+        unless password_attempt_allowed?(:sign_in, email)
+          return render_password_failure(I18n.t("recording_studio_user.auth.too_many_attempts"))
         end
+        return render_password_failure(password_sign_in_refusal_message(user)) unless password_sign_in_allowed?(user)
 
         Services::AccountLockout.reset_password!(user)
         finish_sign_in!(user)

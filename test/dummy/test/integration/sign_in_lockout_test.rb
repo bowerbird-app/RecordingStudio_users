@@ -364,14 +364,14 @@ class SignInLockoutTest < ActionDispatch::IntegrationTest
   test "password lockout matches a wrong password, emails once, and unlocks" do
     email = "password-lock-#{SecureRandom.hex(4)}@example.com"
     user = password_user(email)
-    mismatch = I18n.t("recording_studio_user.auth.email_or_password_mismatch")
+    later = I18n.t("recording_studio_user.auth.too_many_attempts")
 
     2.times { post_sign_in(email: email, password: "not-the-password") }
     refute RecordingStudioUser::Services::AccountLockout.locked?(user, :password)
     ActionMailer::Base.deliveries.clear
 
     post_sign_in(email: email, password: "not-the-password")
-    assert_password_mismatch(mismatch)
+    assert_too_many_attempts(later)
     assert_equal 1, lock_mails("password").size
 
     post_sign_in(email: email, password: "not-the-password")
@@ -380,7 +380,7 @@ class SignInLockoutTest < ActionDispatch::IntegrationTest
     correct = page_signature
 
     assert_equal wrong, correct
-    assert_password_mismatch(mismatch)
+    assert_too_many_attempts(later)
     assert_equal 1, lock_mails("password").size
     assert_lock_mail("password")
 
@@ -598,6 +598,13 @@ class SignInLockoutTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity
     assert_equal message, flash[:alert]
     refute_match(/locked|too many/i, response.body)
+  end
+
+  def assert_too_many_attempts(message)
+    assert_response :unprocessable_entity
+    assert_equal message, flash[:alert]
+    assert_includes response.body, message
+    refute_equal I18n.t("recording_studio_user.auth.email_or_password_mismatch"), flash[:alert]
   end
 
   def page_signature

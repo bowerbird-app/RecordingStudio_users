@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.44.0] - 2026-11-30
+
+### Changed
+
+- Password sign-in that is over the cache rate limit, or paused by account lockout, shows `too_many_attempts` ("Too many attempts. Please try again later.") instead of `email_or_password_mismatch`. Thresholds, windows, and keys are unchanged. A wrong password that is not over the limit still shows the mismatch notice for a known address, an unknown address, and an OTP-only account. A request over the email or IP limit shows the later-try notice for a known address and an unknown address. Password reset still uses the send-instructions notice when over the limit. Code verify still uses `verify.invalid_code` while a code pause is active. This is not Devise lockable.
+
+### Upgrade notes
+
+- Bump to `0.44.0`. No Users migration. Hosts that assert on `email_or_password_mismatch` for a throttled or lockout-paused password sign-in should expect `too_many_attempts` instead. Hosts that translate `recording_studio_user.auth` need the new `too_many_attempts` key.
+
 ## [0.43.2] - 2026-11-27
 
 ### Fixed

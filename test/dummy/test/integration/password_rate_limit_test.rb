@@ -26,10 +26,11 @@ class PasswordRateLimitTest < ActionDispatch::IntegrationTest
     Devise.paranoid = @original_paranoid
   end
 
-  test "sign-in throttles per email and answers with the mismatch notice" do
+  test "sign-in throttles per email and answers with the later-try notice" do
     email = "rate-sign-in-#{SecureRandom.hex(4)}@example.com"
     create_password_user!(email)
     mismatch = I18n.t("recording_studio_user.auth.email_or_password_mismatch")
+    later = I18n.t("recording_studio_user.auth.too_many_attempts")
 
     5.times do
       post_sign_in(email: email, password: "not-the-password", ip: "203.0.113.30")
@@ -37,7 +38,7 @@ class PasswordRateLimitTest < ActionDispatch::IntegrationTest
     end
 
     post_sign_in(email: email, password: "Password123!", ip: "203.0.113.30")
-    assert_password_mismatch(mismatch)
+    assert_too_many_attempts(later)
 
     other = "other-rate-#{SecureRandom.hex(4)}@example.com"
     create_password_user!(other)
@@ -53,12 +54,13 @@ class PasswordRateLimitTest < ActionDispatch::IntegrationTest
     create_password_user!(first)
     create_password_user!(second)
     mismatch = I18n.t("recording_studio_user.auth.email_or_password_mismatch")
+    later = I18n.t("recording_studio_user.auth.too_many_attempts")
 
     post_sign_in(email: first, password: "not-the-password", ip: "203.0.113.31")
     assert_password_mismatch(mismatch)
 
     post_sign_in(email: second, password: "Password123!", ip: "203.0.113.31")
-    assert_password_mismatch(mismatch)
+    assert_too_many_attempts(later)
 
     post_sign_in(email: second, password: "Password123!", ip: "203.0.113.32")
     assert_redirected_to root_path
@@ -98,6 +100,7 @@ class PasswordRateLimitTest < ActionDispatch::IntegrationTest
       unknown = "rate-unknown-#{paranoid}-#{SecureRandom.hex(3)}@example.com"
       create_password_user!(known)
       mismatch = I18n.t("recording_studio_user.auth.email_or_password_mismatch")
+      later = I18n.t("recording_studio_user.auth.too_many_attempts")
       notice = I18n.t("devise.passwords.send_instructions")
       ip = paranoid ? "203.0.113.50" : "203.0.113.51"
 
@@ -128,7 +131,7 @@ class PasswordRateLimitTest < ActionDispatch::IntegrationTest
       post_sign_in(email: unknown, password: "Password123!", ip: "203.0.113.61")
       post_sign_in(email: unknown, password: "Password123!", ip: "203.0.113.62")
       assert_equal throttled_known_sign_in, [response.status, flash[:alert]]
-      assert_equal mismatch, flash[:alert]
+      assert_equal later, flash[:alert]
 
       sign_out :user
       ActionMailer::Base.deliveries.clear
@@ -183,6 +186,13 @@ class PasswordRateLimitTest < ActionDispatch::IntegrationTest
     assert_equal message, flash[:alert]
     assert_includes response.body, message
     refute_match(/too many|try again later|locked/i, response.body)
+  end
+
+  def assert_too_many_attempts(message)
+    assert_response :unprocessable_entity
+    assert_equal message, flash[:alert]
+    assert_includes response.body, message
+    refute_equal I18n.t("recording_studio_user.auth.email_or_password_mismatch"), flash[:alert]
   end
 
   def assert_neutral_reset(notice)
