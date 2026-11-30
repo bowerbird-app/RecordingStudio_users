@@ -1,5 +1,11 @@
 # Upgrading
 
+## 0.44.0
+
+Bump to `0.44.0`. No Users migration. Password sign-in, reset, OAuth, and one-time codes keep the same limits and keys.
+
+A password sign-in over the email or IP cache limit, or paused by password lockout, shows `recording_studio_user.auth.too_many_attempts`. The same later-try notice is used for a known address and an unknown address when the cache limit is spent. A wrong password that is not over those limits still shows `email_or_password_mismatch` for a known address, an unknown address, and an OTP-only account. Password reset still shows the send-instructions notice when over the limit. Translate `too_many_attempts` in each locale you offer.
+
 ## 0.43.2
 
 Bump to `0.43.2`. No Users migration. Authorization is unchanged. `McpCopy.tool_names(api: :operations)` now matches the metrics that actually registered. When the users table or `confirmed_at` is missing, the list omits `users-confirmation`. Hosts that splat that list on an operations MCP server do not need a code change.

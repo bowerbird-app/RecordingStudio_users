@@ -55,6 +55,7 @@ en:
       enter_email: Enter your email to continue.
       start_with_email: Start with your email.
       email_or_password_mismatch: Email or password did not match.
+      too_many_attempts: Too many attempts. Please try again later.
       otp_account_password: This account signs in with email codes.
       otp_account_reset: This account signs in with email codes. Use Email OTP on the sign-in page.
       eligible_code_sent: If an eligible account exists, we sent a code.
