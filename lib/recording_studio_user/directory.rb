@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require_relative "pending_profile"
 require_relative "unconfirmed_user"
 
 module RecordingStudioUser
@@ -40,10 +41,14 @@ module RecordingStudioUser
       user = nil
       ActiveRecord::Base.transaction do
         user = create_devise_user!(email, password, confirmation, attributes, confirm: confirm)
-        # The new user is the writer when the caller does not pass one. OmniAuth
-        # sign-up has no signed-in Current.actor, and Recording Studio 6.5+
-        # rejects that write. An explicit actor (staff API create) is kept.
-        record_profile!(user, actor: actor || user, **profile_attrs)
+        if confirm
+          # The new user is the writer when the caller does not pass one. OmniAuth
+          # sign-up has no signed-in Current.actor, and Recording Studio 6.5+
+          # rejects that write. An explicit actor (staff API create) is kept.
+          record_profile!(user, actor: actor || user, **profile_attrs)
+        else
+          PendingProfile.store!(user, profile_attrs)
+        end
       end
       user
     end
@@ -108,7 +113,17 @@ module RecordingStudioUser
     end
     private_class_method :create_people_root!
 
+    def ensure_profile_owner!(user)
+      recording = profile_recording_for(user)
+      return if recording.nil?
+      return if ProfileAccess.authorized?(user, recording, role: :admin)
+
+      bootstrap_profile_owner!(user, recording)
+    end
+
     def bootstrap_profile_owner!(user, recording)
+      return unless RecordingStudioUser.access_eligible?(user)
+
       result = RecordingStudioAccessible.bootstrap_owner_access!(
         recording: recording,
         actor: user

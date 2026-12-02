@@ -26,7 +26,8 @@ module RecordingStudioUser
         "add_open_otp_challenge_index" => "add_open_otp_challenge_index.rb.tt",
         "create_recording_studio_user_sign_in_lockouts" => "create_recording_studio_user_sign_in_lockouts.rb.tt",
         "create_recording_studio_user_sign_in_links" => "create_recording_studio_user_sign_in_links.rb.tt",
-        "allow_blank_profile_surname_and_time_zone" => "allow_blank_profile_surname_and_time_zone.rb.tt"
+        "allow_blank_profile_surname_and_time_zone" => "allow_blank_profile_surname_and_time_zone.rb.tt",
+        "add_pending_profile_attributes_to_users" => "add_pending_profile_attributes_to_users.rb.tt"
       }.freeze
 
       def copy_migrations

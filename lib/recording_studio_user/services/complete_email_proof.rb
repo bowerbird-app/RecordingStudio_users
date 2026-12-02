@@ -55,7 +55,10 @@ module RecordingStudioUser
       end
 
       def write_profile_if_missing!
-        return if RecordingStudioUser.profile_for(@user).present?
+        if RecordingStudioUser.profile_for(@user).present?
+          Directory.ensure_profile_owner!(@user)
+          return
+        end
 
         first_name = @profile_attributes[:first_name].to_s.strip.presence
         return if first_name.blank?

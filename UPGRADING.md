@@ -1,5 +1,13 @@
 # Upgrading
 
+## 0.45.0
+
+Bump to `0.45.0`. Run `bin/rails generate recording_studio_user:migrations` and `bin/rails db:migrate`. That adds nullable jsonb `users.pending_profile_attributes`. No other Users table changes.
+
+`RecordingStudioUser.access_eligible?` is true for a confirmed user and for every actor that is not the configured user class. The engine installs it as `RecordingStudioAccessible.configuration.access_actor_eligible` unless the host already assigned that hook. A later `config.after_initialize` assignment replaces it. Requires `recording_studio_accessible` `>= 0.64.0`.
+
+`create_user!(confirm: false)` and public password sign-up store the profile fields on the user and create the Profile plus the owner grant only after the email code confirms the account. `confirm: true` still creates the Profile immediately. An unconfirmed user gets no grant, access request, invitation acceptance, or owner bootstrap. An invite to that email is an email invitation.
+
 ## 0.44.0
 
 Bump to `0.44.0`. No Users migration. Authorization is unchanged. The Users admin screen date range defaults to Last 4 weeks (28 days ending today) when `start_date` and `end_date` are missing or blank. Pass those params, or `date_range_preset`, to choose another range.

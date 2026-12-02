@@ -14,7 +14,7 @@ class OtpAuthFlowTest < ActionDispatch::IntegrationTest
 
   # --- Happy paths ---
 
-  test "password registration stores registered_with password and creates profile" do
+  test "password registration stores registered_with password and creates the profile after confirmation" do
     email = "password-reg-#{SecureRandom.hex(4)}@example.com"
 
     assert_difference -> { User.count }, +1 do
@@ -25,13 +25,16 @@ class OtpAuthFlowTest < ActionDispatch::IntegrationTest
 
     user = User.find_by!(email: email)
     assert user.registered_with_password?
-    assert RecordingStudioUser.profile_for(user)
+    assert_nil RecordingStudioUser.profile_for(user)
+    assert user.pending_profile_attributes.present?
     refute user.confirmed?
     assert_redirected_to verify_user_registration_path
 
     confirm_password_signup_code!
     assert_redirected_to root_path
     assert user.reload.confirmed?
+    assert RecordingStudioUser.profile_for(user)
+    assert_nil user.pending_profile_attributes
     assert user.valid_password?("Password123!")
 
     sign_out_user!
@@ -667,6 +670,47 @@ class OtpAuthFlowTest < ActionDispatch::IntegrationTest
         Rake::Task["recording_studio_user:cleanup_otp"].invoke
       end
     end
+  ensure
+    Rake::Task["recording_studio_user:cleanup_otp"].reenable
+  end
+
+  test "cleanup task deletes abandoned unconfirmed password users" do
+    Rails.application.load_tasks unless Rake::Task.task_defined?("recording_studio_user:cleanup_otp")
+
+    abandoned = RecordingStudioUser.create_user!(
+      email: "cleanup-password-#{SecureRandom.hex(4)}@example.com",
+      password: "Password123!",
+      first_name: "Old",
+      last_name: "Signup",
+      time_zone: "UTC",
+      confirm: false
+    )
+    fresh = RecordingStudioUser.create_user!(
+      email: "cleanup-fresh-#{SecureRandom.hex(4)}@example.com",
+      password: "Password123!",
+      first_name: "New",
+      last_name: "Signup",
+      time_zone: "UTC",
+      confirm: false
+    )
+    confirmed = RecordingStudioUser.create_user!(
+      email: "cleanup-kept-#{SecureRandom.hex(4)}@example.com",
+      password: "Password123!",
+      first_name: "Kept",
+      last_name: "Signup",
+      time_zone: "UTC",
+      confirm: true
+    )
+    abandoned.update_column(:created_at, 8.days.ago)
+    confirmed.update_column(:created_at, 8.days.ago)
+
+    assert_difference -> { User.where(id: abandoned.id).count }, -1 do
+      Rake::Task["recording_studio_user:cleanup_otp"].invoke
+    end
+
+    assert User.exists?(fresh.id)
+    assert User.exists?(confirmed.id)
+    assert RecordingStudioUser.profile_for(confirmed)
   ensure
     Rake::Task["recording_studio_user:cleanup_otp"].reenable
   end

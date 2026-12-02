@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 namespace :recording_studio_user do
-  desc "Expire OTP challenges and clean up abandoned unconfirmed OTP users"
+  desc "Expire OTP challenges and clean up abandoned unconfirmed OTP and password users"
   task cleanup_otp: :environment do
     RecordingStudioUser::OtpChallenge.where("expires_at <= ?", Time.current).find_each do |challenge|
       challenge.revoke! unless challenge.consumed?
@@ -14,7 +14,7 @@ namespace :recording_studio_user do
 
     retention = RecordingStudioUser.config.unconfirmed_user_retention.ago
     user_class = RecordingStudioUser.config.user_class
-    user_class.where(registered_with: "otp", confirmed_at: nil)
+    user_class.where(registered_with: %w[otp password], confirmed_at: nil)
               .where("created_at < ?", retention)
               .find_each do |user|
       if defined?(RecordingStudioNotifications)

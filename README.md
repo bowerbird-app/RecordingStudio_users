@@ -17,7 +17,7 @@ Add the engine to the host application's Gemfile:
 gem "recording_studio_user"
 ```
 
-`recording_studio` (>= 6.1.0), `recording_studio_accessible` (~> 0.11), `recording_studio_attachable` (~> 0.7), `recording_studio_admin` (~> 2.0), `recording_studio_metrics` (>= 0.3, < 1.0), `recording_studio_cache` (>= 0.5, < 1), `flat_pack` (>= 0.1.328), `view_component` (>= 4.14, < 5), `devise`, the supported OmniAuth strategies, and `omniauth-rails_csrf_protection` (~> 2.0) are runtime dependencies. Development pins Recording Studio `v7.8.0`, FlatPack `v0.2.0`, Accessible `v0.58.0`, Admin `v2.20.0`, API `v1.21.2`, Attachable `v0.34.0`, Cache `v0.8.0`, Icons `v0.5.0`, Logs `v0.9.0`, Metrics `v0.10.0`, Moveable `v6.1.0`, and Trashable `v1.3.0`. The public `recording_studio_cache` requirement is `>= 0.5, < 1`. Admin and Accessible need `recording_studio_trashable` (`require: false`) for kept-SQL helpers. This gem enables Accessible and Attachable on Profile only. It does not enable either on People. Grants go through `bootstrap_owner_access!` / `grant_access` (`RecordingStudio::Access` is readonly). Attachable 0.22 registers `RecordingStudioAttachable::Attachment` only. Do not register `Library` or `Placement`.
+`recording_studio` (>= 6.1.0), `recording_studio_accessible` (>= 0.64.0, < 1), `recording_studio_attachable` (~> 0.7), `recording_studio_admin` (~> 2.0), `recording_studio_metrics` (>= 0.3, < 1.0), `recording_studio_cache` (>= 0.5, < 1), `flat_pack` (>= 0.1.328), `view_component` (>= 4.14, < 5), `devise`, the supported OmniAuth strategies, and `omniauth-rails_csrf_protection` (~> 2.0) are runtime dependencies. Development pins Recording Studio `v7.8.0`, FlatPack `v0.2.0`, Accessible `v0.64.0`, Admin `v2.20.0`, API `v1.21.2`, Attachable `v0.34.0`, Cache `v0.8.0`, Icons `v0.5.0`, Logs `v0.9.0`, Metrics `v0.10.0`, Moveable `v6.1.0`, and Trashable `v1.3.0`. The public `recording_studio_cache` requirement is `>= 0.5, < 1`. Admin and Accessible need `recording_studio_trashable` (`require: false`) for kept-SQL helpers. This gem enables Accessible and Attachable on Profile only. It does not enable either on People. Grants go through `bootstrap_owner_access!` / `grant_access` (`RecordingStudio::Access` is readonly). Attachable 0.22 registers `RecordingStudioAttachable::Attachment` only. Do not register `Library` or `Placement`.
 
 The host remains responsible for its existing User and Devise setup, Active Storage, and the Attachable mount.
 
@@ -148,9 +148,11 @@ end
 
 Password sign-up always asks for an email code before the account is confirmed. The old `password_registration_confirmation` setting is gone, and assigning it raises. The password from that sign-up stays only for the browser that set it, and only when that same browser enters the code. Any other confirmation clears the password and any remembered sign-in. A password set after the account is confirmed stays. An unconfirmed account cannot sign in with a password. The password sign-in screen can email a confirmation code instead. When login codes are off, that button does not email a login code to a confirmed account, and an unknown address gets the same notice. The confirmation email is queued after the signup transaction commits. A failure while saving the account still rolls the account back.
 
+The Profile is not created at password sign-up. `first_name`, `last_name`, `time_zone`, and `additional_profile_attributes` are stored on `users.pending_profile_attributes` (jsonb). When the email code confirms the account, that hash becomes the Profile, owner access is bootstrapped as that user, and the column is cleared, in one transaction. A failure rolls the confirmation back and leaves the pending hash. The public form does not ask for a name; omitted names use the email local-part defaults when the Profile is created. Submitted name fields are kept as submitted. `create_user!(confirm: true)` and connected-account create still record the Profile immediately.
+
 Password sign-up routes are not drawn when `primary_login_type` is `:otp`, or when `registration_authentication_methods` does not include `:password`. Password sign-in stays for accounts that already have a password.
 
-`Directory.create_user!` leaves the account unconfirmed unless the caller passes `confirm: true`. Staff create and connected-account create pass `confirm: true`. Public sign-up does not use that flag.
+`Directory.create_user!` leaves the account unconfirmed unless the caller passes `confirm: true`. Staff create and connected-account create pass `confirm: true` and record the Profile in that call. `confirm: false` stores the profile fields on `pending_profile_attributes` and does not record a Profile. Public sign-up does not use that flag; it stores the same pending hash and records the Profile when the code is confirmed.
 
 `auth_logo` nominates the Site Settings mark on those unsigned screens:
 
@@ -488,7 +490,7 @@ acceptance inside one of these hooks.
 
 ## User contract
 
-The configured `user_class_name` must name the existing, Devise-compatible Active Record class returned by `current_user`. It must use the host's UUID primary key and provide `email`, password digest, and timestamps. It must **not** store `first_name`, `last_name`, `time_zone`, or `additional_profile_attributes` — those belong on Profile.
+The configured `user_class_name` must name the existing, Devise-compatible Active Record class returned by `current_user`. It must use the host's UUID primary key and provide `email`, password digest, and timestamps. It must **not** store `first_name`, `last_name`, `time_zone`, or `additional_profile_attributes` — those belong on Profile. It does store `pending_profile_attributes`, a nullable jsonb column that holds those fields until a password sign-up is confirmed. Run the Users migrations generator to add it.
 
 ## People and Profile
 
@@ -524,7 +526,8 @@ user = RecordingStudioUser.create_user!(
   password: "Password123!",
   first_name: "Ada",
   last_name: "Lovelace",
-  time_zone: "UTC"
+  time_zone: "UTC",
+  confirm: true
 )
 
 RecordingStudioUser.display_name_for(user) # => "Ada Lovelace"
@@ -546,7 +549,19 @@ RecordingStudioUser.attach_profile_image!(
 RecordingStudioUser.profile_image_recording_for(user)
 ```
 
-`create_user!` creates the Devise user, then `people_root.record(Profile)`, then `RecordingStudioAccessible.bootstrap_owner_access!` on that Profile recording (role `:admin`). Do not bootstrap People — Accessible rejects the shared root on purpose. Later membership uses `grant_access`. Later profile changes `revise` the existing recording so a new snapshot row is created. `display_name_for` reads the current Profile, then a custom `full_name` / `name`, then email.
+`create_user!(confirm: true)` creates the Devise user, then `people_root.record(Profile)`, then `RecordingStudioAccessible.bootstrap_owner_access!` on that Profile recording (role `:admin`). `confirm: false` saves the same profile fields on `pending_profile_attributes` and skips the Profile until the account is confirmed. Do not bootstrap People — Accessible rejects the shared root on purpose. Later membership uses `grant_access`. Later profile changes `revise` the existing recording so a new snapshot row is created. `display_name_for` reads the current Profile, then a custom `full_name` / `name`, then email. An unconfirmed password user has no Profile yet, so the name falls back to email. The admin users table and the operations API serializer do the same.
+
+## Actor eligibility
+
+Accessible 0.64 adds `config.access_actor_eligible`. Only an exact `true` counts. This gem registers the default:
+
+```ruby
+RecordingStudioAccessible.configuration.access_actor_eligible = ->(actor) { RecordingStudioUser.access_eligible?(actor) }
+```
+
+`access_eligible?` returns `actor.confirmed? == true` for an instance of the configured user class, and `true` for every other actor. A sign-in lock or Devise lockable state is ignored. The engine installs this only when the current callable is still defined in Accessible's configuration file. Set your own callable in a host initializer and it is kept. Assign it again inside `config.after_initialize` when you want to replace the Users rule after this gem installs it.
+
+The check runs on `request_access`, `grant_access`, `accept_access_invitation`, and `bootstrap_owner_access!`. There is no bootstrap exemption. An unconfirmed user gets `errors.actor_not_eligible` and no grant. `invite_access` for that person's email stores and sends an email invitation instead of granting. `record_profile!` can still write a Profile row for an unconfirmed user (the operations OTP create does this) and skips the owner grant until `confirmed?` is true. Password sign-up does not write that row until the code is confirmed.
 
 `attach_profile_image!` calls Attachable's `ImportAttachment` on the Profile recording. `replace_profile_image!` issues the blob through Attachable direct upload after `Authorization.authorize!(action: :upload)` in `ProfileImage::Blobs`. Edit Profile does not duplicate that check. A second call returns the existing image. `replace_profile_image!` swaps the file on that same attachment through `replace_attachment_file`. `assign_profile_image!(user, signed_blob_id:, actor:)` attaches or replaces a blob already issued by Attachable direct upload. `remove_profile_image!` trashes that attachment. Edit Profile uses `FlatPack::ImageInput::Component` (`shape: :circle`, `size: :"2xl"`) inside the profile form. Choosing a file direct-uploads through `recording-studio-attachable--attachment-revision-upload`; **Update profile** submits the signed id. Clear is available only when a photo is already saved. My Profile shows the Avatar only. Neither screen opens Attachable's Name / Description record edit.
 

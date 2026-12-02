@@ -37,7 +37,7 @@ module RecordingStudioUser
       end
 
       def create_password
-        build_password_resource(sign_up_params)
+        build_password_resource(account_sign_up_params)
         return render_password_taken if existing_account?(submitted_email)
         return render :password, status: :unprocessable_entity unless persist_password_signup?
 
@@ -87,7 +87,15 @@ module RecordingStudioUser
       end
 
       def sign_up_params
-        params.require(:user).permit(:email, :password, :password_confirmation)
+        params.require(:user).permit(
+          :email, :password, :password_confirmation,
+          :first_name, :last_name, :time_zone,
+          additional_profile_attributes: {}
+        )
+      end
+
+      def account_sign_up_params
+        sign_up_params.except(*Directory::PROFILE_ATTRIBUTE_KEYS)
       end
 
       def submitted_email
@@ -116,7 +124,16 @@ module RecordingStudioUser
       end
 
       def provision_password_account!
-        RecordingStudioUser.record_profile!(resource, actor: resource, **Profile.default_attributes_for(resource))
+        PendingProfile.store!(resource, password_signup_profile_attributes)
+      end
+
+      def password_signup_profile_attributes
+        submitted = sign_up_params.to_h.symbolize_keys.slice(*Directory::PROFILE_ATTRIBUTE_KEYS)
+        names = submitted.except(:additional_profile_attributes).compact_blank
+        attributes = Profile.default_attributes_for(resource).merge(names)
+        extras = submitted[:additional_profile_attributes]
+        attributes[:additional_profile_attributes] = extras if extras.present?
+        attributes
       end
 
       def render_verify_failure(result)

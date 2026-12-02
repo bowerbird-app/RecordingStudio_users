@@ -60,6 +60,7 @@ class ProfileAccessTest < ActiveSupport::TestCase
 
     refute RecordingStudioAccessible.authorized?(actor: user, recording: recording, role: :view)
 
+    user.update_column(:confirmed_at, Time.current)
     RecordingStudioUser.record_profile!(user, first_name: "After", last_name: "Grant", time_zone: "UTC")
     recording.reload
 

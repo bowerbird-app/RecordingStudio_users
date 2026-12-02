@@ -4,7 +4,7 @@ require "test_helper"
 
 class RecordingStudioUserTest < Minitest::Test
   def test_version_and_engine_exist
-    assert_equal "0.44.0", RecordingStudioUser::VERSION
+    assert_equal "0.45.0", RecordingStudioUser::VERSION
     assert_equal "recording_studio_user/code_sign_in", RecordingStudioUser::CodeSignInToken::PURPOSE
     assert_operator RecordingStudioUser::Services::OpenCodeSignIn, :<, RecordingStudio::Services::BaseService
     assert_kind_of Class, RecordingStudioUser::Engine
@@ -212,8 +212,8 @@ class RecordingStudioUserTest < Minitest::Test
       contents = File.read(gemfile)
 
       accessible_pin = [
-        'gem "recording_studio_accessible", "~> 0.58",',
-        'github: "bowerbird-app/RecordingStudio_accessible", tag: "v0.58.0"'
+        'gem "recording_studio_accessible", "~> 0.64",',
+        'github: "bowerbird-app/RecordingStudio_accessible", tag: "v0.64.0"'
       ].join(" ")
       assert_includes contents, accessible_pin
       refute_includes contents, 'RecordingStudio_accessible", tag: "v0.18.0"'
@@ -228,9 +228,9 @@ class RecordingStudioUserTest < Minitest::Test
 
     [File.expand_path("../Gemfile.lock", __dir__), File.expand_path("dummy/Gemfile.lock", __dir__)].each do |lockfile|
       lock = File.read(lockfile)
-      assert_includes lock, "tag: v0.58.0"
-      assert_includes lock, "b2a053a680c827e28dae377ccf8982c5872571f5"
-      assert_includes lock, "recording_studio_accessible (0.58.0)"
+      assert_includes lock, "tag: v0.64.0"
+      assert_includes lock, "628c4efbf3c4621bedac3017e800143517cea89d"
+      assert_includes lock, "recording_studio_accessible (0.64.0)"
       refute_includes lock, "recording_studio_accessible (0.18.0)"
       assert_includes lock, "tag: v1.3.0"
       assert_includes lock, "1d2b76db12720890769f3eca2885a45b54afd27b"
@@ -241,7 +241,7 @@ class RecordingStudioUserTest < Minitest::Test
     end
 
     gemspec = File.read(File.expand_path("../recording_studio_user.gemspec", __dir__))
-    assert_includes gemspec, '"recording_studio_accessible", ">= 0.43.1", "< 1"'
+    assert_includes gemspec, '"recording_studio_accessible", ">= 0.64.0", "< 1"'
     assert_includes gemspec, '"recording_studio_metrics", ">= 0.3", "< 1.0"'
     assert_includes gemspec, '"view_component", ">= 4.14", "< 5"'
   end

@@ -180,4 +180,18 @@ class MigrationsGeneratorTest < Minitest::Test
     assert_includes template, "change_column_null :recording_studio_user_profiles, :last_name, true"
     assert_includes template, "change_column_null :recording_studio_user_profiles, :time_zone, true"
   end
+
+  def test_pending_profile_attributes_migration_template
+    template = File.read(
+      File.expand_path(
+        "../lib/generators/recording_studio_user/migrations/templates/" \
+        "add_pending_profile_attributes_to_users.rb.tt",
+        __dir__
+      )
+    )
+
+    assert_includes template, "class AddPendingProfileAttributesToUsers"
+    assert_includes template, "column_exists?(:users, :pending_profile_attributes)"
+    assert_includes template, "add_column :users, :pending_profile_attributes, :jsonb"
+  end
 end
