@@ -32,6 +32,20 @@ module RecordingStudioUser
           true
         end
       end
+
+      def provision_password_account!
+        PendingProfile.store!(resource, password_signup_profile_attributes)
+      end
+
+      def password_signup_profile_attributes
+        submitted = sign_up_params.to_h.symbolize_keys.slice(*Directory::PROFILE_ATTRIBUTE_KEYS)
+        names = submitted.except(:additional_profile_attributes).compact_blank
+        attributes = Profile.default_attributes_for(resource).merge(names)
+        extras = submitted[:additional_profile_attributes]
+        return attributes if extras.blank?
+
+        attributes.merge(additional_profile_attributes: extras)
+      end
     end
   end
 end

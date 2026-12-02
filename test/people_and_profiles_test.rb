@@ -37,11 +37,14 @@ class PeopleAndProfilesEngineTest < ActiveSupport::TestCase
 
   test "directory bootstraps Profile first-owner and never People" do
     directory = File.read(RecordingStudioUser::Engine.root.join("lib/recording_studio_user/directory.rb"))
+    owner = File.read(RecordingStudioUser::Engine.root.join("lib/recording_studio_user/profile_owner.rb"))
     access = File.read(RecordingStudioUser::Engine.root.join("lib/recording_studio_user/profile_access.rb"))
 
-    assert_includes directory, "RecordingStudioAccessible.bootstrap_owner_access!("
+    assert_includes owner, "RecordingStudioAccessible.bootstrap_owner_access!("
     refute_includes directory, "bootstrap_owner_access!(recording: people_root"
+    refute_includes owner, "bootstrap_owner_access!(recording: people_root"
     refute_includes directory, "access_management_authorizer"
+    refute_includes owner, "access_management_authorizer"
     refute_includes access, "access_management_authorizer"
     refute_includes access, "grant_first_owner"
   end

@@ -78,21 +78,26 @@ class EngineTest < Minitest::Test
 
   def test_first_owner_uses_bootstrap_on_profile_without_authorizer_swap
     directory = File.read(File.expand_path("../lib/recording_studio_user/directory.rb", __dir__))
+    owner = File.read(File.expand_path("../lib/recording_studio_user/profile_owner.rb", __dir__))
     access = File.read(File.expand_path("../lib/recording_studio_user/profile_access.rb", __dir__))
 
-    assert_includes directory, "RecordingStudioAccessible.bootstrap_owner_access!("
-    assert_includes directory, "recording: recording"
-    assert_includes directory, "actor: user"
+    assert_includes owner, "RecordingStudioAccessible.bootstrap_owner_access!("
+    assert_includes owner, "recording: recording"
+    assert_includes owner, "actor: user"
     assert_includes access, "RecordingStudioAccessible.grant_access"
     refute_includes directory, "access_management_authorizer"
+    refute_includes owner, "access_management_authorizer"
     refute_includes access, "access_management_authorizer"
     refute_includes directory, "AccessCreationContext"
+    refute_includes owner, "AccessCreationContext"
     refute_includes access, "AccessCreationContext"
     refute_includes directory, "grant_first_owner"
+    refute_includes owner, "grant_first_owner"
     refute_includes access, "first_owner_retry?"
     refute_includes access, "AUTHORIZER_MUTEX"
     refute_includes access, "ensure_owner_access!"
     refute_includes directory, "bootstrap_owner_access!(recording: people_root"
+    refute_includes owner, "bootstrap_owner_access!(recording: people_root"
   end
 
   def test_engine_keeps_public_boot_helpers

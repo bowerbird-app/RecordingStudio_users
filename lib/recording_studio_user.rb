@@ -84,9 +84,7 @@ module RecordingStudioUser
       Directory.profile_for(user)
     end
 
-    def access_eligible?(actor)
-      AccessEligibility.eligible?(actor)
-    end
+    def access_eligible?(actor) = AccessEligibility.eligible?(actor)
 
     def profile_recording_for(user)
       Directory.profile_recording_for(user)

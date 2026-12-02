@@ -35,7 +35,7 @@ module RecordingStudioUser
 
       def provision_profile!
         PendingProfile.apply!(@user)
-        Directory.ensure_profile_owner!(@user)
+        ProfileOwner.ensure_profile_owner!(@user)
       end
 
       def roll_back_confirmation!

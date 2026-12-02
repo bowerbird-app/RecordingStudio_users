@@ -55,21 +55,20 @@ module RecordingStudioUser
       end
 
       def write_profile_if_missing!
-        if RecordingStudioUser.profile_for(@user).present?
-          Directory.ensure_profile_owner!(@user)
-          return
-        end
+        return ProfileOwner.ensure_profile_owner!(@user) if RecordingStudioUser.profile_for(@user)
 
-        first_name = @profile_attributes[:first_name].to_s.strip.presence
-        return if first_name.blank?
+        names = submitted_profile_names
+        return if names[:first_name].blank?
 
-        RecordingStudioUser.record_profile!(
-          @user,
-          actor: @user,
-          first_name: first_name,
+        RecordingStudioUser.record_profile!(@user, actor: @user, **names)
+      end
+
+      def submitted_profile_names
+        {
+          first_name: @profile_attributes[:first_name].to_s.strip.presence,
           last_name: @profile_attributes[:last_name].to_s.strip.presence,
           time_zone: nil
-        )
+        }
       end
 
       def instrument!
