@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative "pending_profile"
+require_relative "profile_owner"
 require_relative "unconfirmed_user"
 
 module RecordingStudioUser
@@ -37,15 +39,11 @@ module RecordingStudioUser
     def create_user!(email:, password:, password_confirmation: nil, actor: nil, confirm: false, **attributes)
       profile_attrs = attributes.extract!(*PROFILE_ATTRIBUTE_KEYS)
       confirmation = password_confirmation.presence || password
-      user = nil
       ActiveRecord::Base.transaction do
-        user = create_devise_user!(email, password, confirmation, attributes, confirm: confirm)
-        # The new user is the writer when the caller does not pass one. OmniAuth
-        # sign-up has no signed-in Current.actor, and Recording Studio 6.5+
-        # rejects that write. An explicit actor (staff API create) is kept.
-        record_profile!(user, actor: actor || user, **profile_attrs)
+        create_devise_user!(email, password, confirmation, attributes, confirm: confirm).tap do |user|
+          assign_created_profile!(user, actor, profile_attrs, confirm)
+        end
       end
-      user
     end
 
     def record_profile!(user, actor: nil, **profile_attrs)
@@ -55,7 +53,9 @@ module RecordingStudioUser
 
       ActiveRecord::Base.transaction do
         recording = write_profile_recording(user, actor, assignment)
-        bootstrap_profile_owner!(user, recording) unless ProfileAccess.authorized?(user, recording, role: :admin)
+        unless ProfileAccess.authorized?(user, recording, role: :admin)
+          ProfileOwner.bootstrap_profile_owner!(user, recording)
+        end
       end
 
       recording
@@ -108,14 +108,15 @@ module RecordingStudioUser
     end
     private_class_method :create_people_root!
 
-    def bootstrap_profile_owner!(user, recording)
-      result = RecordingStudioAccessible.bootstrap_owner_access!(
-        recording: recording,
-        actor: user
-      )
-      raise result.error if result.failure?
-
-      result.value
+    # A confirmed create records the Profile now. The new user is the writer
+    # when the caller does not pass one. An unconfirmed create keeps the fields
+    # until the email code succeeds.
+    def assign_created_profile!(user, actor, profile_attrs, confirm)
+      if confirm
+        record_profile!(user, actor: actor || user, **profile_attrs)
+      else
+        PendingProfile.store!(user, profile_attrs)
+      end
     end
 
     def profile_assignment(user, attrs)

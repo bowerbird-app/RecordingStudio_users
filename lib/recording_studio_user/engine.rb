@@ -29,6 +29,12 @@ module RecordingStudioUser
       RecordingStudioUser::Omniauth.register_providers!
     end
 
+    # After host initializers, so a host access_actor_eligible assignment wins.
+    # A later config.after_initialize assignment replaces this one.
+    initializer "recording_studio_user.access_actor_eligible", after: :load_config_initializers do
+      RecordingStudioUser::AccessEligibility.install!
+    end
+
     config.to_prepare do
       RecordingStudioUser::OtpDeliveryDeferral.install!
       RecordingStudioUser::SignInLinkDelivery.install!

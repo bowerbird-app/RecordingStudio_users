@@ -60,6 +60,7 @@ class ProfileAccessTest < ActiveSupport::TestCase
 
     refute RecordingStudioAccessible.authorized?(actor: user, recording: recording, role: :view)
 
+    user.update_column(:confirmed_at, Time.current)
     RecordingStudioUser.record_profile!(user, first_name: "After", last_name: "Grant", time_zone: "UTC")
     recording.reload
 
@@ -93,16 +94,20 @@ class ProfileAccessTest < ActiveSupport::TestCase
 
   test "first-owner path does not assign access_management_authorizer" do
     directory = File.read(RecordingStudioUser::Engine.root.join("lib/recording_studio_user/directory.rb"))
+    owner = File.read(RecordingStudioUser::Engine.root.join("lib/recording_studio_user/profile_owner.rb"))
     access = File.read(RecordingStudioUser::Engine.root.join("lib/recording_studio_user/profile_access.rb"))
 
-    assert_includes directory, "RecordingStudioAccessible.bootstrap_owner_access!("
-    assert_includes directory, "recording: recording"
-    assert_includes directory, "actor: user"
+    assert_includes owner, "RecordingStudioAccessible.bootstrap_owner_access!("
+    assert_includes owner, "recording: recording"
+    assert_includes owner, "actor: user"
     refute_includes directory, "access_management_authorizer"
+    refute_includes owner, "access_management_authorizer"
     refute_includes access, "access_management_authorizer"
     refute_includes directory, "AccessCreationContext"
+    refute_includes owner, "AccessCreationContext"
     refute_includes access, "AccessCreationContext"
     refute_includes directory, "grant_first_owner"
+    refute_includes owner, "grant_first_owner"
     refute_includes access, "first_owner_retry?"
     refute_includes access, "AUTHORIZER_MUTEX"
     refute_includes access, "ensure_owner_access!"
@@ -234,11 +239,12 @@ class ProfileAccessTest < ActiveSupport::TestCase
 
   test "writes still go through record, revise, bootstrap, and grant_access" do
     directory = File.read(RecordingStudioUser::Engine.root.join("lib/recording_studio_user/directory.rb"))
+    owner = File.read(RecordingStudioUser::Engine.root.join("lib/recording_studio_user/profile_owner.rb"))
     access = File.read(RecordingStudioUser::Engine.root.join("lib/recording_studio_user/profile_access.rb"))
 
     assert_includes directory, "people_root(actor: actor).record(Profile"
     assert_includes directory, "people_root(actor: actor).revise(recording"
-    assert_includes directory, "RecordingStudioAccessible.bootstrap_owner_access!"
+    assert_includes owner, "RecordingStudioAccessible.bootstrap_owner_access!"
     assert_includes access, "RecordingStudioAccessible.grant_access"
     refute_includes access, "RecordingStudio::Access.create"
     refute_includes directory, "RecordingStudio::Recording.create"

@@ -327,8 +327,45 @@ class PasswordSignupConfirmationTest < ActionDispatch::IntegrationTest
 
     assert staff.confirmed?
     assert staff.valid_password?(PASSWORD)
+    assert_equal "Staff", RecordingStudioUser.profile_for(staff).first_name
+    assert_nil staff.pending_profile_attributes
     refute public_user.confirmed?
     assert public_user.valid_password?(PASSWORD)
+    assert_nil RecordingStudioUser.profile_for(public_user)
+    assert_equal "Public", public_user.pending_profile_attributes["first_name"]
+    assert_equal "Signup", public_user.pending_profile_attributes["last_name"]
+  end
+
+  test "password signup creates the profile from the submitted name after the code" do
+    email = unique_email("named")
+
+    post user_registration_path, params: signup_params(email).deep_merge(
+      user: { first_name: "Ada", last_name: "Lovelace", time_zone: "Hawaii" }
+    )
+    user = User.find_by!(email: email)
+
+    assert_redirected_to verify_user_registration_path
+    refute user.confirmed?
+    assert_nil RecordingStudioUser.profile_for(user)
+    assert_equal "Ada", user.pending_profile_attributes["first_name"]
+    assert_equal "Lovelace", user.pending_profile_attributes["last_name"]
+    assert_equal "Hawaii", user.pending_profile_attributes["time_zone"]
+
+    submit_signup_code!
+    assert_redirected_to root_path
+    user.reload
+    profile = RecordingStudioUser.profile_for(user)
+
+    assert user.confirmed?
+    assert_nil user.pending_profile_attributes
+    assert_equal "Ada", profile.first_name
+    assert_equal "Lovelace", profile.last_name
+    assert_equal "Hawaii", profile.time_zone
+    assert RecordingStudioAccessible.authorized?(
+      actor: user,
+      recording: RecordingStudioUser.profile_recording_for(user),
+      role: :admin
+    )
   end
 
   test "a second confirmation code request inside the limit waits" do

@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.45.0] - 2026-12-02
+
+### Added
+
+- `RecordingStudioUser.access_eligible?(actor)` returns true only when a user of the configured class is confirmed (`confirmed? == true`). Any other actor, including an OAuth authorization or an API client, is eligible. Sign-in locks and Devise lockable do not count. The return is always `true` or `false`.
+- The engine assigns that rule to `RecordingStudioAccessible.configuration.access_actor_eligible` when the hook is still Accessible's default. A callable whose source is not Accessible's configuration file is left alone. Set the hook again from `config.after_initialize` to replace the Users rule.
+- Password sign-up stores `first_name`, `last_name`, `time_zone`, and `additional_profile_attributes` in `users.pending_profile_attributes` until the email code is confirmed. Confirmation creates the Profile, bootstraps owner access as that user, and clears the column in one transaction. A failure rolls the confirmation back.
+- `recording_studio_user:cleanup_otp` also deletes abandoned unconfirmed password users older than `unconfirmed_user_retention`.
+
+### Changed
+
+- Requires `recording_studio_accessible` `>= 0.64.0`. Development pins Accessible `v0.64.0`.
+- `Directory.create_user!(confirm: false)` no longer records a Profile. `confirm: true` (staff API create and connected-account create) still records it immediately.
+- An unconfirmed user cannot be granted access, request access, accept an invitation, or bootstrap owner access. `invite_access` for their email stores an email invitation instead of a grant. `record_profile!` still writes the Profile row and skips the owner grant until the user is confirmed.
+
+### Upgrade notes
+
+- Bump to `0.45.0`. Run `bin/rails generate recording_studio_user:migrations` and migrate. The new migration adds nullable jsonb `users.pending_profile_attributes`.
+- Hosts that already set `config.access_actor_eligible` in an initializer keep that callable. Leave it unset to use the confirmed-user rule.
+- Unconfirmed password accounts have no Profile until the confirmation code succeeds. Names on the admin list, the operations API, and `display_name_for` fall back when the Profile is missing. One-time-code registration and connected-account create are unchanged: the Profile is still recorded when the account is confirmed.
+
 ## [0.44.0] - 2026-11-30
 
 ### Changed

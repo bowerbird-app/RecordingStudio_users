@@ -6,6 +6,7 @@ require "recording_studio_user/return_to"
 require "recording_studio_user/code_sign_in_token"
 require "recording_studio_user/configuration"
 require "recording_studio_user/rails/routes"
+require "recording_studio_user/access_eligibility"
 require "recording_studio_user/engine_boot"
 require "recording_studio_user/engine_routes"
 require "recording_studio_user/engine"
@@ -13,6 +14,7 @@ require "recording_studio_user/admin"
 require "recording_studio_user/api"
 require "recording_studio_user/mcp_copy"
 require "recording_studio_user/metrics"
+require "recording_studio_user/pending_profile"
 require "recording_studio_user/directory"
 require "recording_studio_user/profile_locales"
 require "recording_studio_user/profile_attributes"
@@ -81,6 +83,8 @@ module RecordingStudioUser
     def profile_for(user)
       Directory.profile_for(user)
     end
+
+    def access_eligible?(actor) = AccessEligibility.eligible?(actor)
 
     def profile_recording_for(user)
       Directory.profile_recording_for(user)
