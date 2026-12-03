@@ -595,7 +595,7 @@ This gem does not switch the request locale on its own. Recording Studio Interna
 
 ## Email OTP authentication (opt-in)
 
-OTP registration and login are **disabled by default**. Turn them on only after running the OTP migrations and installing `recording_studio_notifications` with the email channel gem (and push, if you want login codes on devices).
+OTP registration and login are **disabled by default**. Turn them on only after running the OTP migrations and installing `recording_studio_notifications` 0.23.0 or newer with the email channel gem (and push, if you want login codes on devices).
 
 ```ruby
 RecordingStudioUser.configure do |config|
@@ -665,7 +665,7 @@ RecordingStudioUser.resend_otp!(
 
 The email rate-limit bucket is an HMAC-SHA256 of the normalized address. The HMAC key is derived from `secret_key_base`, so the cache does not store the address. Email, IP, and session are all read before any of them is consumed: a block on one key does not spend the others. Those counters need a shared, atomic cache store (Redis or Memcached) because every app process has to see the same numbers. A memory store, a null store, or a file store cannot share limits across hosts. When one-time codes are on and `Rails.cache` is one of those, boot raises outside development and test and logs a warning in development and test. Password sign-in and reset limits use that same check.
 
-Wrong codes are counted per account across registration, login, and confirmation challenges created in `otp_lockout_window` (default 1 hour) and after the latest consumed challenge. `otp_lockout_max_failures` defaults to 10. At that point the account's codes pause for `otp_lockout_duration` (default 1 hour). A correct code during the pause gets the same response as a wrong code. Requesting or resending a code during the pause returns the usual "code sent" response. Instead of a code, that request emails one sign-in link. The link stores only a digest, expires with `otp_expires_in`, works once, and is bound to that user. Opening it shows a confirmation page and does not use the link. Submitting that page signs the user in and clears the code pause and the password pause. The email is queued the same way as a code email. The link is not guessable, so the code pause does not apply to it. One email is sent when a pause starts. Password sign-in is not paused by a code lock.
+Wrong codes are counted per account across registration, login, and confirmation challenges created in `otp_lockout_window` (default 1 hour) and after the latest consumed challenge. `otp_lockout_max_failures` defaults to 10. At that point the account's codes pause for `otp_lockout_duration` (default 1 hour). A correct code during the pause gets the same response as a wrong code. Requesting or resending a code during the pause returns the usual "code sent" response. Instead of a code, that request emails one sign-in link. The link stores only a digest, expires with `otp_expires_in`, works once, and is bound to that user. Opening it shows a confirmation page and does not use the link. Submitting that page signs the user in and clears the code pause and the password pause. The email is queued the same way as a code email. The sign-in URL stays on the notification `url` until that send finishes. After send, `url` is cleared and `params` keeps the expiry minutes. The link is not guessable, so the code pause does not apply to it. One email is sent when a pause starts. Password sign-in is not paused by a code lock.
 
 The host needs a case-insensitive unique index on `users.email` (a unique index on `LOWER(email)` is the usual shape). `create_unconfirmed_user!` rescues `ActiveRecord::RecordNotUnique` and returns the row that won the race. Open challenges — not consumed and not revoked — have a partial unique index on `recording_studio_user_otp_challenges` `(user_id, purpose)`.
 
@@ -686,7 +686,8 @@ Wrong passwords on an account are also stored in `recording_studio_user_password
 
 Login notifications link to a protected code page under the Users mount. The
 page decrypts the code only while its challenge is active and only for the
-recipient; the plaintext code is never stored on the notification. Used,
+recipient. The notification row stores `title_key` and leaves `body_key` empty.
+The code stays off `params` and off the rendered body. Used,
 revoked, expired, and over-attempted challenges show a request-new-code state.
 
 Email and push resolve their title and body at delivery time through
@@ -746,7 +747,7 @@ Profile show/edit are that chrome only — no sidebar, Sign out, Root Switchable
 | `member@admin.com` | `Password123!` |
 | `otp@admin.com` | none — signs in with an email code |
 
-Seeded users get Profile snapshots under the shared People root, with Accessible `:admin` on each Profile recording. Avery Admin also gets a real image on that Profile recording. Dummy mounts notifications at `/notifications` (inbox and settings), email as a delivery channel, and push at `/notifications/push`. The dummy Gemfile pins released `recording_studio_notifications` `v0.21.0`, `recording_studio_notifications_email` `v0.5.4`, and `recording_studio_notifications_push` `v0.10.0` (github tags). Dummy pins `recording_studio_api` `v1.21.2`, Metrics `v0.10.0`, and Trashable `v1.3.0` (`require: false` for the last two). Dummy also pins `recording_studio_mcp` `v0.35.0` and `recording_studio_oauth` `v0.25.0`. Site settings is tag `v0.6.0`. Dummy Cache is `v0.8.0`. The Users gemspec does not depend on MCP or Oauth. Workspace remains the host-owned bucket.
+Seeded users get Profile snapshots under the shared People root, with Accessible `:admin` on each Profile recording. Avery Admin also gets a real image on that Profile recording. Dummy mounts notifications at `/notifications` (inbox and settings), email as a delivery channel, and push at `/notifications/push`. The dummy Gemfile pins released `recording_studio_notifications` `v0.23.0`, `recording_studio_notifications_email` `v0.5.4`, and `recording_studio_notifications_push` `v0.10.0` (github tags). Dummy pins `recording_studio_api` `v1.21.2`, Metrics `v0.10.0`, and Trashable `v1.3.0` (`require: false` for the last two). Dummy also pins `recording_studio_mcp` `v0.35.0` and `recording_studio_oauth` `v0.25.0`. Site settings is tag `v0.6.0`. Dummy Cache is `v0.8.0`. The Users gemspec does not depend on MCP or Oauth. Workspace remains the host-owned bucket.
 
 ## Cloud Agent boot
 
