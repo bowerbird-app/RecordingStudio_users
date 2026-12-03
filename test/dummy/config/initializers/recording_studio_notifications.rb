@@ -14,8 +14,8 @@ RecordingStudioNotifications.configure do |config|
   # OTP types are registered by RecordingStudioUser when otp_enabled.
   config.notification_types.register(
     :generic,
-    label: "Generic notification",
-    description: "Default in-app notification",
+    label_key: "recording_studio.notifications.types.generic.label",
+    description_key: "recording_studio.notifications.types.generic.description",
     icon: :bell,
     default_channels: %i[in_app],
     available_channels: %i[in_app email push],

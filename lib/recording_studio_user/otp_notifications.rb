@@ -41,7 +41,7 @@ module RecordingStudioUser
 
       TYPE_KEYS.each do |key, options|
         register_type!(key, **options)
-        register_resolver!(key) unless %i[sign_in_lockout sign_in_link].include?(key)
+        register_resolver!(key)
       end
 
       @registered = true
@@ -52,16 +52,31 @@ module RecordingStudioUser
         key,
         **SHARED_TYPE_OPTIONS,
         **,
-        label: I18n.t(label_key)
+        label_key: label_key
       )
     end
 
     def register_resolver!(key)
+      case key
+      when :registration_otp, :login_otp
+        register_otp_resolver!(key)
+      when :sign_in_link
+        register_sign_in_link_resolver!
+      end
+    end
+
+    def register_otp_resolver!(key)
       RecordingStudioNotifications.register_delivery_payload_resolver(key) do |notification:, delivery:|
         RecordingStudioUser::OtpDeliveryPayload.call(
           challenge_id: notification.metadata.fetch("otp_challenge_id"),
           delivery: delivery
         )
+      end
+    end
+
+    def register_sign_in_link_resolver!
+      RecordingStudioNotifications.register_delivery_payload_resolver(:sign_in_link) do |notification:, **|
+        RecordingStudioUser::SignInLinkMail.delivery_payload(notification)
       end
     end
   end

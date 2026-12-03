@@ -104,12 +104,31 @@ module RecordingStudioUser
       {
         notification_type: :sign_in_link,
         recipient: user,
-        title: I18n.t("recording_studio_user.auth.sign_in_link.title"),
-        body: I18n.t("recording_studio_user.auth.sign_in_link.body", minutes: expiry_minutes, url: url),
+        title_key: "recording_studio_user.auth.sign_in_link.title",
+        body_key: "recording_studio_user.auth.sign_in_link.stored_body",
+        params: { minutes: expiry_minutes }, url: url,
         channels: [:email],
         metadata: { "sign_in_link_id" => link.id },
         idempotency_key: "#{SignInLink::IDEMPOTENCY_PREFIX}/#{link.id}"
       }
+    end
+
+    def delivery_payload(notification)
+      minutes = notification.params.to_h.with_indifferent_access[:minutes]
+      url = notification.url.presence
+      {
+        title: I18n.t("recording_studio_user.auth.sign_in_link.title"),
+        body: delivery_body(minutes, url),
+        url: url
+      }
+    end
+
+    def delivery_body(minutes, url)
+      if url
+        I18n.t("recording_studio_user.auth.sign_in_link.body", minutes: minutes, url: url)
+      else
+        I18n.t("recording_studio_user.auth.sign_in_link.stored_body", minutes: minutes)
+      end
     end
 
     def scrub_sent!(notification, delivery)
@@ -132,8 +151,8 @@ module RecordingStudioUser
       return if notification.blank?
 
       notification.update_columns(
-        body: I18n.t("recording_studio_user.auth.sign_in_link.stored_body", minutes: expiry_minutes),
         url: nil,
+        params: { "minutes" => expiry_minutes },
         updated_at: Time.current
       )
     end

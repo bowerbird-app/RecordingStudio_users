@@ -188,8 +188,8 @@ begin
   RecordingStudioNotifications.notify(
     notification_type: :generic,
     recipient: user,
-    title: "You're in",
-    body: "This is the dummy inbox. OTP codes still land in Letters.",
+    title_key: "dummy.notifications.welcome.title",
+    body_key: "dummy.notifications.welcome.body",
     url: "/",
     channels: [:in_app],
     idempotency_key: "dummy-seed-welcome-#{user.id}"

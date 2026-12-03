@@ -143,10 +143,10 @@ GIT
 
 GIT
   remote: https://github.com/bowerbird-app/RecordingStudio_notifications.git
-  revision: 5ffb03146e034ef2d95607fe70f12a862d7b9ead
-  tag: v0.21.0
+  revision: 285fa7897ff5552c4debd01645a54ca6ede5be85
+  tag: v0.23.0
   specs:
-    recording_studio_notifications (0.21.0)
+    recording_studio_notifications (0.23.0)
       flat_pack (>= 0.1.353)
       rails (~> 8.1.0)
       recording_studio (>= 7.1, < 8.0)
@@ -816,7 +816,7 @@ DEPENDENCIES
   recording_studio_mcp!
   recording_studio_metrics (~> 0.10)!
   recording_studio_moveable (~> 6.1)!
-  recording_studio_notifications (~> 0.21)!
+  recording_studio_notifications (~> 0.23)!
   recording_studio_notifications_email!
   recording_studio_notifications_push!
   recording_studio_oauth!
@@ -996,7 +996,7 @@ CHECKSUMS
   recording_studio_mcp (0.35.0)
   recording_studio_metrics (0.10.0)
   recording_studio_moveable (6.1.0)
-  recording_studio_notifications (0.21.0)
+  recording_studio_notifications (0.23.0)
   recording_studio_notifications_email (0.5.4)
   recording_studio_notifications_push (0.10.0)
   recording_studio_oauth (0.25.0)
