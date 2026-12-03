@@ -114,7 +114,7 @@ module RecordingStudioUser
     end
 
     def delivery_payload(notification)
-      minutes = notification.params.to_h.with_indifferent_access[:minutes]
+      minutes = notification.params.to_h["minutes"]
       url = notification.url.presence
       {
         title: I18n.t("recording_studio_user.auth.sign_in_link.title"),

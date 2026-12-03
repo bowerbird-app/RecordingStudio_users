@@ -20,8 +20,6 @@ class NotificationTranslationKeysTest < ActiveSupport::TestCase
   end
 
   test "otp notification types register label keys and translate them when read" do
-    reregister!
-
     LABEL_KEYS.each do |key, label_key|
       type = RecordingStudioNotifications.notification_types.fetch(key)
       assert_equal label_key, type.label_key
@@ -40,7 +38,6 @@ class NotificationTranslationKeysTest < ActiveSupport::TestCase
     assert_equal "Fresh login label", type.localized_label
   ensure
     I18n.reload!
-    reregister!
   end
 
   test "registering a notification type with a label is rejected" do
@@ -74,12 +71,5 @@ class NotificationTranslationKeysTest < ActiveSupport::TestCase
 
     assert_equal RecordingStudioNotifications::Translation.fallback_text, notification.title
     assert_equal "Notification", notification.title
-  end
-
-  private
-
-  def reregister!
-    RecordingStudioUser::OtpNotifications.instance_variable_set(:@registered, false)
-    RecordingStudioUser::OtpNotifications.register!
   end
 end
