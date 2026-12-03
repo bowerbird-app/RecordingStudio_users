@@ -12,8 +12,12 @@ module RecordingStudioUser
       end
 
       def call
+        Serialize.user(load_user!)
+      end
+
+      def load_user!
         Access.authorize_view!(context)
-        Serialize.user(Users.find!(context))
+        Users.find!(context)
       end
 
       private

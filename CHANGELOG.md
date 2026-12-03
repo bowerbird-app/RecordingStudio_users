@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.46.1] - 2026-12-03
+
+### Added
+
+- Operations API `GET users/:id/profile` (`profile_show`) and `PATCH users/:id/profile` (`profile_update`). The payload is `first_name`, `last_name`, `email`, and `avatar` (Attachable `attachment_payload`, or `null` when there is no photo). Name writes reuse `record_profile!`. Email stays read-only (`422`). There is no location field and no avatar write.
+- MCP named tools `profile_show` and `profile_update` for those endpoints.
+
+### Upgrade notes
+
+- Bump to `0.46.1`. No Users migration. `users_show` and `users_update` are unchanged. Include `profile_show` and `profile_update` on an operations MCP server if the host wants the profile tools.
+
 ## [0.46.0] - 2026-12-03
 
 ### Changed

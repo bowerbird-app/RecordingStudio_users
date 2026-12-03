@@ -17,7 +17,7 @@ class McpCopyTest < Minitest::Test
     otp_challenges-failed_over_time
   ].freeze
 
-  ENDPOINTS = %w[users users_create users_show users_update].freeze
+  ENDPOINTS = %w[users users_create users_show users_update profile_show profile_update].freeze
 
   def test_register_is_a_no_op_when_mcp_is_not_loaded
     refute Object.const_defined?(:RecordingStudioMcp, false)
@@ -101,8 +101,18 @@ class McpCopyTest < Minitest::Test
     assert_includes copy::DESCRIPTIONS.fetch("users"), "page, per_page"
     assert_includes copy::DESCRIPTIONS.fetch("users_create"), "record_profile!"
     assert_includes copy::DESCRIPTIONS.fetch("users_update"), "record_profile!"
+    assert_includes copy::DESCRIPTIONS.fetch("profile_show"), "People directory"
+    assert_includes copy::DESCRIPTIONS.fetch("profile_show"), "avatar"
+    refute_includes copy::DESCRIPTIONS.fetch("profile_show"), "location"
+    assert_includes copy::DESCRIPTIONS.fetch("profile_update"), "users_create"
+    assert_includes copy::DESCRIPTIONS.fetch("profile_update"), "422"
+    refute_includes copy::DESCRIPTIONS.fetch("profile_update"), "location"
+    refute_includes copy::INPUTS.fetch("profile_update"), "time_zone"
+    refute_includes copy::INPUTS.fetch("profile_update"), "avatar"
     registration = File.read(File.expand_path("../lib/recording_studio_user/api/registration.rb", __dir__))
+    profile = File.read(File.expand_path("../lib/recording_studio_user/api/registration/profile.rb", __dir__))
     refute_includes registration, "record_profile!"
+    refute_includes profile, "record_profile!"
     refute_includes registration, "Requires Accessible"
     assert_includes registration, "Requires view access to the admin area"
     assert_includes registration, "Requires edit access to the admin area"

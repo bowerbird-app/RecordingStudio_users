@@ -14,11 +14,14 @@ module RecordingStudioUser
       end
 
       def call
+        Serialize.user(apply!(Params.update_attributes(context)))
+      end
+
+      def apply!(attributes)
         Access.authorize_edit!(context)
         user = Users.find!(context)
-        attributes = Params.update_attributes(context)
         revise_profile!(user, attributes)
-        Serialize.user(user.reload)
+        user.reload
       rescue ActiveRecord::RecordInvalid => e
         Errors.from_record_invalid(e)
       end

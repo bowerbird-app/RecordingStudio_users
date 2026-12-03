@@ -239,6 +239,20 @@ class UsersMcpMetricsTest < ActiveSupport::TestCase
     update_schema = tool_schema(surface, "users_update")
     assert_equal false, schema_additional_properties(create_schema)
     assert_equal false, schema_additional_properties(update_schema)
+
+    profile_show_names = argument_names(surface, "profile_show")
+    assert_includes profile_show_names, "id"
+    refute_includes profile_show_names, "time_zone"
+
+    profile_update_names = argument_names(surface, "profile_update")
+    %w[id email first_name last_name].each do |name|
+      assert_includes profile_update_names, name
+    end
+    refute_includes profile_update_names, "time_zone"
+    refute_includes profile_update_names, "avatar"
+    refute_includes profile_update_names, "locale"
+    profile_update_schema = tool_schema(surface, "profile_update")
+    assert_equal false, schema_additional_properties(profile_update_schema)
   end
 
   test "users_create and users_update reject unknown arguments and still accept declared fields" do
@@ -300,6 +314,45 @@ class UsersMcpMetricsTest < ActiveSupport::TestCase
     assert_equal false, updated.fetch(:isError)
     assert_equal "Grace", updated.dig(:structuredContent, "first_name")
     assert_equal "en", updated.dig(:structuredContent, "additional_profile_attributes", "locale")
+
+    shown = RecordingStudioMcp::Dispatcher.call(
+      tool_name: "profile_show",
+      arguments: { "id" => user_id },
+      access_grant: editor_grant
+    )
+    assert_equal false, shown.fetch(:isError)
+    assert_equal "Grace", shown.dig(:structuredContent, "first_name")
+    assert_equal email, shown.dig(:structuredContent, "email")
+    assert shown.fetch(:structuredContent).key?("avatar")
+    refute shown.fetch(:structuredContent).key?("time_zone")
+    refute shown.fetch(:structuredContent).key?("location")
+
+    renamed = RecordingStudioMcp::Dispatcher.call(
+      tool_name: "profile_update",
+      arguments: { "id" => user_id, "first_name" => "Ada", "last_name" => "Lovelace" },
+      access_grant: editor_grant
+    )
+    assert_equal false, renamed.fetch(:isError)
+    assert_equal "Ada", renamed.dig(:structuredContent, "first_name")
+    assert_equal "Lovelace", renamed.dig(:structuredContent, "last_name")
+
+    email_rejected = RecordingStudioMcp::Dispatcher.call(
+      tool_name: "profile_update",
+      arguments: { "id" => user_id, "email" => "nope@example.com" },
+      access_grant: editor_grant
+    )
+    assert_equal true, email_rejected.fetch(:isError)
+    assert_match(/email cannot be changed/, email_rejected.dig(:content, 0, :text).to_s)
+
+    still_user = RecordingStudioMcp::Dispatcher.call(
+      tool_name: "users_show",
+      arguments: { "id" => user_id },
+      access_grant: editor_grant
+    )
+    assert_equal false, still_user.fetch(:isError)
+    assert_equal "Ada", still_user.dig(:structuredContent, "first_name")
+    assert_equal "en", still_user.dig(:structuredContent, "additional_profile_attributes", "locale")
+    refute still_user.fetch(:structuredContent).key?("avatar")
   end
 
   test "users total runs through api authorize" do

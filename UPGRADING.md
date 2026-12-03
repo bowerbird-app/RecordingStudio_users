@@ -1,5 +1,11 @@
 # Upgrading
 
+## 0.46.1
+
+Bump to `0.46.1`. No Users migration. Authorization is unchanged.
+
+Operations adds `GET users/:id/profile` and `PATCH users/:id/profile` (`profile_show`, `profile_update`). Those return name, email, and avatar. `users_show` and `users_update` stay as they are. Named MCP tools `profile_show` and `profile_update` register when MCP is loaded.
+
 ## 0.46.0
 
 Bump Users and Notifications together. Users 0.46.0 calls Notifications 0.23.0 or newer with `title_key`, `body_key`, and `params`. There is no Users migration.

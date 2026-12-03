@@ -10,6 +10,8 @@ module RecordingStudioUser
         register_create!
         register_show!
         register_update!
+        register_profile_show!
+        register_profile_update!
       end
 
       def already_registered?(name)

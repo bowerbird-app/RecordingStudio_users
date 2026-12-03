@@ -51,7 +51,7 @@ The API client’s `AccessGrant.actor` is the Accessible actor. Grant that clien
 
 Public `/api/v1/users` is not registered (`404`). There is no `DELETE`.
 
-Users registers GET+POST on `users` and GET+PATCH on `users/:id`. There is no `users/count` route. Read the user total from the `users-total` MCP tool below. RecordingStudio_api **v0.6.5+** dispatches with `registered_endpoint_registry.match(path:, http_verb:)`, so POST and PATCH reach the right handlers. Pin **v0.11.0** in the host Gemfile (Trashable query helpers via `recording_studio_trashable` `v0.11.0`, `require: false`, plus Metrics `v0.5.0`, `require: false`). Users does not patch API dispatch.
+Users registers GET+POST on `users`, GET+PATCH on `users/:id`, and GET+PATCH on `users/:id/profile`. There is no `users/count` route. Read the user total from the `users-total` MCP tool below. RecordingStudio_api **v0.6.5+** dispatches with `registered_endpoint_registry.match(path:, http_verb:)`, so POST and PATCH reach the right handlers. Pin **v0.11.0** in the host Gemfile (Trashable query helpers via `recording_studio_trashable` `v0.11.0`, `require: false`, plus Metrics `v0.5.0`, `require: false`). Users does not patch API dispatch.
 
 ## Routes
 
@@ -61,16 +61,18 @@ Mount prefix is the host’s API engine path. Dummy uses `/recording_studio_api`
 | --- | --- | --- | --- |
 | `GET` | `/recording_studio_api/apis/operations/v1/users` | AdminRoot `:view` | Offset list (`page`, `per_page`; default 50, max 100). Same order as Admin users. |
 | `GET` | `/recording_studio_api/apis/operations/v1/users/:id` | AdminRoot `:view` | One user |
+| `GET` | `/recording_studio_api/apis/operations/v1/users/:id/profile` | AdminRoot `:view` | Name, email, avatar |
 | `POST` | `/recording_studio_api/apis/operations/v1/users` | AdminRoot `:edit` | Password: `create_user!`. No password and one-time codes on: `create_unconfirmed_user!`. No password and one-time codes off: `422` |
 | `PATCH` | `/recording_studio_api/apis/operations/v1/users/:id` | AdminRoot `:edit` | Profile fields only (`record_profile!`) |
+| `PATCH` | `/recording_studio_api/apis/operations/v1/users/:id/profile` | AdminRoot `:edit` | Given and family name only (`record_profile!`) |
 
 Send writable fields at the JSON root. Do not wrap them in `attributes`.
 
-`users` (index), `users_create`, and `users_update` pass `input_contract` on `RecordingStudioApi.register_endpoint`. Index declares `page` and `per_page` (offset paging; default 50, max 100). OpenAPI and MCP 0.17 copy `input_contract` fields into the operation schema. Index sets `reject_unknown` to `false`, so extra query keys are ignored and a non-integer `page` still falls back to page 1. `users_create` and `users_update` set `reject_unknown` to `true`, so extra keys return `422` with `Unknown parameters` naming the field. Those write tool schemas set `additionalProperties` to `false`. `email` is required on create. Update declares `id` (path) and `email` so `PATCH` can still return the explicit email error. Update does not declare `password`. Sending `email` on update returns `422`.
+`users` (index), `users_create`, `users_update`, and `profile_update` pass `input_contract` on `RecordingStudioApi.register_endpoint`. Index declares `page` and `per_page` (offset paging; default 50, max 100). OpenAPI and MCP 0.17 copy `input_contract` fields into the operation schema. Index sets `reject_unknown` to `false`, so extra query keys are ignored and a non-integer `page` still falls back to page 1. `users_create`, `users_update`, and `profile_update` set `reject_unknown` to `true`, so extra keys return `422` with `Unknown parameters` naming the field. Those write tool schemas set `additionalProperties` to `false`. `email` is required on create. Update and profile update declare `id` (path) and `email` so `PATCH` can still return the explicit email error. Update does not declare `password`. Sending `email` on update or profile update returns `422`. Profile update declares only `first_name` and `last_name` besides `id` and `email`.
 
 ## Metric tools
 
-`metrics_for("User", api: :operations)` stays empty. Catalog metric tools are named `users-total`, `users-signups`, `users-total_over_time`, `users-by_method`, `users-confirmation`, and `otp_challenges-failed_over_time`. Hosts include the registered list with `include_tools *RecordingStudioUser::McpCopy.tool_names(api: :operations)`. That splat omits `users-confirmation` when the users table or `confirmed_at` is missing, because `Metrics.define_confirmation` does not register it. Endpoint MCP wording lives in `RecordingStudioUser::McpCopy`. Metric MCP titles and descriptions are the catalog strings. OpenAPI names view or edit access to the admin area.
+`metrics_for("User", api: :operations)` stays empty. Catalog metric tools are named `users-total`, `users-signups`, `users-total_over_time`, `users-by_method`, `users-confirmation`, and `otp_challenges-failed_over_time`. Hosts include the registered list with `include_tools *RecordingStudioUser::McpCopy.tool_names(api: :operations)`. That splat omits `users-confirmation` when the users table or `confirmed_at` is missing, because `Metrics.define_confirmation` does not register it. Endpoint MCP wording lives in `RecordingStudioUser::McpCopy`. Named tools include `users`, `users_create`, `users_show`, `users_update`, `profile_show`, and `profile_update`. Metric MCP titles and descriptions are the catalog strings. OpenAPI names view or edit access to the admin area.
 
 An operations client that passes `RecordingStudioUser::Api::Access.can_view?` sees those tools.
 
@@ -80,13 +82,17 @@ A client that fails `can_view?` does not see the tools. `RecordingStudioMcp::Dis
 
 ## Fields
 
-Serialized keys: `id`, `email`, `first_name`, `last_name`, `time_zone`, `confirmed_at`, `created_at`, `updated_at`, `registered_with`, `identity_providers` (provider names), `additional_profile_attributes` (allowlisted extras only, default `locale`).
+Serialized keys on users endpoints: `id`, `email`, `first_name`, `last_name`, `time_zone`, `confirmed_at`, `created_at`, `updated_at`, `registered_with`, `identity_providers` (provider names), `additional_profile_attributes` (allowlisted extras only, default `locale`).
+
+Serialized keys on profile endpoints: `first_name`, `last_name`, `email`, `avatar`. `avatar` is `RecordingStudioAttachable.attachment_payload` for the profile image recording (`{id, kind, name, urls}`), or `null` when there is no photo. There is no location field.
 
 Never returned: password digests, password params, reset/confirmation/unlock tokens, OTP secrets, or other credentials.
 
 Writable on create: `email` (required), `password`, `password_confirmation`, `first_name`, `last_name`, `time_zone`, allowlisted extra profile keys. Password create applies profile fields through `create_user!`. OTP create still calls `create_unconfirmed_user!(email:)` then `record_profile!` for any profile fields.
 
-Writable on update: `first_name`, `last_name`, `time_zone`, allowlisted extra profile keys. `password` and `password_confirmation` are unknown fields and return `422`. Sending `email` returns `422` with `email cannot be changed through the operations users API`.
+Writable on update (`users_update`): `first_name`, `last_name`, `time_zone`, allowlisted extra profile keys. `password` and `password_confirmation` are unknown fields and return `422`. Sending `email` returns `422` with `email cannot be changed through the operations users API`.
+
+Writable on profile update (`profile_update`): `first_name`, `last_name`. Sending `email` returns the same `422`. Time zone, extras, password, and avatar writes are unknown fields and return `422`.
 
 ## Create
 
@@ -188,3 +194,31 @@ Authorization: Bearer <operations_token>
 ```
 
 Same object shape as create.
+
+Show profile:
+
+```http
+GET /recording_studio_api/apis/operations/v1/users/:id/profile
+Authorization: Bearer <operations_token>
+```
+
+```json
+{
+  "first_name": "Ada",
+  "last_name": "Lovelace",
+  "email": "ada@example.com",
+  "avatar": null
+}
+```
+
+Update profile names:
+
+```http
+PATCH /recording_studio_api/apis/operations/v1/users/:id/profile
+Authorization: Bearer <operations_token>
+Content-Type: application/json
+
+{ "first_name": "Patricia", "last_name": "Chable" }
+```
+
+Response is the profile object. Do not send `email` — the API returns `422`.
