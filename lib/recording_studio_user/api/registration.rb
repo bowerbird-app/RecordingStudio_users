@@ -64,13 +64,13 @@ module RecordingStudioUser
       end
 
       def register_users_endpoint!(name, http_verb:, path:, handler:, summary:, description:, input_contract: nil,
-                                   scope_id: nil, required_role: nil, api: USERS_API)
+                                   scope_id: nil, required_role: nil, api: USERS_API, docs_tag: "Users")
         return unless RecordingStudioApi.respond_to?(:register_endpoint)
         return if already_registered?(name, api: api)
 
         options = {
           api: api, http_verb: http_verb, path: path, handler: handler,
-          openapi: { tags: ["Users"], summary: summary, description: description },
+          openapi: { tags: [docs_tag], summary: summary, description: description },
           input_contract: input_contract
         }
         # These ids are user rows on the admin-only operations API, not recordings in a root.

@@ -214,6 +214,21 @@ class ApiTest < Minitest::Test
     refute_includes public_update.fetch(:description), "Accessible"
   end
 
+  def test_profile_endpoints_register_with_profile_openapi_tag
+    api = install_test_recording_studio_api!
+
+    RecordingStudioUser::Api.register!
+
+    %i[users users_create users_show users_update].each do |name|
+      assert_equal ["Users"], registration_named(api, name).fetch(:openapi).fetch(:tags)
+    end
+
+    %i[profile_show profile_update].each do |name|
+      assert_equal ["Profile"], registration_named(api, name).fetch(:openapi).fetch(:tags)
+      assert_equal ["Profile"], registration_named(api, name, api_name: :public).fetch(:openapi).fetch(:tags)
+    end
+  end
+
   def test_create_and_update_register_input_contracts_for_writable_fields
     api = install_test_recording_studio_api!
 

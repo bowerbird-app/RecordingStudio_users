@@ -1,5 +1,9 @@
 # Upgrading
 
+## 0.44.2
+
+Bump to `0.44.2`. No Users migration. Authorization is unchanged. `profile_show` and `profile_update` use OpenAPI tag `Profile` on both APIs. Users list/create/show/update stay tagged `Users`.
+
 ## 0.44.1
 
 Bump to `0.44.1`. No Users migration. Accessible stays `>= 0.43.1`, `< 1`. Operations gains `profile_show` and `profile_update` on `users/:id/profile`. The same handlers register on the public API for the caller's own profile (`AccessGrant#owner`). Email updates still return `422`. Users list/create/show/update stay off the public API.

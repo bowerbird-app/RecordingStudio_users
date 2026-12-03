@@ -27,7 +27,7 @@ module RecordingStudioUser
 
       def register_profile_endpoints!(name, http_verb:, handler:, summary:, input_contract: nil, required_role: nil)
         shared = { http_verb:, path: PROFILE_PATH, handler:, summary:, input_contract:,
-                   scope_id: false, required_role: }
+                   scope_id: false, required_role:, docs_tag: "Profile" }
         [USERS_API, PUBLIC_API].each do |api|
           register_users_endpoint!(name, api: api, description: profile_description(name, api), **shared)
         end

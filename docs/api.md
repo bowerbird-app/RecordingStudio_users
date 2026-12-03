@@ -8,7 +8,7 @@ Users does not pass `User` to `RecordingStudioApi.register_recordable_type_api`.
 
 There is no Users `ApiController`. Create with a password calls `RecordingStudioUser.create_user!`. Create without a password calls `RecordingStudioUser.create_unconfirmed_user!` when `otp_enabled?` is true, and returns `422` `password is required` when it is false. Profile writes on update go through `record_profile!`. List uses `RecordingStudioUser.config.user_class.order(created_at: :desc)`, the same order as the Admin users screen, with `page` / `per_page` offset paging. Access is **Accessible** only.
 
-Do not register users list/create/show/update on the public API (`/recording_studio_api/api/v1`). `profile_show` and `profile_update` register on both `:operations` and `:public`.
+Do not register users list/create/show/update on the public API (`/recording_studio_api/api/v1`). `profile_show` and `profile_update` register on both `:operations` and `:public`. OpenAPI tags those two as `Profile`. Users list/create/show/update stay tagged `Users`.
 
 ## Install (host)
 
