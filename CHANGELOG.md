@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.44.2] - 2026-12-03
+
+### Changed
+
+- `profile_show` and `profile_update` register OpenAPI tag `Profile` on both `:operations` and `:public`. Users list/create/show/update stay tagged `Users`. The public MCP docs sidebar gets a Profile group for those two tools.
+
+### Upgrade notes
+
+- Bump to `0.44.2`. No Users migration. Authorization is unchanged. Hosts that scrape OpenAPI tags for a Users group no longer see profile endpoints there.
+
 ## [0.44.1] - 2026-12-03
 
 ### Added
