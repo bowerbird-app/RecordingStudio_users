@@ -1,5 +1,13 @@
 # Upgrading
 
+## 0.46.0
+
+Bump Users and Notifications together. Users 0.46.0 calls Notifications 0.23.0 or newer with `title_key`, `body_key`, and `params`. There is no Users migration.
+
+Run Notifications migration `20261203010000` before you boot this version. It deletes every notification, delivery, and reply row, then replaces `title` and `body` with `title_key`, `body_key`, and `params`. The migration cannot be reversed. Preference rows stay.
+
+Sign-in, sessions, and stored user rows stay as they are. OTP codes stay off the notification row. A sign-in link keeps its URL only until the email send finishes.
+
 ## 0.45.0
 
 Bump to `0.45.0`. Run `bin/rails generate recording_studio_user:migrations` and `bin/rails db:migrate`. That adds nullable jsonb `users.pending_profile_attributes`. No other Users table changes.

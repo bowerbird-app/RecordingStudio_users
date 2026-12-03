@@ -516,6 +516,8 @@ class OtpAuthFlowTest < ActionDispatch::IntegrationTest
     notification = RecordingStudioNotifications::Notification.order(:created_at).last
     assert_equal "registration_otp", notification.notification_type
     assert_equal challenge.id, notification.metadata["otp_challenge_id"]
+    assert_nil notification.body_key
+    refute_includes notification.params.to_json, challenge.decrypt_delivery_code!
     refute notification.title.match?(/\d{6}/)
     assert_nil notification.body
 
@@ -535,6 +537,8 @@ class OtpAuthFlowTest < ActionDispatch::IntegrationTest
     mail = ActionMailer::Base.deliveries.last
     assert_includes mail.html_part.body.to_s, code
     assert_includes mail.text_part.body.to_s, code
+    assert_nil notification.body_key
+    refute_includes notification.params.to_json, code
     refute notification.title.include?(code)
     assert_nil notification.body
   end
@@ -563,6 +567,9 @@ class OtpAuthFlowTest < ActionDispatch::IntegrationTest
     end
 
     notification = RecordingStudioNotifications::Notification.order(:created_at).last
+    code = current_otp_code(user, "login")
+    assert_nil notification.body_key
+    refute_includes notification.params.to_json, code
     refute notification.title.match?(/\d{6}/)
     assert_nil notification.body
   end

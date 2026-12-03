@@ -106,9 +106,11 @@ class SignInLockoutTest < ActionDispatch::IntegrationTest
     mail = link_mails.last
     token = token_from(mail)
     assert token.present?
+    assert_includes mail.text_part.body.to_s, "sign_in_token="
     refute_match(/locked|paused|too many/i, "#{mail.subject} #{mail.text_part.body}")
     stored = sign_in_link_notifications(locked_user).last
     refute_includes stored.body.to_s, token
+    refute_includes stored.params.to_json, token
     refute_includes stored.url.to_s, token
     assert_equal RecordingStudioUser::SignInLink.digest(token),
                  RecordingStudioUser::SignInLink.find_by!(user: locked_user).token_digest
@@ -289,15 +291,22 @@ class SignInLockoutTest < ActionDispatch::IntegrationTest
     assert_equal 1, queued.size
     assert_empty ActionMailer::Base.deliveries
     stored = sign_in_link_notifications(user).last
-    assert_includes stored.body.to_s, "sign_in_token="
+    assert_includes stored.url.to_s, "sign_in_token="
+    refute_includes stored.body.to_s, "sign_in_token="
+    refute_includes stored.params.to_json, "sign_in_token="
 
     queued.each { |payload| payload[:job].deserialize(payload).perform_now }
 
     token = token_from(link_mails.last)
     assert token.present?
+    assert_includes link_mails.last.text_part.body.to_s, "sign_in_token="
     stored.reload
     refute_includes stored.body.to_s, token
+    refute_includes stored.params.to_json, token
     refute_includes stored.url.to_s, token
+    refute_includes stored.body.to_s, "sign_in_token="
+    refute_includes stored.params.to_json, "sign_in_token="
+    refute_includes stored.url.to_s, "sign_in_token="
   ensure
     configuration.deliver_later = previous_later if configuration
     ActiveJob::Base.queue_adapter = previous_adapter if previous_adapter
@@ -479,10 +488,18 @@ class SignInLockoutTest < ActionDispatch::IntegrationTest
   end
 
   def assert_lock_mail(kind)
+    title = I18n.t("recording_studio_user.auth.lockout.#{kind}.title")
     copy = I18n.t("recording_studio_user.auth.lockout.#{kind}.body")
     mail = lock_mails(kind).first
+    assert_equal title, mail.subject
     assert_includes mail.text_part.body.to_s, copy
     assert_includes mail.html_part.body.to_s, copy
+    notification = RecordingStudioNotifications::Notification.where(notification_type: "sign_in_lockout").order(:created_at).last
+    assert_equal "recording_studio_user.auth.lockout.#{kind}.title", notification.title_key
+    assert_equal "recording_studio_user.auth.lockout.#{kind}.body", notification.body_key
+    assert_equal({}, notification.params)
+    assert_equal title, notification.title
+    assert_equal copy, notification.body
     refute_match(/\d/, copy)
     refute_match(/\d{6}/, mail.subject.to_s)
   end

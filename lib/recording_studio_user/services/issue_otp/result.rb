@@ -44,8 +44,8 @@ module RecordingStudioUser
         {
           notification_type: NOTIFICATION_TYPES.fetch(@purpose),
           recipient: @user,
-          title: I18n.t(TITLE_KEYS.fetch(@purpose)),
-          body: nil,
+          title_key: TITLE_KEYS.fetch(@purpose),
+          body_key: nil,
           url: notification_url(challenge),
           metadata: { "otp_challenge_id" => challenge.id },
           channels: requested_channels,

@@ -89,9 +89,9 @@ module RecordingStudioUser
         RecordingStudioNotifications.notify(
           notification_type: :sign_in_lockout,
           recipient: lock.user,
-          title: I18n.t("recording_studio_user.auth.lockout.#{lock.kind}.title"),
-          body: I18n.t("recording_studio_user.auth.lockout.#{lock.kind}.body"),
-          channels: [:email],
+          title_key: "recording_studio_user.auth.lockout.#{lock.kind}.title",
+          body_key: "recording_studio_user.auth.lockout.#{lock.kind}.body",
+          params: {}, channels: [:email],
           metadata: { "kind" => lock.kind },
           idempotency_key: "sign-in-lock/#{lock.id}"
         )

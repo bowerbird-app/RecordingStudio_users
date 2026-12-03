@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.46.0] - 2026-12-03
+
+### Changed
+
+- OTP, sign-in lockout, and sign-in link notifications use the Notifications 0.23.0 key API. A row stores `title_key`, an optional `body_key`, and jsonb `params`. `#title` and `#body` render those keys when the row is read.
+- Type registration passes `label_key`. The label is translated when it is read.
+- An OTP notification stores `body_key` as nil and leaves the code out of `params`. Email and push still receive the code from `OtpDeliveryPayload` at delivery.
+- A sign-in link keeps the sign-in URL on `url` until the email is sent. The mail sentence is built from that URL and `params[:minutes]`. After send, `url` is nil and `params` is `{ "minutes" => expiry_minutes }`.
+
+### Upgrade notes
+
+- Hosts that send OTP or sign-in-link notifications must install Users 0.46.0 and Notifications 0.23.0 or newer in the same deploy.
+- Run Notifications migration `20261203010000`. It deletes every notification, delivery, and reply row, then replaces `title` and `body` with `title_key`, `body_key`, and `params`. The migration cannot be reversed. Preference rows stay. Users ships no migration for this release.
+- Sign-in, sessions, and stored user rows stay as they are. OTP codes stay off the notification row.
+
 ## [0.45.0] - 2026-12-02
 
 ### Added

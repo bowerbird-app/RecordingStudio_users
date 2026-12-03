@@ -27,8 +27,8 @@ class NotificationsHostTest < ActionDispatch::IntegrationTest
     RecordingStudioNotifications.notify(
       notification_type: :generic,
       recipient: @user,
-      title: "Inbox check",
-      body: "A dummy notice.",
+      title_key: "dummy.notifications.inbox_check.title",
+      body_key: "dummy.notifications.inbox_check.body",
       url: "/",
       channels: [:in_app],
       idempotency_key: "dummy-inbox-check-#{@user.id}"

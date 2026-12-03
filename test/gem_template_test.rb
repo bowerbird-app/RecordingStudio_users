@@ -4,7 +4,7 @@ require "test_helper"
 
 class RecordingStudioUserTest < Minitest::Test
   def test_version_and_engine_exist
-    assert_equal "0.45.0", RecordingStudioUser::VERSION
+    assert_equal "0.46.0", RecordingStudioUser::VERSION
     assert_equal "recording_studio_user/code_sign_in", RecordingStudioUser::CodeSignInToken::PURPOSE
     assert_operator RecordingStudioUser::Services::OpenCodeSignIn, :<, RecordingStudio::Services::BaseService
     assert_kind_of Class, RecordingStudioUser::Engine
@@ -326,18 +326,18 @@ class RecordingStudioUserTest < Minitest::Test
     assert_includes gemspec, '"recording_studio_admin", ">= 2.16.0", "< 3"'
   end
 
-  def test_dummy_gemfile_pins_notifications_v0147_tag
+  def test_dummy_gemfile_pins_notifications_v0230_tag
     gemfile = File.read(File.expand_path("dummy/Gemfile", __dir__))
     lock = File.read(File.expand_path("dummy/Gemfile.lock", __dir__))
 
-    assert_includes gemfile, 'gem "recording_studio_notifications", "~> 0.21"'
+    assert_includes gemfile, 'gem "recording_studio_notifications", "~> 0.23"'
     assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_notifications"'
-    assert_includes gemfile, 'tag: "v0.21.0"'
+    assert_includes gemfile, 'tag: "v0.23.0"'
     refute_includes gemfile, 'path: "../../vendor/recording_studio_notifications"'
     assert_includes lock, "remote: https://github.com/bowerbird-app/RecordingStudio_notifications.git"
-    assert_includes lock, "tag: v0.21.0"
-    assert_includes lock, "5ffb03146e034ef2d95607fe70f12a862d7b9ead"
-    assert_includes lock, "recording_studio_notifications (0.21.0)"
+    assert_includes lock, "tag: v0.23.0"
+    assert_includes lock, "285fa7897ff5552c4debd01645a54ca6ede5be85"
+    assert_includes lock, "recording_studio_notifications (0.23.0)"
   end
 
   def test_ci_uses_recording_studio_user_test_database
