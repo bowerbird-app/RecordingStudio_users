@@ -15,20 +15,22 @@ class ApiTest < Minitest::Test
   end
 
   class FakeGrant
-    def initialize(actor)
+    def initialize(actor, owner: actor)
       @actor = actor
+      @owner = owner
     end
 
-    attr_reader :actor
+    attr_reader :actor, :owner
   end
 
   class FakeContext
-    def initialize(actor:, params: {})
-      @access_grant = FakeGrant.new(actor)
+    def initialize(actor:, params: {}, api_key: nil, owner: nil)
+      @access_grant = FakeGrant.new(actor, owner: owner || actor)
       @params = params
+      @api_key = api_key
     end
 
-    attr_reader :access_grant, :params
+    attr_reader :access_grant, :params, :api_key
   end
 
   def setup
@@ -60,6 +62,7 @@ class ApiTest < Minitest::Test
   def test_engine_registers_api_when_present
     engine = File.read(File.expand_path("../lib/recording_studio_user/engine.rb", __dir__))
     registration = File.read(File.expand_path("../lib/recording_studio_user/api/registration.rb", __dir__))
+    profile = File.read(File.expand_path("../lib/recording_studio_user/api/registration/profile.rb", __dir__))
 
     assert_includes engine, 'initializer "recording_studio_user.api"'
     assert_includes engine, "RecordingStudioUser::Api.register!"
@@ -70,6 +73,8 @@ class ApiTest < Minitest::Test
     assert_includes registration, "handler: Create"
     assert_includes registration, "handler: Show"
     assert_includes registration, "handler: Update"
+    assert_includes profile, "handler: ProfileShow"
+    assert_includes profile, "handler: ProfileUpdate"
     assert_includes registration, "input_contract:"
     assert_includes registration, "api: USERS_API"
     assert_includes registration, "scope_id: false"
@@ -77,7 +82,15 @@ class ApiTest < Minitest::Test
     refute_includes registration, "UserCount"
     refute_includes registration, "OPERATIONS_API"
     refute_includes registration, "api: :public"
+    assert_includes profile, "PUBLIC_API"
     refute_includes registration, "http_verb: :delete"
+  end
+
+  def test_gemspec_keeps_accessible_floor
+    gemspec = File.read(File.expand_path("../recording_studio_user.gemspec", __dir__))
+
+    assert_includes gemspec, '"recording_studio_accessible", ">= 0.43.1", "< 1"'
+    refute_includes gemspec, ">= 0.64.0"
   end
 
   def test_users_registration_is_idempotent
@@ -85,9 +98,11 @@ class ApiTest < Minitest::Test
 
     2.times { RecordingStudioUser::Api.register! }
 
-    names = api.registrations.map { |entry| entry.fetch(:name) }
-    assert_equal %i[users users_create users_show users_update], names
-    refute_includes names, :user_count
+    operations = names_for(api, :operations)
+    public_names = names_for(api, :public)
+    assert_equal %i[users users_create users_show users_update profile_show profile_update], operations
+    assert_equal %i[profile_show profile_update], public_names
+    refute_includes operations, :user_count
   end
 
   def test_users_endpoints_register_on_operations_not_public
@@ -95,9 +110,10 @@ class ApiTest < Minitest::Test
 
     RecordingStudioUser::Api.register!
 
-    names = api.registrations.map { |entry| entry.fetch(:name) }
-    assert_equal %i[users users_create users_show users_update], names
-    assert(api.registrations.all? { |entry| entry.fetch(:api) == :operations })
+    operations = names_for(api, :operations)
+    public_names = names_for(api, :public)
+    assert_equal %i[users users_create users_show users_update profile_show profile_update], operations
+    assert_equal %i[profile_show profile_update], public_names
     refute(api.registrations.any? { |entry| entry.fetch(:http_verb) == :delete })
 
     index = registration_named(api, :users)
@@ -119,11 +135,32 @@ class ApiTest < Minitest::Test
     assert_equal false, update.fetch(:scope_id)
     assert_equal :edit, update.fetch(:required_role)
 
+    profile_show = registration_named(api, :profile_show)
+    assert_equal :get, profile_show.fetch(:http_verb)
+    assert_equal "users/:id/profile", profile_show.fetch(:path)
+    assert_equal false, profile_show.fetch(:scope_id)
+    assert_equal RecordingStudioUser::Api::ProfileShow, profile_show.fetch(:handler)
+
+    profile_update = registration_named(api, :profile_update)
+    assert_equal :patch, profile_update.fetch(:http_verb)
+    assert_equal "users/:id/profile", profile_update.fetch(:path)
+    assert_equal false, profile_update.fetch(:scope_id)
+    assert_equal :edit, profile_update.fetch(:required_role)
+    assert_equal RecordingStudioUser::Api::ProfileUpdate, profile_update.fetch(:handler)
+
+    public_show = registration_named(api, :profile_show, api_name: :public)
+    public_update = registration_named(api, :profile_update, api_name: :public)
+    assert_equal RecordingStudioUser::Api::ProfileShow, public_show.fetch(:handler)
+    assert_equal RecordingStudioUser::Api::ProfileUpdate, public_update.fetch(:handler)
+    assert_equal profile_show.fetch(:path), public_show.fetch(:path)
+    assert_equal :edit, public_update.fetch(:required_role)
+
     refute index.key?(:scope_id)
     refute create.key?(:scope_id)
     refute index.key?(:required_role)
     refute create.key?(:required_role)
     refute show.key?(:required_role)
+    refute profile_show.key?(:required_role)
   end
 
   def test_users_openapi_uses_plain_api_wording
@@ -153,6 +190,28 @@ class ApiTest < Minitest::Test
                  update.fetch(:description)
     refute_includes update.fetch(:description), "Accessible"
     refute_includes index.fetch(:description), "Accessible"
+
+    profile_show = registration_named(api, :profile_show).fetch(:openapi)
+    profile_update = registration_named(api, :profile_update).fetch(:openapi)
+    assert_equal "Show a profile", profile_show.fetch(:summary)
+    assert_includes profile_show.fetch(:description), "Name, avatar, and email"
+    assert_includes profile_show.fetch(:description), "Requires view access to the admin area"
+    refute_includes profile_show.fetch(:description), "Accessible"
+    refute_includes profile_show.fetch(:description), "location"
+    assert_equal "Update a profile", profile_update.fetch(:summary)
+    assert_includes profile_update.fetch(:description), "given and family name"
+    assert_includes profile_update.fetch(:description), "Requires edit access to the admin area"
+    refute_includes profile_update.fetch(:description), "Accessible"
+    refute_includes profile_update.fetch(:description), "location"
+
+    public_show = registration_named(api, :profile_show, api_name: :public).fetch(:openapi)
+    public_update = registration_named(api, :profile_update, api_name: :public).fetch(:openapi)
+    assert_includes public_show.fetch(:description), "own People-directory profile"
+    refute_includes public_show.fetch(:description), "admin area"
+    refute_includes public_show.fetch(:description), "Accessible"
+    assert_includes public_update.fetch(:description), "own People-directory profile"
+    refute_includes public_update.fetch(:description), "admin area"
+    refute_includes public_update.fetch(:description), "Accessible"
   end
 
   def test_create_and_update_register_input_contracts_for_writable_fields
@@ -202,6 +261,23 @@ class ApiTest < Minitest::Test
 
     show = registration_named(api, :users_show)
     refute show[:input_contract]
+
+    profile_update = registration_named(api, :profile_update).fetch(:input_contract)
+    assert_equal true, profile_update.fetch(:reject_unknown)
+    profile_fields = profile_update.fetch(:fields)
+    assert_equal :string, profile_fields.fetch(:first_name).fetch(:type)
+    assert_equal :string, profile_fields.fetch(:last_name).fetch(:type)
+    assert_equal :string, profile_fields.fetch(:id).fetch(:type)
+    assert_equal :string, profile_fields.fetch(:email).fetch(:type)
+    refute profile_fields.key?(:time_zone)
+    refute profile_fields.key?(:additional_profile_attributes)
+    refute profile_fields.key?(:locale)
+    refute profile_fields.key?(:password)
+    refute profile_fields.key?(:avatar)
+    refute profile_fields.key?(:location)
+
+    profile_show = registration_named(api, :profile_show)
+    refute profile_show[:input_contract]
   end
 
   def test_serialize_omits_secrets_and_lists_identity_providers
@@ -232,12 +308,71 @@ class ApiTest < Minitest::Test
     refute payload.key?(:otp_secret)
   end
 
+  def test_serialize_profile_returns_name_email_and_nil_avatar
+    user = Struct.new(:id, :email, :registered_with, :identities, keyword_init: true).new(
+      id: "user-1",
+      email: "ada@example.com",
+      registered_with: "otp",
+      identities: []
+    )
+    payload = without_profile_lookup do
+      with_singleton_method(RecordingStudioUser.singleton_class, :profile_image_recording_for, proc {}) do
+        RecordingStudioUser::Api::Serialize.profile(user, actor: :staff)
+      end
+    end
+
+    assert_equal({ first_name: nil, last_name: nil, email: "ada@example.com", avatar: nil }, payload)
+    refute payload.key?(:id)
+    refute payload.key?(:time_zone)
+    refute payload.key?(:registered_with)
+    refute payload.key?(:location)
+  end
+
+  def test_serialize_profile_uses_attachment_payload_for_avatar
+    user = Struct.new(:id, :email, :registered_with, :identities, keyword_init: true).new(
+      id: "user-1",
+      email: "ada@example.com",
+      registered_with: "otp",
+      identities: []
+    )
+    image = Object.new
+    actor_seen = nil
+    recording_seen = nil
+    attachable = Module.new do
+      define_singleton_method(:attachment_payload) do |recording, actor:|
+        recording_seen = recording
+        actor_seen = actor
+        { id: "att-1", kind: "image", name: "Profile", urls: { file: "/files/att-1" } }
+      end
+    end
+    payload = without_profile_lookup do
+      with_singleton_method(RecordingStudioUser.singleton_class, :profile_image_recording_for, proc { |_record|
+        image
+      }) do
+        with_const(:RecordingStudioAttachable, attachable) do
+          RecordingStudioUser::Api::Serialize.profile(user, actor: :staff)
+        end
+      end
+    end
+
+    assert_equal image, recording_seen
+    assert_equal :staff, actor_seen
+    assert_equal(
+      { id: "att-1", kind: "image", name: "Profile", urls: { file: "/files/att-1" } },
+      payload.fetch(:avatar)
+    )
+    assert_equal "ada@example.com", payload.fetch(:email)
+    refute payload.key?(:location)
+  end
+
   def test_access_uses_admin_root_view_and_edit_roles
     access = File.read(File.expand_path("../lib/recording_studio_user/api/access.rb", __dir__))
 
     assert_includes access, "authorized_on_admin_root?(context, :edit)"
     assert_includes access, "authorized_on_admin_root?(context, :view)"
     assert_includes access, "RecordingStudioAccessible.admin?"
+    assert_includes access, "def authorize_own_profile!"
+    assert_includes access, "grant.owner"
     refute_includes access, "class_eval"
     refute_includes access, ".prepend"
   end
@@ -530,6 +665,21 @@ class ApiTest < Minitest::Test
     )
   end
 
+  def with_const(name, value)
+    previous = Object.const_defined?(name, false) ? Object.const_get(name, false) : :__missing__
+    verbose = $VERBOSE
+    $VERBOSE = nil
+    Object.send(:remove_const, name) if previous != :__missing__
+    Object.const_set(name, value)
+    $VERBOSE = verbose
+    yield
+  ensure
+    $VERBOSE = nil
+    Object.send(:remove_const, name) if Object.const_defined?(name, false)
+    Object.const_set(name, previous) if defined?(previous) && previous != :__missing__
+    $VERBOSE = verbose
+  end
+
   def with_otp_enabled(enabled)
     config = RecordingStudioUser.config
     singleton = config.singleton_class
@@ -581,9 +731,13 @@ class ApiTest < Minitest::Test
     end
   end
 
-  def registration_named(api, name)
-    found = api.registrations.find { |entry| entry[:name] == name }
-    refute_nil found, "missing #{name}"
+  def names_for(api, api_name)
+    api.registrations.select { |entry| entry.fetch(:api) == api_name }.map { |entry| entry.fetch(:name) }
+  end
+
+  def registration_named(api, name, api_name: :operations)
+    found = api.registrations.find { |entry| entry[:name] == name && entry.fetch(:api) == api_name }
+    refute_nil found, "missing #{name} on #{api_name}"
     found
   end
 

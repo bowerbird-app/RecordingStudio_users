@@ -3,6 +3,7 @@
 require "test_helper"
 
 class UsersOperationsApiTest < ActionDispatch::IntegrationTest
+  include ProfileImageTestHelper
   PUBLIC_ROOT = "/recording_studio_api/api/v1"
   OPERATIONS_ROOT = "/recording_studio_api/apis/operations/v1"
 
@@ -50,6 +51,12 @@ class UsersOperationsApiTest < ActionDispatch::IntegrationTest
       role: :view,
       name: "Workspace #{SecureRandom.hex(4)}"
     )
+    @public_editor_token = provision_token(
+      access_point: @root,
+      actor: @staff,
+      role: :edit,
+      name: "Workspace editor #{SecureRandom.hex(4)}"
+    )
   end
 
   teardown do
@@ -70,6 +77,17 @@ class UsersOperationsApiTest < ActionDispatch::IntegrationTest
          params: { email: "nope@example.com" },
          as: :json
     assert_includes [404, 422], response.status, response.body
+  end
+
+  test "public registry registers profile endpoints with the shared handlers" do
+    registry = RecordingStudioApi.api(:public).registered_endpoint_registry
+    profile_show = registry.match(path: "users/example-id/profile", http_verb: :get)
+    profile_update = registry.match(path: "users/example-id/profile", http_verb: :patch)
+
+    assert_equal RecordingStudioUser::Api::ProfileShow, profile_show.endpoint.handler
+    assert_equal RecordingStudioUser::Api::ProfileUpdate, profile_update.endpoint.handler
+    refute profile_show.endpoint.scopes_recording?
+    refute profile_update.endpoint.scopes_recording?
   end
 
   test "public token is rejected on operations users" do
@@ -430,6 +448,164 @@ class UsersOperationsApiTest < ActionDispatch::IntegrationTest
     refute patch_match.endpoint.scopes_recording?
     refute get_match.endpoint.scopes_recording?
     refute post_match.endpoint.scopes_recording?
+
+    profile_show = registry.match(path: "users/example-id/profile", http_verb: :get)
+    profile_update = registry.match(path: "users/example-id/profile", http_verb: :patch)
+    assert_equal RecordingStudioUser::Api::ProfileShow, profile_show.endpoint.handler
+    assert_equal RecordingStudioUser::Api::ProfileUpdate, profile_update.endpoint.handler
+    refute profile_show.endpoint.scopes_recording?
+    refute profile_update.endpoint.scopes_recording?
+  end
+
+  test "operations profile show returns name email and avatar" do
+    listed = RecordingStudioUser.create_user!(
+      email: "profile-show-#{SecureRandom.hex(4)}@example.com",
+      password: "Password123!",
+      first_name: "Listed",
+      last_name: "Person",
+      time_zone: "UTC",
+      confirm: true
+    )
+
+    get "#{OPERATIONS_ROOT}/users/#{listed.id}/profile", headers: auth(@viewer_token), as: :json
+    assert_response :success
+    payload = response.parsed_body
+    assert_equal "Listed", payload.fetch("first_name")
+    assert_equal "Person", payload.fetch("last_name")
+    assert_equal listed.email, payload.fetch("email")
+    assert_nil payload.fetch("avatar")
+    refute payload.key?("time_zone")
+    refute payload.key?("registered_with")
+    refute payload.key?("location")
+    refute_secret_fields payload
+
+    get "#{OPERATIONS_ROOT}/users/#{listed.id}", headers: auth(@viewer_token), as: :json
+    assert_response :success
+    user_payload = response.parsed_body
+    assert_equal listed.email, user_payload.fetch("email")
+    assert_equal "password", user_payload.fetch("registered_with")
+    assert_equal "UTC", user_payload.fetch("time_zone")
+    refute user_payload.key?("avatar")
+
+    attach_profile_photo!(listed, filename: "api-avatar.png")
+
+    get "#{OPERATIONS_ROOT}/users/#{listed.id}/profile", headers: auth(@viewer_token), as: :json
+    assert_response :success
+    with_photo = response.parsed_body
+    avatar = with_photo.fetch("avatar")
+    image = RecordingStudioUser.profile_image_recording_for(listed)
+    assert_equal image.id, avatar.fetch("id")
+    assert avatar.key?("kind")
+    assert avatar.key?("name")
+    assert avatar.fetch("urls").key?("file")
+    refute with_photo.key?("location")
+
+    get "#{OPERATIONS_ROOT}/users/#{listed.id}", headers: auth(@viewer_token), as: :json
+    assert_response :success
+    refute response.parsed_body.key?("avatar")
+  end
+
+  test "operations profile update changes names and rejects email" do
+    email = "profile-update-#{SecureRandom.hex(4)}@example.com"
+    post "#{OPERATIONS_ROOT}/users",
+         headers: auth(@editor_token),
+         params: {
+           email: email,
+           password: "Password123!",
+           first_name: "Pat",
+           last_name: "Chable",
+           time_zone: "UTC"
+         },
+         as: :json
+    assert_response :success
+    user_id = response.parsed_body.fetch("id")
+
+    patch "#{OPERATIONS_ROOT}/users/#{user_id}/profile",
+          headers: auth(@editor_token),
+          params: { first_name: "Patricia", last_name: "Updated" },
+          as: :json
+    assert_response :success
+    profile = response.parsed_body
+    assert_equal "Patricia", profile.fetch("first_name")
+    assert_equal "Updated", profile.fetch("last_name")
+    assert_equal email, profile.fetch("email")
+    refute profile.key?("time_zone")
+    refute profile.key?("location")
+
+    user = User.find(user_id)
+    recorded = RecordingStudioUser.profile_for(user)
+    assert_equal "Patricia", recorded.first_name
+    assert_equal "Updated", recorded.last_name
+    assert_equal "UTC", recorded.time_zone
+    assert_equal email, user.email
+
+    patch "#{OPERATIONS_ROOT}/users/#{user_id}/profile",
+          headers: auth(@editor_token),
+          params: { email: "reconfirm-#{SecureRandom.hex(4)}@example.com" },
+          as: :json
+    assert_response :unprocessable_entity
+    assert_match(/email cannot be changed/, response.parsed_body.dig("error", "message"))
+    assert_equal email, User.find(user_id).email
+
+    patch "#{OPERATIONS_ROOT}/users/#{user_id}/profile",
+          headers: auth(@editor_token),
+          params: { first_name: "Patricia", time_zone: "Eastern Time (US & Canada)" },
+          as: :json
+    assert_response :unprocessable_entity
+    assert_unknown_parameter_error(response.parsed_body, "time_zone")
+    assert_equal "UTC", RecordingStudioUser.profile_for(User.find(user_id)).time_zone
+
+    patch "#{OPERATIONS_ROOT}/users/#{user_id}/profile",
+          headers: auth(@viewer_token),
+          params: { first_name: "Hijack" },
+          as: :json
+    assert_response :forbidden
+  end
+
+  test "public caller can read and update only their own profile" do
+    other = RecordingStudioUser.create_user!(
+      email: "public-other-#{SecureRandom.hex(4)}@example.com",
+      password: "Password123!",
+      first_name: "Other",
+      last_name: "Person",
+      time_zone: "UTC",
+      confirm: true
+    )
+
+    get "#{PUBLIC_ROOT}/users/#{@staff.id}/profile", headers: auth(@workspace_token), as: :json
+    assert_response :success
+    payload = response.parsed_body
+    assert_equal "Api", payload.fetch("first_name")
+    assert_equal "Staff", payload.fetch("last_name")
+    assert_equal @staff.email, payload.fetch("email")
+    refute payload.key?("location")
+
+    get "#{PUBLIC_ROOT}/users/#{other.id}/profile", headers: auth(@workspace_token), as: :json
+    assert_response :forbidden
+
+    patch "#{PUBLIC_ROOT}/users/#{@staff.id}/profile",
+          headers: auth(@public_editor_token),
+          params: { first_name: "Public", last_name: "Self" },
+          as: :json
+    assert_response :success
+    assert_equal "Public", response.parsed_body.fetch("first_name")
+    assert_equal "Self", response.parsed_body.fetch("last_name")
+    refute response.parsed_body.key?("location")
+    assert_equal "Public", RecordingStudioUser.profile_for(@staff.reload).first_name
+
+    patch "#{PUBLIC_ROOT}/users/#{other.id}/profile",
+          headers: auth(@public_editor_token),
+          params: { first_name: "Hijack" },
+          as: :json
+    assert_response :forbidden
+    assert_equal "Other", RecordingStudioUser.profile_for(other).first_name
+
+    patch "#{PUBLIC_ROOT}/users/#{@staff.id}/profile",
+          headers: auth(@public_editor_token),
+          params: { email: "stolen-#{SecureRandom.hex(4)}@example.com" },
+          as: :json
+    assert_response :unprocessable_entity
+    assert_match(/email cannot be changed/, response.parsed_body.dig("error", "message"))
   end
 
   test "metrics_for User is empty and the users list stays custom" do

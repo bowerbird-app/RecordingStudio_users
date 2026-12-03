@@ -27,10 +27,37 @@ module RecordingStudioUser
         payload
       end
 
+      def profile(record, actor:)
+        payload = profile_payload(record, actor: actor)
+        assert_no_secrets!(payload)
+        payload
+      end
+
       def user_payload(record)
         timestamps(record)
           .merge(identity_fields(record))
           .merge(profile_fields(Directory.profile_for(record)))
+      end
+
+      def profile_payload(record, actor:)
+        identity = identity_fields(record)
+        fields = profile_fields(Directory.profile_for(record))
+        {
+          first_name: fields[:first_name],
+          last_name: fields[:last_name],
+          email: identity[:email],
+          avatar: avatar_payload(record, actor: actor)
+        }
+      end
+
+      def avatar_payload(record, actor:)
+        return unless defined?(RecordingStudioAttachable) &&
+                      RecordingStudioAttachable.respond_to?(:attachment_payload)
+
+        recording = RecordingStudioUser.profile_image_recording_for(record)
+        return if recording.blank?
+
+        RecordingStudioAttachable.attachment_payload(recording, actor: actor)
       end
 
       def identity_fields(record)
