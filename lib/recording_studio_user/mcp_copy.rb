@@ -15,12 +15,14 @@ module RecordingStudioUser
       users-confirmation
       otp_challenges-failed_over_time
     ].freeze
-    ENDPOINT_NAMES = %w[users users_create users_show users_update].freeze
+    ENDPOINT_NAMES = %w[users users_create users_show users_update profile_show profile_update].freeze
     ENDPOINTS = {
       "users" => :users,
       "users_create" => :users_create,
       "users_show" => :users_show,
-      "users_update" => :users_update
+      "users_update" => :users_update,
+      "profile_show" => :profile_show,
+      "profile_update" => :profile_update
     }.freeze
 
     module_function

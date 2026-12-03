@@ -239,6 +239,17 @@ class UsersMcpMetricsTest < ActiveSupport::TestCase
     update_schema = tool_schema(surface, "users_update")
     assert_equal false, schema_additional_properties(create_schema)
     assert_equal false, schema_additional_properties(update_schema)
+
+    profile_show_names = argument_names(surface, "profile_show")
+    assert_includes profile_show_names, "id"
+    refute_includes profile_show_names, "time_zone"
+    profile_update_names = argument_names(surface, "profile_update")
+    %w[id email first_name last_name].each do |name|
+      assert_includes profile_update_names, name
+    end
+    refute_includes profile_update_names, "time_zone"
+    refute_includes profile_update_names, "avatar"
+    refute_includes profile_update_names, "locale"
   end
 
   test "users_create and users_update reject unknown arguments and still accept declared fields" do

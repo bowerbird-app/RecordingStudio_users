@@ -1,5 +1,9 @@
 # Upgrading
 
+## 0.44.1
+
+Bump to `0.44.1`. No Users migration. Accessible stays `>= 0.43.1`, `< 1`. Operations gains `profile_show` and `profile_update` on `users/:id/profile`. The same handlers register on the public API for the caller's own profile (`AccessGrant#owner`). Email updates still return `422`. Users list/create/show/update stay off the public API.
+
 ## 0.44.0
 
 Bump to `0.44.0`. No Users migration. Authorization is unchanged. The Users admin screen date range defaults to Last 4 weeks (28 days ending today) when `start_date` and `end_date` are missing or blank. Pass those params, or `date_range_preset`, to choose another range.

@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.44.1] - 2026-12-03
+
+### Added
+
+- Operations `GET`/`PATCH users/:id/profile` (`profile_show`, `profile_update`) return `first_name`, `last_name`, `email`, and `avatar`. The same handlers also register on the public API. Public callers may show and update only the profile owned by `AccessGrant#owner`. Email stays read-only (`422`). There is no location field and no avatar write.
+
+### Upgrade notes
+
+- Bump to `0.44.1`. No Users migration. The Accessible floor stays `>= 0.43.1`, `< 1`.
+- Operations profile still needs AdminRoot `:view` / `:edit`. Public profile uses Accessible on the caller's Profile recording after matching `AccessGrant#owner` to the path user. Users CRUD stays operations-only.
+
 ## [0.44.0] - 2026-11-30
 
 ### Changed

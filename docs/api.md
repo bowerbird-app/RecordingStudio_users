@@ -8,7 +8,7 @@ Users does not pass `User` to `RecordingStudioApi.register_recordable_type_api`.
 
 There is no Users `ApiController`. Create with a password calls `RecordingStudioUser.create_user!`. Create without a password calls `RecordingStudioUser.create_unconfirmed_user!` when `otp_enabled?` is true, and returns `422` `password is required` when it is false. Profile writes on update go through `record_profile!`. List uses `RecordingStudioUser.config.user_class.order(created_at: :desc)`, the same order as the Admin users screen, with `page` / `per_page` offset paging. Access is **Accessible** only.
 
-Do not register these routes on the public API (`/recording_studio_api/api/v1`).
+Do not register users list/create/show/update on the public API (`/recording_studio_api/api/v1`). `profile_show` and `profile_update` register on both `:operations` and `:public`.
 
 ## Install (host)
 
@@ -49,9 +49,9 @@ The API client’s `AccessGrant.actor` is the Accessible actor. Grant that clien
 | Public token on operations | Rejected | Rejected |
 | Missing token | `401` | `401` |
 
-Public `/api/v1/users` is not registered (`404`). There is no `DELETE`.
+Public `/api/v1/users` is not registered (`404`). Public `GET`/`PATCH /api/v1/users/:id/profile` are registered. There is no `DELETE`.
 
-Users registers GET+POST on `users` and GET+PATCH on `users/:id`. There is no `users/count` route. Read the user total from the `users-total` MCP tool below. RecordingStudio_api **v0.6.5+** dispatches with `registered_endpoint_registry.match(path:, http_verb:)`, so POST and PATCH reach the right handlers. Pin **v0.11.0** in the host Gemfile (Trashable query helpers via `recording_studio_trashable` `v0.11.0`, `require: false`, plus Metrics `v0.5.0`, `require: false`). Users does not patch API dispatch.
+Users registers GET+POST on `users`, GET+PATCH on `users/:id`, and GET+PATCH on `users/:id/profile`. There is no `users/count` route. Read the user total from the `users-total` MCP tool below. RecordingStudio_api **v0.6.5+** dispatches with `registered_endpoint_registry.match(path:, http_verb:)`, so POST and PATCH reach the right handlers. Pin **v0.11.0** in the host Gemfile (Trashable query helpers via `recording_studio_trashable` `v0.11.0`, `require: false`, plus Metrics `v0.5.0`, `require: false`). Users does not patch API dispatch.
 
 ## Routes
 
@@ -63,10 +63,14 @@ Mount prefix is the host’s API engine path. Dummy uses `/recording_studio_api`
 | `GET` | `/recording_studio_api/apis/operations/v1/users/:id` | AdminRoot `:view` | One user |
 | `POST` | `/recording_studio_api/apis/operations/v1/users` | AdminRoot `:edit` | Password: `create_user!`. No password and one-time codes on: `create_unconfirmed_user!`. No password and one-time codes off: `422` |
 | `PATCH` | `/recording_studio_api/apis/operations/v1/users/:id` | AdminRoot `:edit` | Profile fields only (`record_profile!`) |
+| `GET` | `/recording_studio_api/apis/operations/v1/users/:id/profile` | AdminRoot `:view` | `first_name`, `last_name`, `email`, `avatar`. No location. |
+| `PATCH` | `/recording_studio_api/apis/operations/v1/users/:id/profile` | AdminRoot `:edit` | Given and family name only. Email returns `422`. |
+| `GET` | `/recording_studio_api/api/v1/users/:id/profile` | Own profile (`AccessGrant#owner`) | Same payload. Other people's ids return `403`. |
+| `PATCH` | `/recording_studio_api/api/v1/users/:id/profile` | Own profile, grant `:edit` | Same writes as operations profile. |
 
 Send writable fields at the JSON root. Do not wrap them in `attributes`.
 
-`users` (index), `users_create`, and `users_update` pass `input_contract` on `RecordingStudioApi.register_endpoint`. Index declares `page` and `per_page` (offset paging; default 50, max 100). OpenAPI and MCP 0.17 copy `input_contract` fields into the operation schema. Index sets `reject_unknown` to `false`, so extra query keys are ignored and a non-integer `page` still falls back to page 1. `users_create` and `users_update` set `reject_unknown` to `true`, so extra keys return `422` with `Unknown parameters` naming the field. Those write tool schemas set `additionalProperties` to `false`. `email` is required on create. Update declares `id` (path) and `email` so `PATCH` can still return the explicit email error. Update does not declare `password`. Sending `email` on update returns `422`.
+`users` (index), `users_create`, `users_update`, and `profile_update` pass `input_contract` on `RecordingStudioApi.register_endpoint`. Index declares `page` and `per_page` (offset paging; default 50, max 100). OpenAPI and MCP 0.17 copy `input_contract` fields into the operation schema. Index sets `reject_unknown` to `false`, so extra query keys are ignored and a non-integer `page` still falls back to page 1. `users_create` and `users_update` set `reject_unknown` to `true`, so extra keys return `422` with `Unknown parameters` naming the field. Those write tool schemas set `additionalProperties` to `false`. `email` is required on create. Update declares `id` (path) and `email` so `PATCH` can still return the explicit email error. Update does not declare `password`. Sending `email` on update returns `422`.
 
 ## Metric tools
 
@@ -188,3 +192,16 @@ Authorization: Bearer <operations_token>
 ```
 
 Same object shape as create.
+
+Show directory profile:
+
+```http
+GET /recording_studio_api/apis/operations/v1/users/:id/profile
+Authorization: Bearer <operations_token>
+```
+
+```json
+{ "first_name": "Ada", "last_name": "Lovelace", "email": "ada@example.com", "avatar": null }
+```
+
+Public callers use `/recording_studio_api/api/v1/users/:id/profile` with a public token. Only `AccessGrant#owner` may read or patch that id.
