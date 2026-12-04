@@ -10,8 +10,6 @@ RecordingStudioNotifications.configure do |config|
     [Rails.application.routes.default_url_options[:host]].compact
   )
 
-  # Dummy host type so settings can show in-app, email, and push together.
-  # Lockout types are registered by RecordingStudioUser.
   config.notification_types.register(
     :generic,
     label_key: "recording_studio.notifications.types.generic.label",

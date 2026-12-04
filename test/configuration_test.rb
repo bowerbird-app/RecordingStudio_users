@@ -151,8 +151,6 @@ class ConfigurationTest < Minitest::Test
     assert_equal 1.hour, @configuration.otp_lockout_window
     assert_equal 1.hour, @configuration.otp_lockout_duration
     assert_equal 60.seconds, @configuration.otp_resend_cooldown
-    assert_equal %i[email], @configuration.otp_registration_channels
-    assert_equal %i[email], @configuration.otp_login_channels
     assert_equal 7.days, @configuration.unconfirmed_user_retention
   end
 
@@ -172,11 +170,6 @@ class ConfigurationTest < Minitest::Test
     assert_raises(ArgumentError) { @configuration.mail_from = "people@example.com\nBcc: other@example.com" }
     assert_raises(ArgumentError) { @configuration.mail_from = "people@example.com\r" }
     assert_equal "People <people@example.com>", @configuration.mail_from
-  end
-
-  def test_otp_login_channels_still_accept_push
-    @configuration.otp_login_channels = %i[email push]
-    assert_equal %i[email push], @configuration.otp_login_channels
   end
 
   def test_auth_body_start_partial_defaults_to_nil_and_strips_blank

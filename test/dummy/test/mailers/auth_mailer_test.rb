@@ -8,13 +8,11 @@ class AuthMailerTest < ActiveSupport::TestCase
     Rails.cache = ActiveSupport::Cache::MemoryStore.new
     ActionMailer::Base.deliveries.clear
     @previous_mail_from = RecordingStudioUser.config.mail_from
-    @previous_channels = RecordingStudioUser.config.otp_login_channels
   end
 
   teardown do
     Rails.cache = @previous_cache
     RecordingStudioUser.config.mail_from = @previous_mail_from
-    RecordingStudioUser.config.otp_login_channels = @previous_channels
   end
 
   test "registration email sends the code to the unconfirmed address" do
@@ -104,8 +102,7 @@ class AuthMailerTest < ActiveSupport::TestCase
     ApplicationMailer.default from: previous if defined?(ApplicationMailer)
   end
 
-  test "login assigned to push still sends one email and no push delivery" do
-    RecordingStudioUser.config.otp_login_channels = %i[email push]
+  test "a login code sends one email and no push delivery" do
     user = password_user("push")
     result = issue(user, :login)
 
@@ -115,10 +112,10 @@ class AuthMailerTest < ActiveSupport::TestCase
     assert_code_stays_out_of_storage(result.challenge.decrypt_delivery_code!)
   end
 
-  test "the queued instrumentation fires without the code" do
+  test "the delivered event fires when the mail is sent and omits the code" do
     user = password_user("instrument")
     payloads = []
-    subscriber = ActiveSupport::Notifications.subscribe("otp.delivery_queued.recording_studio_user") do |event|
+    subscriber = ActiveSupport::Notifications.subscribe("otp.delivered.recording_studio_user") do |event|
       payloads << event.payload
     end
     result = issue(user, :login)

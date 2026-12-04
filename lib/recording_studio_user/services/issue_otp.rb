@@ -112,8 +112,8 @@ module RecordingStudioUser
         challenge_id = challenge.id
         OtpDeliveryDeferral.schedule do
           AuthMailer.deliver(AuthMailer.public_send(action, challenge_id))
+          instrument!(:delivered, challenge)
         end
-        instrument!(:delivery_queued, challenge)
       end
     end
   end

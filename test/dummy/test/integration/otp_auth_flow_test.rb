@@ -501,8 +501,6 @@ class OtpAuthFlowTest < ActionDispatch::IntegrationTest
     assert_equal 1, results.count { |r| !r.success? }
   end
 
-  # --- Notifications ---
-
   test "registration email contains the code and the notification rows do not" do
     email = "mail-reg-#{SecureRandom.hex(4)}@example.com"
     start_otp_registration!(email)

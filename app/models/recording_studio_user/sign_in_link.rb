@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 module RecordingStudioUser
-  # One-time sign-in link issued while codes are paused. Only the digest is stored.
   class SignInLink < ApplicationRecord
     self.table_name = "recording_studio_user_sign_in_links"
 

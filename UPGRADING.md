@@ -8,7 +8,9 @@ Drain queued OTP, sign-in-link, and notify jobs before deploying. A queued job f
 
 Configure ActionMailer, including a from address. Set `RecordingStudioUser.config.mail_from`, or set the host mailer default (`ApplicationMailer.default[:from]`, then `ActionMailer::Base.default[:from]`).
 
-OTP push is gone. `otp_login_channels` still accepts `:push` and does not send it. Codes and sign-in links are `RecordingStudioUser::AuthMailer`.
+OTP push is gone. `otp_login_channels` and `otp_registration_channels` are gone. Delete those assignments. Codes and sign-in links are `RecordingStudioUser::AuthMailer`.
+
+`otp.delivery_queued.recording_studio_user` is now `otp.delivered.recording_studio_user`. It fires when the message is sent, including after the signup hold.
 
 Lockout notices need `recording_studio_notifications` >= 0.25.0, installed together. Notifications stays optional. Without it, codes and sign-in links still email, and lockout emails are skipped.
 

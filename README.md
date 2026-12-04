@@ -603,8 +603,6 @@ RecordingStudioUser.configure do |config|
   config.otp_registration_enabled = true
   config.otp_login_enabled = true
   config.registration_authentication_methods = %i[password otp]
-  config.otp_registration_channels = %i[email]
-  config.otp_login_channels = %i[email]
   # config.mail_from = "People <people@example.com>"
   # Optional: make the email code the second screen after Continue with email
   # config.primary_login_type = :otp
