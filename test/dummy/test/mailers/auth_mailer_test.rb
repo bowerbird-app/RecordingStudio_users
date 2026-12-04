@@ -24,8 +24,7 @@ class AuthMailerTest < ActiveSupport::TestCase
     assert_equal [user.email], mail.to
     assert_equal ["from@example.com"], mail.from
     assert_equal I18n.t("recording_studio_user.otp.verify_your_email"), mail.subject
-    assert_includes mail.text_part.body.to_s, code
-    assert_includes mail.html_part.body.to_s, code
+    assert_code_mail(mail, code, "recording_studio_user.otp.registration_intro")
     assert_code_stays_out_of_storage(code)
     message = RecordingStudioUser.otp_message(result.challenge.id)
     assert_equal mail.subject, message.fetch(:title)
@@ -42,8 +41,7 @@ class AuthMailerTest < ActiveSupport::TestCase
     assert result.issued?
     assert_equal [user.email], mail.to
     assert_equal I18n.t("recording_studio_user.otp.verify_your_email"), mail.subject
-    assert_includes mail.text_part.body.to_s, code
-    assert_includes mail.html_part.body.to_s, code
+    assert_code_mail(mail, code, "recording_studio_user.otp.registration_intro")
     assert_code_stays_out_of_storage(code)
   end
 
@@ -55,8 +53,7 @@ class AuthMailerTest < ActiveSupport::TestCase
 
     assert_equal [user.email], mail.to
     assert_equal I18n.t("recording_studio_user.otp.your_sign_in_code"), mail.subject
-    assert_includes mail.text_part.body.to_s, code
-    assert_includes mail.html_part.body.to_s, code
+    assert_code_mail(mail, code, "recording_studio_user.otp.login_intro")
     assert_code_stays_out_of_storage(code)
     message = RecordingStudioUser.otp_message(result.challenge.id)
     assert_equal "#{RecordingStudioUser.config.mount_path}/otp_codes/#{result.challenge.id}", message.fetch(:url)
@@ -197,7 +194,12 @@ class AuthMailerTest < ActiveSupport::TestCase
     assert_equal I18n.t("recording_studio_user.auth.sign_in_link.title"), mail.subject
     assert_includes mail.text_part.body.to_s, token
     assert_includes mail.html_part.body.to_s, token
+    assert_includes mail.text_part.body.to_s, I18n.t("recording_studio_user.auth.sign_in_link.intro")
+    assert_includes mail.html_part.body.to_s, I18n.t("recording_studio_user.auth.sign_in_link.intro")
+    assert_includes mail.html_part.body.to_s, I18n.t("recording_studio_user.auth.sign_in_link.button")
     assert_includes mail.text_part.body.to_s, "#{RecordingStudioUser.config.mount_path}/auth/sign_in/link"
+    assert_includes mail.html_part.body.to_s, "#{RecordingStudioUser.config.mount_path}/auth/sign_in/link"
+    assert_mail_copy(mail)
     refute_includes link.attributes.to_json, token
     assert_equal RecordingStudioUser::SignInLink.digest(token), link.token_digest
     refute_includes log.string, token
@@ -273,6 +275,25 @@ class AuthMailerTest < ActiveSupport::TestCase
       time_zone: "UTC",
       additional_profile_attributes: { "locale" => locale }
     )
+  end
+
+  def assert_code_mail(mail, code, intro_key)
+    assert_includes mail.text_part.body.to_s, code
+    assert_includes mail.html_part.body.to_s, code
+    assert_includes mail.text_part.body.to_s, I18n.t(intro_key)
+    assert_includes mail.html_part.body.to_s, I18n.t(intro_key)
+    assert_mail_copy(mail)
+    assert_includes mail.html_part.body.to_s, 'role="presentation"'
+    refute_includes mail.html_part.body.to_s, "<style"
+  end
+
+  def assert_mail_copy(mail)
+    expiry = I18n.t("recording_studio_user.otp.expires_in_minutes", minutes: (RecordingStudioUser.config.otp_expires_in / 60).to_i)
+    unrequested = I18n.t("recording_studio_user.otp.unrequested")
+    assert_includes mail.text_part.body.to_s, expiry
+    assert_includes mail.text_part.body.to_s, unrequested
+    assert_includes mail.html_part.body.to_s, expiry
+    assert_includes mail.html_part.body.to_s, ERB::Util.html_escape(unrequested)
   end
 
   def token_from(mail)

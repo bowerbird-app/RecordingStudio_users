@@ -33,10 +33,23 @@ module RecordingStudioUser
     end
 
     def code_message(challenge)
+      copy = code_copy(challenge)
+      return unless copy
+
+      copy.slice(:title, :body, :url)
+    end
+
+    def code_copy(challenge)
       code = challenge.decrypt_delivery_code!
       return if code.blank?
 
-      { title: code_subject(challenge), body: code_body(challenge, code), url: code_url(challenge) }
+      lines = code_lines(challenge)
+      lines.merge(
+        code: code,
+        title: code_subject(challenge),
+        url: code_url(challenge),
+        body: [code, *lines.values].join("\n\n")
+      )
     end
 
     def expiry_minutes
@@ -78,14 +91,18 @@ module RecordingStudioUser
       code.to_sym
     end
 
+    def code_lines(challenge)
+      intro_key = proof?(challenge) ? "registration_intro" : "login_intro"
+      {
+        intro: I18n.t("recording_studio_user.otp.#{intro_key}"),
+        expiry: I18n.t("recording_studio_user.otp.expires_in_minutes", minutes: expiry_minutes),
+        unrequested: I18n.t("recording_studio_user.otp.unrequested")
+      }
+    end
+
     def code_subject(challenge)
       key = proof?(challenge) ? "verify_your_email" : "your_sign_in_code"
       I18n.t("recording_studio_user.otp.#{key}")
-    end
-
-    def code_body(challenge, code)
-      key = proof?(challenge) ? "registration_body" : "login_body"
-      I18n.t("recording_studio_user.otp.#{key}", code: code, minutes: expiry_minutes)
     end
 
     def code_url(challenge)

@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Sign-in codes and sign-in links are sent by `RecordingStudioUser::AuthMailer` with `deliver_now`. The plaintext code and the raw token exist only in that mail. Password sign-up holds the confirmation email until the signup transaction commits.
+- Sign-in codes and sign-in links are sent by `RecordingStudioUser::AuthMailer` with `deliver_now`. The plaintext code and the raw token exist only in that mail. Password sign-up holds the confirmation email until the signup transaction commits. HTML mail uses Flatpack `EmailCard`. The sign-in link also uses `EmailButton`.
 - `config.mail_from` sets the From address for those emails. Blank uses the host mailer default.
 - Login codes are email only. `otp_login_channels` and `otp_registration_channels` are removed.
 - `otp.delivered.recording_studio_user` fires when the message is sent. `otp.delivery_queued.recording_studio_user` is gone.

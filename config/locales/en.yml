@@ -85,7 +85,9 @@ en:
         sent_code: "We just sent a code to %{email}"
       sign_in_link:
         title: Sign in
-        body: "Use this link to sign in. It works once and expires in %{minutes} minutes. %{url}"
+        intro: Use this link to sign in. It works once.
+        button: Sign in
+        expires_in_minutes: It expires in %{minutes} minutes.
         confirm: "Sign in as %{email}"
         invalid: That sign-in link did not work. Request a new code.
       verify:
@@ -120,12 +122,14 @@ en:
     otp:
       your_sign_in_code: Your sign-in code
       verify_your_email: Verify your email
+      registration_intro: Enter this code to verify your email.
+      login_intro: Enter this code to sign in.
+      expires_in_minutes: It expires in %{minutes} minutes.
+      unrequested: "Didn't request this? You can ignore this email."
       use_this_code: Use this code to finish signing in.
       no_longer_valid: This code is no longer valid
       request_fresh: Request a fresh code from sign in.
       expires_in: Expires in about %{time}.
-      registration_body: "%{code} is your verification code. It expires in %{minutes} minutes."
-      login_body: "%{code} is your sign-in code. It expires in %{minutes} minutes."
     omniauth:
       or: Or
       continue_with: Continue with %{provider}

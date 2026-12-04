@@ -18,6 +18,8 @@ Preference rows for `registration_otp`, `login_otp`, `sign_in_link`, and `sign_i
 
 Sign-in, sessions, OTP verification, and stored user rows do not change. The sign-in link table still stores only the digest.
 
+HTML auth mail renders Flatpack `EmailCard`, and the sign-in link renders `EmailButton`. Replace a host override of those templates if you copied the old one-paragraph versions. `recording_studio_user.otp.registration_body`, `login_body`, and `auth.sign_in_link.body` are gone. Translate `registration_intro`, `login_intro`, `expires_in_minutes`, `unrequested`, and `auth.sign_in_link.intro` instead.
+
 Update the host app's `rack` to 3.2.9 or newer. `CVE-2026-142590`, `CVE-2026-142594`, and `GHSA-58mf-c3jj-277p` also apply to main at `rack` 3.2.8. This gem does not pin `rack`.
 
 ## 0.46.1

@@ -4,7 +4,7 @@ module RecordingStudioUser
   class AuthMailer < ActionMailer::Base
     extend AuthMail
 
-    layout false
+    layout "recording_studio_user/auth_mailer"
     default from: -> { RecordingStudioUser::AuthMailer.from_address }
 
     def registration_otp(challenge_id)
@@ -33,20 +33,34 @@ module RecordingStudioUser
     end
 
     def deliver_code(challenge)
-      message = self.class.code_message(challenge)
-      return unless message
+      copy = self.class.code_copy(challenge)
+      return unless copy
 
-      @body = message.fetch(:body)
-      mail(to: challenge.user.email, subject: message.fetch(:title))
+      assign_copy(copy)
+      mail(to: challenge.user.email, subject: copy.fetch(:title))
     end
 
     def sign_in_mail(user, raw_token)
-      @body = I18n.t(
-        "recording_studio_user.auth.sign_in_link.body",
-        minutes: self.class.expiry_minutes,
-        url: sign_in_url(raw_token)
-      )
+      assign_copy(sign_in_copy(sign_in_url(raw_token)))
+      @button = I18n.t("recording_studio_user.auth.sign_in_link.button")
       mail(to: user.email, subject: I18n.t("recording_studio_user.auth.sign_in_link.title"))
+    end
+
+    def sign_in_copy(url)
+      intro = I18n.t("recording_studio_user.auth.sign_in_link.intro")
+      expiry = I18n.t("recording_studio_user.auth.sign_in_link.expires_in_minutes", minutes: self.class.expiry_minutes)
+      unrequested = I18n.t("recording_studio_user.otp.unrequested")
+      {
+        intro: intro,
+        expiry: expiry,
+        unrequested: unrequested,
+        url: url,
+        body: [intro, url, expiry, unrequested].join("\n\n")
+      }
+    end
+
+    def assign_copy(copy)
+      copy.each { |key, value| instance_variable_set("@#{key}", value) }
     end
 
     def find_user(user_id)
