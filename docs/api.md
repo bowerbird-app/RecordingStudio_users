@@ -1,6 +1,6 @@
 # Users JSON API (operations)
 
-How a host, person, or AI agent manages **users** over **Recording Studio API**. This surface is authenticated and **admin-only**.
+How a host, person, or AI agent manages **users** over **Recording Studio API**. Users list, create, show, and update are authenticated and **admin-only**. Own-profile show and update also register on the public API.
 
 Users are Devise actors, not tree recordables. The gem registers named endpoints with `RecordingStudioApi.register_endpoint` on the host’s `:operations` API. The gemspec depends on `recording_studio_api` `>= 1.1`, `< 2.0`. If that constant is missing, Users boots with no JSON user routes.
 
@@ -8,7 +8,7 @@ Users does not pass `User` to `RecordingStudioApi.register_recordable_type_api`.
 
 There is no Users `ApiController`. Create with a password calls `RecordingStudioUser.create_user!`. Create without a password calls `RecordingStudioUser.create_unconfirmed_user!` when `otp_enabled?` is true, and returns `422` `password is required` when it is false. Profile writes on update go through `record_profile!`. List uses `RecordingStudioUser.config.user_class.order(created_at: :desc)`, the same order as the Admin users screen, with `page` / `per_page` offset paging. Access is **Accessible** only.
 
-Do not register these routes on the public API (`/recording_studio_api/api/v1`).
+Do not register users list/create/show/update on the public API (`/recording_studio_api/api/v1`). `profile_show` and `profile_update` register on both `:operations` and `:public`.
 
 ## Install (host)
 
@@ -49,7 +49,7 @@ The API client’s `AccessGrant.actor` is the Accessible actor. Grant that clien
 | Public token on operations | Rejected | Rejected |
 | Missing token | `401` | `401` |
 
-Public `/api/v1/users` is not registered (`404`). There is no `DELETE`.
+Public `/api/v1/users` is not registered (`404`). Public `GET`/`PATCH /api/v1/users/:id/profile` are registered. There is no `DELETE`.
 
 Users registers GET+POST on `users`, GET+PATCH on `users/:id`, and GET+PATCH on `users/:id/profile`. There is no `users/count` route. Read the user total from the `users-total` MCP tool below. RecordingStudio_api **v0.6.5+** dispatches with `registered_endpoint_registry.match(path:, http_verb:)`, so POST and PATCH reach the right handlers. Pin **v0.11.0** in the host Gemfile (Trashable query helpers via `recording_studio_trashable` `v0.11.0`, `require: false`, plus Metrics `v0.5.0`, `require: false`). Users does not patch API dispatch.
 
@@ -65,6 +65,8 @@ Mount prefix is the host’s API engine path. Dummy uses `/recording_studio_api`
 | `POST` | `/recording_studio_api/apis/operations/v1/users` | AdminRoot `:edit` | Password: `create_user!`. No password and one-time codes on: `create_unconfirmed_user!`. No password and one-time codes off: `422` |
 | `PATCH` | `/recording_studio_api/apis/operations/v1/users/:id` | AdminRoot `:edit` | Profile fields only (`record_profile!`) |
 | `PATCH` | `/recording_studio_api/apis/operations/v1/users/:id/profile` | AdminRoot `:edit` | Given and family name only (`record_profile!`) |
+| `GET` | `/recording_studio_api/api/v1/users/:id/profile` | Own profile (`AccessGrant#owner`) | Same payload. Other people's ids return `403`. |
+| `PATCH` | `/recording_studio_api/api/v1/users/:id/profile` | Own profile, grant `:edit` | Same writes as operations profile. |
 
 Send writable fields at the JSON root. Do not wrap them in `attributes`.
 
@@ -222,3 +224,5 @@ Content-Type: application/json
 ```
 
 Response is the profile object. Do not send `email` — the API returns `422`.
+
+Public callers use `/recording_studio_api/api/v1/users/:id/profile` with a public token. Only `AccessGrant#owner` may read or patch that id.

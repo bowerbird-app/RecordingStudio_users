@@ -14,18 +14,22 @@ module RecordingStudioUser
         register_profile_update!
       end
 
-      def already_registered?(name)
+      def already_registered?(name, api: USERS_API)
         return false unless RecordingStudioApi.respond_to?(:registered_endpoint)
-        return false unless operations_api_present?
+        return false unless api_present?(api)
 
-        RecordingStudioApi.registered_endpoint(name, api: USERS_API)
+        RecordingStudioApi.registered_endpoint(name, api: api)
       end
 
       def operations_api_present?
+        api_present?(USERS_API)
+      end
+
+      def api_present?(api)
         configuration = RecordingStudioApi.configuration if RecordingStudioApi.respond_to?(:configuration)
         return true unless configuration.respond_to?(:api_names)
 
-        Array(configuration.api_names).include?("operations")
+        Array(configuration.api_names).include?(api.to_s)
       end
 
       def register_index!
@@ -60,12 +64,12 @@ module RecordingStudioUser
       end
 
       def register_users_endpoint!(name, http_verb:, path:, handler:, summary:, description:, input_contract: nil,
-                                   scope_id: nil, required_role: nil)
+                                   scope_id: nil, required_role: nil, api: USERS_API)
         return unless RecordingStudioApi.respond_to?(:register_endpoint)
-        return if already_registered?(name)
+        return if already_registered?(name, api: api)
 
         options = {
-          api: USERS_API, http_verb: http_verb, path: path, handler: handler,
+          api: api, http_verb: http_verb, path: path, handler: handler,
           openapi: { tags: ["Users"], summary: summary, description: description },
           input_contract: input_contract
         }

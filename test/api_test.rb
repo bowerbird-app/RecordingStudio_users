@@ -15,20 +15,22 @@ class ApiTest < Minitest::Test
   end
 
   class FakeGrant
-    def initialize(actor)
+    def initialize(actor, owner: actor)
       @actor = actor
+      @owner = owner
     end
 
-    attr_reader :actor
+    attr_reader :actor, :owner
   end
 
   class FakeContext
-    def initialize(actor:, params: {})
-      @access_grant = FakeGrant.new(actor)
+    def initialize(actor:, params: {}, api_key: nil, owner: nil)
+      @access_grant = FakeGrant.new(actor, owner: owner || actor)
       @params = params
+      @api_key = api_key
     end
 
-    attr_reader :access_grant, :params
+    attr_reader :access_grant, :params, :api_key
   end
 
   def setup
@@ -80,6 +82,7 @@ class ApiTest < Minitest::Test
     refute_includes registration, "UserCount"
     refute_includes registration, "OPERATIONS_API"
     refute_includes registration, "api: :public"
+    assert_includes profile, "PUBLIC_API"
     refute_includes registration, "http_verb: :delete"
   end
 
@@ -88,9 +91,11 @@ class ApiTest < Minitest::Test
 
     2.times { RecordingStudioUser::Api.register! }
 
-    names = api.registrations.map { |entry| entry.fetch(:name) }
-    assert_equal %i[users users_create users_show users_update profile_show profile_update], names
-    refute_includes names, :user_count
+    operations = names_for(api, :operations)
+    public_names = names_for(api, :public)
+    assert_equal %i[users users_create users_show users_update profile_show profile_update], operations
+    assert_equal %i[profile_show profile_update], public_names
+    refute_includes operations, :user_count
   end
 
   def test_users_endpoints_register_on_operations_not_public
@@ -98,9 +103,10 @@ class ApiTest < Minitest::Test
 
     RecordingStudioUser::Api.register!
 
-    names = api.registrations.map { |entry| entry.fetch(:name) }
-    assert_equal %i[users users_create users_show users_update profile_show profile_update], names
-    assert(api.registrations.all? { |entry| entry.fetch(:api) == :operations })
+    operations = names_for(api, :operations)
+    public_names = names_for(api, :public)
+    assert_equal %i[users users_create users_show users_update profile_show profile_update], operations
+    assert_equal %i[profile_show profile_update], public_names
     refute(api.registrations.any? { |entry| entry.fetch(:http_verb) == :delete })
 
     index = registration_named(api, :users)
@@ -126,12 +132,21 @@ class ApiTest < Minitest::Test
     assert_equal :get, profile_show.fetch(:http_verb)
     assert_equal "users/:id/profile", profile_show.fetch(:path)
     assert_equal false, profile_show.fetch(:scope_id)
+    assert_equal RecordingStudioUser::Api::ProfileShow, profile_show.fetch(:handler)
 
     profile_update = registration_named(api, :profile_update)
     assert_equal :patch, profile_update.fetch(:http_verb)
     assert_equal "users/:id/profile", profile_update.fetch(:path)
     assert_equal false, profile_update.fetch(:scope_id)
     assert_equal :edit, profile_update.fetch(:required_role)
+    assert_equal RecordingStudioUser::Api::ProfileUpdate, profile_update.fetch(:handler)
+
+    public_show = registration_named(api, :profile_show, api_name: :public)
+    public_update = registration_named(api, :profile_update, api_name: :public)
+    assert_equal RecordingStudioUser::Api::ProfileShow, public_show.fetch(:handler)
+    assert_equal RecordingStudioUser::Api::ProfileUpdate, public_update.fetch(:handler)
+    assert_equal profile_show.fetch(:path), public_show.fetch(:path)
+    assert_equal :edit, public_update.fetch(:required_role)
 
     refute index.key?(:scope_id)
     refute create.key?(:scope_id)
@@ -181,6 +196,15 @@ class ApiTest < Minitest::Test
     assert_includes profile_update.fetch(:description), "Requires edit access to the admin area"
     refute_includes profile_update.fetch(:description), "Accessible"
     refute_includes profile_update.fetch(:description), "location"
+
+    public_show = registration_named(api, :profile_show, api_name: :public).fetch(:openapi)
+    public_update = registration_named(api, :profile_update, api_name: :public).fetch(:openapi)
+    assert_includes public_show.fetch(:description), "own People-directory profile"
+    refute_includes public_show.fetch(:description), "admin area"
+    refute_includes public_show.fetch(:description), "Accessible"
+    assert_includes public_update.fetch(:description), "own People-directory profile"
+    refute_includes public_update.fetch(:description), "admin area"
+    refute_includes public_update.fetch(:description), "Accessible"
   end
 
   def test_create_and_update_register_input_contracts_for_writable_fields
@@ -339,6 +363,8 @@ class ApiTest < Minitest::Test
     assert_includes access, "authorized_on_admin_root?(context, :edit)"
     assert_includes access, "authorized_on_admin_root?(context, :view)"
     assert_includes access, "RecordingStudioAccessible.admin?"
+    assert_includes access, "def authorize_own_profile!"
+    assert_includes access, "grant.owner"
     refute_includes access, "class_eval"
     refute_includes access, ".prepend"
   end
@@ -481,6 +507,66 @@ class ApiTest < Minitest::Test
       end
       assert_raises(RecordingStudioApi::AuthorizationError) do
         RecordingStudioUser::Api::ProfileUpdate.call(context)
+      end
+    end
+  end
+
+  def test_public_profile_show_allows_own_and_denies_other
+    owner = fake_created_user(registered_with: "otp")
+    other = fake_created_user(registered_with: "otp")
+    other.id = "user-2"
+
+    with_api_errors do
+      with_singleton_method(RecordingStudioUser::Api::Users.singleton_class, :find!, proc { |context|
+        context.params[:id] == owner.id ? owner : other
+      }) do
+        with_singleton_method(RecordingStudioUser.singleton_class, :profile_recording_for, proc { |_user| }) do
+          payload = without_profile_lookup do
+            with_singleton_method(RecordingStudioUser.singleton_class, :profile_image_recording_for, proc {}) do
+              RecordingStudioUser::Api::ProfileShow.call(
+                FakeContext.new(actor: owner, owner: owner, params: { id: owner.id }, api_key: "public")
+              )
+            end
+          end
+          assert_equal owner.email, payload.fetch(:email)
+
+          assert_raises(RecordingStudioApi::AuthorizationError) do
+            RecordingStudioUser::Api::ProfileShow.call(
+              FakeContext.new(actor: owner, owner: owner, params: { id: other.id }, api_key: "public")
+            )
+          end
+        end
+      end
+    end
+  end
+
+  def test_public_profile_update_skips_admin_edit_check
+    @authorize_admin_root = false
+    RecordingStudioUser::Api::Access.authorization_result = ->(_context, _role) { false }
+    owner = fake_created_user(registered_with: "otp")
+    owner.define_singleton_method(:touch) { true }
+    owner.define_singleton_method(:reload) { owner }
+
+    with_api_errors do
+      with_singleton_method(RecordingStudioUser::Api::Users.singleton_class, :find!, proc { |_context| owner }) do
+        directory = RecordingStudioUser::Directory.singleton_class
+        with_singleton_method(RecordingStudioUser.singleton_class, :profile_recording_for, proc { |_user| }) do
+          with_singleton_method(directory, :record_profile!, proc { |_user, **| }) do
+            payload = without_profile_lookup do
+              with_singleton_method(RecordingStudioUser.singleton_class, :profile_image_recording_for, proc {}) do
+                RecordingStudioUser::Api::ProfileUpdate.call(
+                  FakeContext.new(
+                    actor: owner,
+                    owner: owner,
+                    params: { id: owner.id, first_name: "Public" },
+                    api_key: "public"
+                  )
+                )
+              end
+            end
+            assert_equal owner.email, payload.fetch(:email)
+          end
+        end
       end
     end
   end
@@ -728,9 +814,13 @@ class ApiTest < Minitest::Test
     end
   end
 
-  def registration_named(api, name)
-    found = api.registrations.find { |entry| entry[:name] == name }
-    refute_nil found, "missing #{name}"
+  def names_for(api, api_name)
+    api.registrations.select { |entry| entry.fetch(:api) == api_name }.map { |entry| entry.fetch(:name) }
+  end
+
+  def registration_named(api, name, api_name: :operations)
+    found = api.registrations.find { |entry| entry[:name] == name && entry.fetch(:api) == api_name }
+    refute_nil found, "missing #{name} on #{api_name}"
     found
   end
 

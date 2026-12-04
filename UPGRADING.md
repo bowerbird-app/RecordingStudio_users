@@ -1,5 +1,11 @@
 # Upgrading
 
+## 0.47.1
+
+Bump to `0.47.1`. No Users migration. Users list/create/show/update stay operations-only.
+
+`profile_show` and `profile_update` register on the public API as well as operations. Public callers may only show and update the profile for `AccessGrant#owner`. Operations still needs AdminRoot `:view` / `:edit`. Email updates still return `422`.
+
 ## 0.47.0
 
 Bump to `0.47.0`. There is no Users migration.
