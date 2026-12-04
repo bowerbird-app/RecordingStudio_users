@@ -11,11 +11,16 @@ RecordingStudioNotifications.configure do |config|
   )
 
   # Dummy host type so settings can show in-app, email, and push together.
-  # OTP types are registered by RecordingStudioUser when otp_enabled.
+  # Lockout types are registered by RecordingStudioUser.
   config.notification_types.register(
     :generic,
     label_key: "recording_studio.notifications.types.generic.label",
     description_key: "recording_studio.notifications.types.generic.description",
+    title_key: "dummy.notifications.welcome.title",
+    body_key: "dummy.notifications.welcome.body",
+    trigger_key: "dummy.notifications.welcome.trigger",
+    params: [],
+    sample_params: {},
     icon: :bell,
     default_channels: %i[in_app],
     available_channels: %i[in_app email push],

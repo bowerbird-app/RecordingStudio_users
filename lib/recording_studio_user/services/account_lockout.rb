@@ -87,12 +87,10 @@ module RecordingStudioUser
         return unless defined?(RecordingStudioNotifications)
 
         RecordingStudioNotifications.notify(
-          notification_type: :sign_in_lockout,
+          notification_type: :"sign_in_lockout_#{lock.kind}",
           recipient: lock.user,
-          title_key: "recording_studio_user.auth.lockout.#{lock.kind}.title",
-          body_key: "recording_studio_user.auth.lockout.#{lock.kind}.body",
-          params: {}, channels: [:email],
-          metadata: { "kind" => lock.kind },
+          params: {},
+          channels: [:email],
           idempotency_key: "sign-in-lock/#{lock.id}"
         )
       end

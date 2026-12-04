@@ -77,11 +77,15 @@ fr:
       give_it_a_minute: Attendez une minute, puis réessayez.
       lockout:
         otp:
+          label: Pause des codes e-mail
           title: Codes de connexion en pause
           body: Trop de codes ont été essayés. Les codes par e-mail de ce compte sont en pause pendant un moment. Vous pourrez réessayer plus tard.
+          trigger: Envoyé quand les codes e-mail sont en pause pour ce compte.
         password:
+          label: Pause du mot de passe
           title: Connexion par mot de passe en pause
           body: Trop de tentatives de mot de passe. La connexion par mot de passe de ce compte est en pause pendant un moment. Vous pourrez réessayer plus tard.
+          trigger: Envoyé quand la connexion par mot de passe est en pause pour ce compte.
       code_sign_in:
         invalid: Ce lien n'a pas fonctionné. Connectez-vous pour continuer.
         sign_out_first: Déconnectez-vous d'abord
@@ -134,7 +138,6 @@ fr:
       expires_in: Expire dans environ %{time}.
       registration_body: "%{code} est votre code de vérification. Il expire dans %{minutes} minutes."
       login_body: "%{code} est votre code de connexion. Il expire dans %{minutes} minutes."
-      sign_in_lockout_label: Pause de connexion
     omniauth:
       or: Ou
       continue_with: Continuer avec %{provider}

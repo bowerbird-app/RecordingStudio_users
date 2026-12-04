@@ -68,11 +68,15 @@ en:
       could_not_send_link: "We couldn't send that link"
       lockout:
         otp:
+          label: Email code lockout
           title: Sign-in codes paused
           body: Too many codes were tried. Email codes for this account are paused for a while. You can try again later.
+          trigger: Sent when email codes are paused for this account.
         password:
+          label: Password lockout
           title: Password sign-in paused
           body: Too many password attempts. Password sign-in for this account is paused for a while. You can try again later.
+          trigger: Sent when password sign-in is paused for this account.
       code_sign_in:
         invalid: That link did not work. Sign in to continue.
         sign_out_first: Sign out first
@@ -122,7 +126,6 @@ en:
       expires_in: Expires in about %{time}.
       registration_body: "%{code} is your verification code. It expires in %{minutes} minutes."
       login_body: "%{code} is your sign-in code. It expires in %{minutes} minutes."
-      sign_in_lockout_label: Sign-in lockout
     omniauth:
       or: Or
       continue_with: Continue with %{provider}

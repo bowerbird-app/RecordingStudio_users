@@ -27,8 +27,6 @@ class NotificationsHostTest < ActionDispatch::IntegrationTest
     RecordingStudioNotifications.notify(
       notification_type: :generic,
       recipient: @user,
-      title_key: "dummy.notifications.inbox_check.title",
-      body_key: "dummy.notifications.inbox_check.body",
       url: "/",
       channels: [:in_app],
       idempotency_key: "dummy-inbox-check-#{@user.id}"
@@ -37,14 +35,15 @@ class NotificationsHostTest < ActionDispatch::IntegrationTest
     get "/notifications/notifications"
 
     assert_response :success
-    assert_includes response.body, "Inbox check"
+    assert_includes Nokogiri::HTML(response.body).text, "You're in"
   end
 
   test "signed-in user can open notification settings" do
     get "/notifications/settings"
 
     assert_response :success
-    assert_includes response.body, "Sign-in lockout"
+    assert_includes response.body, "Email code lockout"
+    assert_includes response.body, "Password lockout"
     refute_includes response.body, "Registration code"
     refute_includes response.body, "Login code"
     refute_includes response.body, "Sign-in link"

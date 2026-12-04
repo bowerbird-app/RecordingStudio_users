@@ -462,7 +462,10 @@ class SignInLockoutTest < ActionDispatch::IntegrationTest
   end
 
   def lock_notifications(user)
-    RecordingStudioNotifications::Notification.where(recipient: user, notification_type: "sign_in_lockout")
+    RecordingStudioNotifications::Notification.where(
+      recipient: user,
+      notification_type: %w[sign_in_lockout_otp sign_in_lockout_password]
+    )
   end
 
   def lock_mails(kind)
@@ -477,12 +480,19 @@ class SignInLockoutTest < ActionDispatch::IntegrationTest
     assert_equal title, mail.subject
     assert_includes mail.text_part.body.to_s, copy
     assert_includes mail.html_part.body.to_s, copy
-    notification = RecordingStudioNotifications::Notification.where(notification_type: "sign_in_lockout").order(:created_at).last
-    assert_equal "recording_studio_user.auth.lockout.#{kind}.title", notification.title_key
-    assert_equal "recording_studio_user.auth.lockout.#{kind}.body", notification.body_key
+    type = RecordingStudioNotifications.notification_types.fetch(:"sign_in_lockout_#{kind}")
+    assert_includes type.required_channels, :email
+    assert_equal "recording_studio_user.auth.lockout.#{kind}.title", type.title_key
+    assert_equal "recording_studio_user.auth.lockout.#{kind}.body", type.body_key
+    assert_equal "recording_studio_user.auth.lockout.#{kind}.trigger", type.trigger_key
+    notification = RecordingStudioNotifications::Notification.where(notification_type: "sign_in_lockout_#{kind}").order(:created_at).last
+    assert_equal type.title_key, notification.title_key
+    assert_equal type.body_key, notification.body_key
     assert_equal({}, notification.params)
     assert_equal title, notification.title
     assert_equal copy, notification.body
+    refute_match(/\d{6}/, notification.title.to_s)
+    refute_match(/\d{6}/, notification.body.to_s)
     refute_match(/\d/, copy)
     refute_match(/\d{6}/, mail.subject.to_s)
   end
