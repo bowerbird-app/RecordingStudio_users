@@ -1,24 +1,23 @@
 # frozen_string_literal: true
 
 module RecordingStudioUser
-  # One-time sign-in link issued while codes are paused. Only the digest is
-  # stored. The raw token exists in the email that is sent for this link,
-  # then the saved notice is rewritten without it.
+  # One-time sign-in link issued while codes are paused. Only the digest is stored.
   class SignInLink < ApplicationRecord
     self.table_name = "recording_studio_user_sign_in_links"
 
     HMAC_SALT = "recording studio sign in link"
-    IDEMPOTENCY_PREFIX = "sign-in-link"
 
     belongs_to :user, class_name: RecordingStudioUser.config.user_class_name
 
     validates :token_digest, :expires_at, presence: true
 
     def self.deliver!(user)
-      return false if user.blank? || !defined?(RecordingStudioNotifications)
+      return false if user.blank?
 
       raw, link = issue!(user)
-      SignInLinkMail.deliver!(user, raw, link)
+      OtpDeliveryDeferral.schedule do
+        AuthMailer.deliver(AuthMailer.sign_in_link(user.id, raw, link.id))
+      end
       true
     rescue StandardError => e
       Rails.logger.error("RecordingStudioUser sign-in link email failed: #{e.class}")
@@ -87,106 +86,5 @@ module RecordingStudioUser
       ActiveSupport::KeyGenerator.new(Rails.application.secret_key_base).generate_key(HMAC_SALT, 32)
     end
     private_class_method :hmac_key
-  end
-
-  # Sends the link the same way as a code email, then drops the raw token
-  # from the stored notice once that send has finished.
-  module SignInLinkMail
-    module_function
-
-    def deliver!(user, raw, link)
-      RecordingStudioNotifications.notify(**notice(user, url_for(raw), link))
-    ensure
-      scrub_if_settled!(link)
-    end
-
-    def notice(user, url, link)
-      {
-        notification_type: :sign_in_link,
-        recipient: user,
-        title_key: "recording_studio_user.auth.sign_in_link.title",
-        body_key: "recording_studio_user.auth.sign_in_link.stored_body",
-        params: { minutes: expiry_minutes }, url: url,
-        channels: [:email],
-        metadata: { "sign_in_link_id" => link.id },
-        idempotency_key: "#{SignInLink::IDEMPOTENCY_PREFIX}/#{link.id}"
-      }
-    end
-
-    def delivery_payload(notification)
-      minutes = notification.params.to_h["minutes"]
-      url = notification.url.presence
-      {
-        title: I18n.t("recording_studio_user.auth.sign_in_link.title"),
-        body: delivery_body(minutes, url),
-        url: url
-      }
-    end
-
-    def delivery_body(minutes, url)
-      if url
-        I18n.t("recording_studio_user.auth.sign_in_link.body", minutes: minutes, url: url)
-      else
-        I18n.t("recording_studio_user.auth.sign_in_link.stored_body", minutes: minutes)
-      end
-    end
-
-    def scrub_sent!(notification, delivery)
-      return unless notification&.notification_type&.to_s == "sign_in_link"
-      return if delivery.blank? || delivery.reload.status.in?(%w[pending processing])
-
-      link = SignInLink.find_by(id: notification.metadata["sign_in_link_id"])
-      scrub!(link) if link
-    end
-
-    def scrub_if_settled!(link)
-      notification = notification_for(link)
-      return if notification.blank? || email_open?(notification)
-
-      scrub!(link)
-    end
-
-    def scrub!(link)
-      notification = notification_for(link)
-      return if notification.blank?
-
-      notification.update_columns(
-        url: nil,
-        params: { "minutes" => expiry_minutes },
-        updated_at: Time.current
-      )
-    end
-
-    def notification_for(link)
-      return if link.blank?
-
-      RecordingStudioNotifications::Notification.find_by(
-        idempotency_key: "#{SignInLink::IDEMPOTENCY_PREFIX}/#{link.id}"
-      )
-    end
-
-    def email_open?(notification)
-      RecordingStudioNotifications::Delivery.exists?(
-        notification_id: notification.id,
-        channel: "email",
-        status: %w[pending processing]
-      )
-    end
-
-    def url_for(token)
-      RecordingStudioUser::Engine.routes.url_helpers.sign_in_link_url(
-        **url_options, script_name: RecordingStudioUser.config.mount_path, sign_in_token: token
-      )
-    end
-
-    def url_options
-      routes = Rails.application.routes.default_url_options || {}
-      mailer = Rails.application.config.action_mailer.default_url_options || {}
-      routes.merge(mailer).symbolize_keys
-    end
-
-    def expiry_minutes
-      (RecordingStudioUser.config.otp_expires_in / 60).to_i
-    end
   end
 end

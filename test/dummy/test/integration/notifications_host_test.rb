@@ -44,8 +44,10 @@ class NotificationsHostTest < ActionDispatch::IntegrationTest
     get "/notifications/settings"
 
     assert_response :success
-    assert_includes response.body, "Registration code"
-    assert_includes response.body, "Login code"
+    assert_includes response.body, "Sign-in lockout"
+    refute_includes response.body, "Registration code"
+    refute_includes response.body, "Login code"
+    refute_includes response.body, "Sign-in link"
   end
 
   test "signed-in user can open push devices" do

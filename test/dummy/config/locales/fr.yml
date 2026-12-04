@@ -91,7 +91,6 @@ fr:
       sign_in_link:
         title: Connexion
         body: "Utilisez ce lien pour vous connecter. Il fonctionne une fois et expire dans %{minutes} minutes. %{url}"
-        stored_body: "Un lien de connexion à usage unique a été envoyé. Il expire dans %{minutes} minutes."
         confirm: "Connexion en tant que %{email}"
         invalid: Ce lien de connexion n'a pas fonctionné. Demandez un nouveau code.
       signup_did_not_save: "Cette inscription n'a pas été enregistrée"
@@ -135,10 +134,7 @@ fr:
       expires_in: Expire dans environ %{time}.
       registration_body: "%{code} est votre code de vérification. Il expire dans %{minutes} minutes."
       login_body: "%{code} est votre code de connexion. Il expire dans %{minutes} minutes."
-      registration_label: Code d'inscription
-      login_label: Code de connexion
       sign_in_lockout_label: Pause de connexion
-      sign_in_link_label: Lien de connexion
     omniauth:
       or: Ou
       continue_with: Continuer avec %{provider}

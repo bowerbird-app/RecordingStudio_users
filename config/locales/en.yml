@@ -82,7 +82,6 @@ en:
       sign_in_link:
         title: Sign in
         body: "Use this link to sign in. It works once and expires in %{minutes} minutes. %{url}"
-        stored_body: "A one-time sign-in link was emailed. It expires in %{minutes} minutes."
         confirm: "Sign in as %{email}"
         invalid: That sign-in link did not work. Request a new code.
       verify:
@@ -123,10 +122,7 @@ en:
       expires_in: Expires in about %{time}.
       registration_body: "%{code} is your verification code. It expires in %{minutes} minutes."
       login_body: "%{code} is your sign-in code. It expires in %{minutes} minutes."
-      registration_label: Registration code
-      login_label: Login code
       sign_in_lockout_label: Sign-in lockout
-      sign_in_link_label: Sign-in link
     omniauth:
       or: Or
       continue_with: Continue with %{provider}

@@ -104,16 +104,19 @@ RecordingStudioUser.configure do |config|
   config.omniauth_providers = {}
   # When false, unknown provider emails do not create a User (fail closed).
   config.omniauth_create_account = true
-  # Optional email OTP. Leave false unless the host has run OTP migrations
-  # and installed recording_studio_notifications. Set primary_login_type = :otp
-  # only when OTP login and registration are on.
+  # Optional email OTP. Leave false until the OTP migrations have run and
+  # ActionMailer can deliver. Set primary_login_type = :otp only when OTP
+  # login and registration are on.
+  # From address for sign-in codes and sign-in links. Blank uses
+  # ApplicationMailer.default[:from], then ActionMailer::Base.default[:from].
+  # config.mail_from = "People <people@example.com>"
   config.otp_enabled = false
   # Account lockout. Failures in the window pause that sign-in method for the
   # duration. A correct code or password during the pause looks like a normal
   # miss. Code and password pauses are separate. One email is sent when a
   # pause starts. While codes are paused, a code request emails a one-time
   # sign-in link (digest only, expires with otp_expires_in) instead of a code.
-  # The sent notice does not change. Following the link signs that user in and
+  # Only the digest is stored. Following the link signs that user in and
   # clears both pauses. A completed password reset also clears the password
   # pause.
   # Code and password limits need a shared cache (Redis or Memcached). A

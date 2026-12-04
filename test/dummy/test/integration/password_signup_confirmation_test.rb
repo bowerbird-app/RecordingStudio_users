@@ -404,16 +404,15 @@ class PasswordSignupConfirmationTest < ActionDispatch::IntegrationTest
   end
 
   def watch_code_delivery(calls)
-    job = RecordingStudioNotifications::DeliveryJob
-    job.singleton_class.prepend(Module.new do
-      define_method(:perform_now) do |*arguments, **keyword_arguments|
+    RecordingStudioUser::AuthMailer.prepend(Module.new do
+      define_method(:registration_otp) do |challenge_id|
         challenge = RecordingStudioUser::OtpChallenge.order(:created_at).last
         calls << {
           depth: ActiveRecord::Base.connection.open_transactions,
           challenge_id: challenge&.id,
           persisted: challenge.present? && challenge.persisted?
         }
-        super(*arguments, **keyword_arguments)
+        super(challenge_id)
       end
     end)
   end

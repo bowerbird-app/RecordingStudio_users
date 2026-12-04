@@ -56,7 +56,8 @@ module RecordingStudioUser
       otp_lockout_duration: 1.hour,
       otp_resend_cooldown: 60.seconds,
       otp_registration_channels: %i[email],
-      otp_login_channels: %i[email push],
+      otp_login_channels: %i[email],
+      mail_from: nil,
       unconfirmed_user_retention: 7.days,
       omniauth_create_account: true,
       password_lockout_max_failures: 10,
@@ -119,6 +120,13 @@ module RecordingStudioUser
 
     def layout=(value)
       @layout = RecordingStudio::Layout.accept(value)
+    end
+
+    def mail_from=(value)
+      text = value.to_s
+      raise ArgumentError, "mail_from cannot contain a line break" if text.match?(/\r|\n/)
+
+      @mail_from = text.strip.presence
     end
 
     def initialize

@@ -43,7 +43,6 @@ module RecordingStudioUser
     end
 
     def apply_confirmation_code_setup!
-      OtpSetup.ensure_notifications!
       OtpNotifications.register!
       OtpSetup.validate_schema_when_ready!
     end

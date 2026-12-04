@@ -5,17 +5,6 @@ require_relative "issue_otp/result"
 module RecordingStudioUser
   module Services
     class IssueOtp
-      NOTIFICATION_TYPES = {
-        "registration" => :registration_otp,
-        "login" => :login_otp,
-        "confirmation" => :registration_otp
-      }.freeze
-      TITLE_KEYS = {
-        "registration" => "recording_studio_user.otp.verify_your_email",
-        "login" => "recording_studio_user.otp.your_sign_in_code",
-        "confirmation" => "recording_studio_user.otp.verify_your_email"
-      }.freeze
-
       def self.call(...)
         new(...).call
       end
@@ -23,13 +12,11 @@ module RecordingStudioUser
       # +checked_keys+ are email, IP, and session buckets that the caller
       # already reserved. When they are passed, this service does not reserve
       # them again.
-      def initialize(user:, purpose:, request: nil, session: nil, channels: nil, rate_limit_scope: :issue,
-                     checked_keys: nil)
+      def initialize(user:, purpose:, request: nil, session: nil, rate_limit_scope: :issue, checked_keys: nil)
         @user = user
         @purpose = purpose.to_s
         @request = request
         @session = session
-        @channels = channels
         @rate_limit_scope = rate_limit_scope.to_sym
         @checked_keys = checked_keys
       end
@@ -118,6 +105,15 @@ module RecordingStudioUser
           user_id: @user.id,
           purpose: @purpose
         )
+      end
+
+      def deliver!(challenge)
+        action = @purpose == "login" ? :login_otp : :registration_otp
+        challenge_id = challenge.id
+        OtpDeliveryDeferral.schedule do
+          AuthMailer.deliver(AuthMailer.public_send(action, challenge_id))
+        end
+        instrument!(:delivery_queued, challenge)
       end
     end
   end

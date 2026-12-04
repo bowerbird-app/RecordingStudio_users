@@ -3,13 +3,6 @@
 require "test_helper"
 
 class NotificationTranslationKeysTest < ActiveSupport::TestCase
-  LABEL_KEYS = {
-    registration_otp: "recording_studio_user.otp.registration_label",
-    login_otp: "recording_studio_user.otp.login_label",
-    sign_in_lockout: "recording_studio_user.otp.sign_in_lockout_label",
-    sign_in_link: "recording_studio_user.otp.sign_in_link_label"
-  }.freeze
-
   setup do
     @user = User.find_or_initialize_by(email: "notification-keys@example.com")
     @user.password = "Password123!"
@@ -19,44 +12,17 @@ class NotificationTranslationKeysTest < ActiveSupport::TestCase
     @user.save!
   end
 
-  test "otp notification types register label keys and translate them when read" do
-    LABEL_KEYS.each do |key, label_key|
-      type = RecordingStudioNotifications.notification_types.fetch(key)
-      assert_equal label_key, type.label_key
-      assert_equal I18n.t(label_key), type.localized_label
-    end
+  test "lockout is the only users notification type" do
+    type = RecordingStudioNotifications.notification_types.fetch(:sign_in_lockout)
+    label_key = "recording_studio_user.otp.sign_in_lockout_label"
 
-    assert RecordingStudioNotifications.delivery_payload_resolvers.registered?(:registration_otp)
-    assert RecordingStudioNotifications.delivery_payload_resolvers.registered?(:login_otp)
-    assert RecordingStudioNotifications.delivery_payload_resolvers.registered?(:sign_in_link)
+    assert_equal label_key, type.label_key
+    assert_equal I18n.t(label_key), type.localized_label
+    %i[registration_otp login_otp sign_in_link].each do |key|
+      assert_raises(KeyError) { RecordingStudioNotifications.notification_types.fetch(key) }
+      refute RecordingStudioNotifications.delivery_payload_resolvers.registered?(key)
+    end
     refute RecordingStudioNotifications.delivery_payload_resolvers.registered?(:sign_in_lockout)
-
-    I18n.backend.store_translations(:en, recording_studio_user: { otp: { login_label: "Fresh login label" } })
-
-    type = RecordingStudioNotifications.notification_types.fetch(:login_otp)
-    assert_equal "recording_studio_user.otp.login_label", type.label_key
-    assert_equal "Fresh login label", type.localized_label
-  ensure
-    I18n.reload!
-  end
-
-  test "registering a notification type with a label is rejected" do
-    assert_raises(ArgumentError) do
-      RecordingStudioNotifications.register_notification_type(
-        :frozen_label,
-        label: "Frozen label",
-        label_key: "recording_studio_user.otp.login_label"
-      )
-    end
-
-    assert_nothing_raised do
-      RecordingStudioUser::OtpNotifications.register_type!(
-        :login_otp,
-        label_key: "recording_studio_user.otp.login_label",
-        default_channels: %i[email push],
-        available_channels: %i[email push]
-      )
-    end
   end
 
   test "a missing title key renders the notification fallback" do
