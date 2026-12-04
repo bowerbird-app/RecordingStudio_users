@@ -199,10 +199,12 @@ class RecordingStudioUserTest < Minitest::Test
     lock = File.read(File.expand_path("../Gemfile.lock", __dir__))
     dummy_lock = File.read(File.expand_path("dummy/Gemfile.lock", __dir__))
 
-    assert_includes lock, "rack (3.2.8)"
-    refute_includes lock, "rack (3.2.7)"
-    assert_includes dummy_lock, "rack (3.2.8)"
-    refute_includes dummy_lock, "rack (3.2.7)"
+    assert_includes lock, "rack (3.2.9)"
+    refute_includes lock, "rack (3.2.8)"
+    assert_includes dummy_lock, "rack (3.2.9)"
+    refute_includes dummy_lock, "rack (3.2.8)"
+    assert_includes dummy_lock, "image_processing (2.2.2)"
+    refute_includes dummy_lock, "image_processing (1.14.0)"
     assert_includes dummy_lock, "addressable (2.9.2)"
     refute_includes dummy_lock, "addressable (2.9.0)"
   end
