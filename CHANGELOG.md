@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.47.1] - 2026-12-04
+
+### Added
+
+- Public API `GET`/`PATCH users/:id/profile` (`profile_show`, `profile_update`) using the same handlers as operations. Public callers may show and update only the profile owned by `AccessGrant#owner`. Operations still uses AdminRoot `:view` / `:edit`. Email stays read-only (`422`).
+
+### Upgrade notes
+
+- Bump to `0.47.1`. No Users migration. Users list/create/show/update stay operations-only. Public profile uses Accessible on the caller's Profile recording after matching `AccessGrant#owner` to the path user.
+
 ## [0.47.0] - 2026-12-04
 
 ### Changed

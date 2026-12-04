@@ -12,7 +12,14 @@ module RecordingStudioUser
       end
 
       def call
-        user = Update.new(context).apply!(Params.profile_update_attributes(context))
+        attributes = Params.profile_update_attributes(context)
+        update = Update.new(context)
+        user = if Access.public_api?(context)
+                 Access.authorize_own_profile!(context, role: :edit)
+                 update.revise!(attributes)
+               else
+                 update.apply!(attributes)
+               end
         Serialize.profile(user, actor: Access.actor_for(context))
       end
 

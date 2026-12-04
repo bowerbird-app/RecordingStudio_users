@@ -21,6 +21,7 @@ require_relative "api/registration/profile"
 module RecordingStudioUser
   module Api
     USERS_API = :operations
+    PUBLIC_API = :public
     USERS_INDEX_ENDPOINT = :users
     USERS_CREATE_ENDPOINT = :users_create
     USERS_SHOW_ENDPOINT = :users_show

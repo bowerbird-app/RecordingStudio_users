@@ -19,11 +19,15 @@ module RecordingStudioUser
 
       def apply!(attributes)
         Access.authorize_edit!(context)
+        revise!(attributes)
+      rescue ActiveRecord::RecordInvalid => e
+        Errors.from_record_invalid(e)
+      end
+
+      def revise!(attributes)
         user = Users.find!(context)
         revise_profile!(user, attributes)
         user.reload
-      rescue ActiveRecord::RecordInvalid => e
-        Errors.from_record_invalid(e)
       end
 
       private

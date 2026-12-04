@@ -51,6 +51,12 @@ class UsersOperationsApiTest < ActionDispatch::IntegrationTest
       role: :view,
       name: "Workspace #{SecureRandom.hex(4)}"
     )
+    @public_editor_token = provision_token(
+      access_point: @root,
+      actor: @staff,
+      role: :edit,
+      name: "Workspace editor #{SecureRandom.hex(4)}"
+    )
   end
 
   teardown do
@@ -60,6 +66,17 @@ class UsersOperationsApiTest < ActionDispatch::IntegrationTest
   test "missing token is unauthorized on operations users" do
     get "#{OPERATIONS_ROOT}/users", as: :json
     assert_response :unauthorized
+  end
+
+  test "public registry registers profile endpoints with the shared handlers" do
+    registry = RecordingStudioApi.api(:public).registered_endpoint_registry
+    profile_show = registry.match(path: "users/example-id/profile", http_verb: :get)
+    profile_update = registry.match(path: "users/example-id/profile", http_verb: :patch)
+
+    assert_equal RecordingStudioUser::Api::ProfileShow, profile_show.endpoint.handler
+    assert_equal RecordingStudioUser::Api::ProfileUpdate, profile_update.endpoint.handler
+    refute profile_show.endpoint.scopes_recording?
+    refute profile_update.endpoint.scopes_recording?
   end
 
   test "public API has no users routes" do
@@ -560,6 +577,52 @@ class UsersOperationsApiTest < ActionDispatch::IntegrationTest
           params: { first_name: "Hijack" },
           as: :json
     assert_response :forbidden
+  end
+
+  test "public caller can read and update only their own profile" do
+    other = RecordingStudioUser.create_user!(
+      email: "public-other-#{SecureRandom.hex(4)}@example.com",
+      password: "Password123!",
+      first_name: "Other",
+      last_name: "Person",
+      time_zone: "UTC",
+      confirm: true
+    )
+
+    get "#{PUBLIC_ROOT}/users/#{@staff.id}/profile", headers: auth(@workspace_token), as: :json
+    assert_response :success
+    payload = response.parsed_body
+    assert_equal "Api", payload.fetch("first_name")
+    assert_equal "Staff", payload.fetch("last_name")
+    assert_equal @staff.email, payload.fetch("email")
+    refute payload.key?("location")
+
+    get "#{PUBLIC_ROOT}/users/#{other.id}/profile", headers: auth(@workspace_token), as: :json
+    assert_response :forbidden
+
+    patch "#{PUBLIC_ROOT}/users/#{@staff.id}/profile",
+          headers: auth(@public_editor_token),
+          params: { first_name: "Public", last_name: "Self" },
+          as: :json
+    assert_response :success
+    assert_equal "Public", response.parsed_body.fetch("first_name")
+    assert_equal "Self", response.parsed_body.fetch("last_name")
+    refute response.parsed_body.key?("location")
+    assert_equal "Public", RecordingStudioUser.profile_for(@staff.reload).first_name
+
+    patch "#{PUBLIC_ROOT}/users/#{other.id}/profile",
+          headers: auth(@public_editor_token),
+          params: { first_name: "Hijack" },
+          as: :json
+    assert_response :forbidden
+    assert_equal "Other", RecordingStudioUser.profile_for(other).first_name
+
+    patch "#{PUBLIC_ROOT}/users/#{@staff.id}/profile",
+          headers: auth(@public_editor_token),
+          params: { email: "stolen-#{SecureRandom.hex(4)}@example.com" },
+          as: :json
+    assert_response :unprocessable_entity
+    assert_match(/email cannot be changed/, response.parsed_body.dig("error", "message"))
   end
 
   test "metrics_for User is empty and the users list stays custom" do

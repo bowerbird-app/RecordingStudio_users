@@ -12,12 +12,20 @@ module RecordingStudioUser
       end
 
       def call
-        Serialize.profile(Show.new(context).load_user!, actor: Access.actor_for(context))
+        Serialize.profile(load_user!, actor: Access.actor_for(context))
       end
 
       private
 
       attr_reader :context
+
+      def load_user!
+        if Access.public_api?(context)
+          Access.authorize_own_profile!(context, role: :view)
+        else
+          Show.new(context).load_user!
+        end
+      end
     end
   end
 end

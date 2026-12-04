@@ -114,6 +114,7 @@ class McpCopyTest < Minitest::Test
     refute_includes registration, "record_profile!"
     refute_includes profile, "record_profile!"
     refute_includes registration, "Requires Accessible"
+    refute_includes profile, "Accessible"
     assert_includes registration, "Requires view access to the admin area"
     assert_includes registration, "Requires edit access to the admin area"
   end
