@@ -4,7 +4,7 @@ require "test_helper"
 
 class RecordingStudioUserTest < Minitest::Test
   def test_version_and_engine_exist
-    assert_equal "0.46.1", RecordingStudioUser::VERSION
+    assert_equal "0.47.0", RecordingStudioUser::VERSION
     assert_equal "recording_studio_user/code_sign_in", RecordingStudioUser::CodeSignInToken::PURPOSE
     assert_operator RecordingStudioUser::Services::OpenCodeSignIn, :<, RecordingStudio::Services::BaseService
     assert_kind_of Class, RecordingStudioUser::Engine
@@ -199,10 +199,12 @@ class RecordingStudioUserTest < Minitest::Test
     lock = File.read(File.expand_path("../Gemfile.lock", __dir__))
     dummy_lock = File.read(File.expand_path("dummy/Gemfile.lock", __dir__))
 
-    assert_includes lock, "rack (3.2.8)"
-    refute_includes lock, "rack (3.2.7)"
-    assert_includes dummy_lock, "rack (3.2.8)"
-    refute_includes dummy_lock, "rack (3.2.7)"
+    assert_includes lock, "rack (3.2.9)"
+    refute_includes lock, "rack (3.2.8)"
+    assert_includes dummy_lock, "rack (3.2.9)"
+    refute_includes dummy_lock, "rack (3.2.8)"
+    assert_includes dummy_lock, "image_processing (2.2.2)"
+    refute_includes dummy_lock, "image_processing (1.14.0)"
     assert_includes dummy_lock, "addressable (2.9.2)"
     refute_includes dummy_lock, "addressable (2.9.0)"
   end
@@ -326,18 +328,18 @@ class RecordingStudioUserTest < Minitest::Test
     assert_includes gemspec, '"recording_studio_admin", ">= 2.16.0", "< 3"'
   end
 
-  def test_dummy_gemfile_pins_notifications_v0230_tag
+  def test_dummy_gemfile_pins_notifications_v0250_tag
     gemfile = File.read(File.expand_path("dummy/Gemfile", __dir__))
     lock = File.read(File.expand_path("dummy/Gemfile.lock", __dir__))
 
-    assert_includes gemfile, 'gem "recording_studio_notifications", "~> 0.23"'
+    assert_includes gemfile, 'gem "recording_studio_notifications", "~> 0.25"'
     assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_notifications"'
-    assert_includes gemfile, 'tag: "v0.23.0"'
+    assert_includes gemfile, 'tag: "v0.25.0"'
     refute_includes gemfile, 'path: "../../vendor/recording_studio_notifications"'
     assert_includes lock, "remote: https://github.com/bowerbird-app/RecordingStudio_notifications.git"
-    assert_includes lock, "tag: v0.23.0"
-    assert_includes lock, "285fa7897ff5552c4debd01645a54ca6ede5be85"
-    assert_includes lock, "recording_studio_notifications (0.23.0)"
+    assert_includes lock, "tag: v0.25.0"
+    assert_includes lock, "be1bf1a4b6e2929b3ba8133004b2e5eef5bb926d"
+    assert_includes lock, "recording_studio_notifications (0.25.0)"
   end
 
   def test_ci_uses_recording_studio_user_test_database
@@ -348,18 +350,31 @@ class RecordingStudioUserTest < Minitest::Test
     refute_includes ci, "gem_template_test"
   end
 
-  def test_dummy_gemfile_pins_notifications_email_v051_tag
+  def test_dummy_gemfile_pins_notifications_email_v080_tag
     gemfile = File.read(File.expand_path("dummy/Gemfile", __dir__))
     lock = File.read(File.expand_path("dummy/Gemfile.lock", __dir__))
 
     assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_notifications_email"'
-    assert_includes gemfile, 'tag: "v0.5.4"'
+    assert_includes gemfile, 'tag: "v0.8.0"'
     refute_includes gemfile, 'path: "../../vendor/recording_studio_notifications_email"'
     assert_includes lock, "remote: https://github.com/bowerbird-app/RecordingStudio_notifications_email.git"
-    assert_includes lock, "tag: v0.5.4"
-    assert_includes lock, "fe855a541eb4b18bce0170ef0964993a859c122e"
-    assert_includes lock, "recording_studio_notifications_email (0.5.4)"
+    assert_includes lock, "tag: v0.8.0"
+    assert_includes lock, "12c54d02956cb82c451963078da596d68edcfe3e"
+    assert_includes lock, "recording_studio_notifications_email (0.8.0)"
     refute_includes lock, "remote: ../../vendor/recording_studio_notifications_email"
+  end
+
+  def test_dummy_gemfile_pins_notifications_push_v0120_tag
+    gemfile = File.read(File.expand_path("dummy/Gemfile", __dir__))
+    lock = File.read(File.expand_path("dummy/Gemfile.lock", __dir__))
+
+    assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_notifications_push"'
+    assert_includes gemfile, 'tag: "v0.12.0"'
+    refute_includes gemfile, 'path: "../../vendor/recording_studio_notifications_push"'
+    assert_includes lock, "remote: https://github.com/bowerbird-app/RecordingStudio_notifications_push.git"
+    assert_includes lock, "tag: v0.12.0"
+    assert_includes lock, "c6952af802e797b8517f482fa50b9587ea8147ef"
+    assert_includes lock, "recording_studio_notifications_push (0.12.0)"
   end
 
   def test_dummy_gemfile_pins_api_v0171_tag

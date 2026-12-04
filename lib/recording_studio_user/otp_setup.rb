@@ -30,15 +30,7 @@ module RecordingStudioUser
       missing
     end
 
-    def ensure_notifications!
-      return if defined?(RecordingStudioNotifications)
-
-      raise ArgumentError,
-            "Email codes need recording_studio_notifications. Add the gem and run its install generator."
-    end
-
     def ensure_confirmation_codes!
-      ensure_notifications!
       validate_schema!
     end
 

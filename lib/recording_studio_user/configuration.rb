@@ -33,8 +33,6 @@ module RecordingStudioUser
       password_reset_email_limit password_reset_ip_limit
       minimum_password_length
     ].freeze
-    CHANNEL_SETTINGS = %i[otp_registration_channels otp_login_channels].freeze
-
     DEFAULTS = {
       user_class_name: "User",
       mount_path: "/recording_studio_users",
@@ -55,8 +53,7 @@ module RecordingStudioUser
       otp_lockout_window: 1.hour,
       otp_lockout_duration: 1.hour,
       otp_resend_cooldown: 60.seconds,
-      otp_registration_channels: %i[email],
-      otp_login_channels: %i[email push],
+      mail_from: nil,
       unconfirmed_user_retention: 7.days,
       omniauth_create_account: true,
       password_lockout_max_failures: 10,
@@ -111,14 +108,15 @@ module RecordingStudioUser
       end
     end
 
-    CHANNEL_SETTINGS.each do |setting|
-      define_method("#{setting}=") do |value|
-        instance_variable_set("@#{setting}", Array(value).map(&:to_sym))
-      end
-    end
-
     def layout=(value)
       @layout = RecordingStudio::Layout.accept(value)
+    end
+
+    def mail_from=(value)
+      text = value.to_s
+      raise ArgumentError, "mail_from cannot contain a line break" if text.match?(/\r|\n/)
+
+      @mail_from = text.strip.presence
     end
 
     def initialize

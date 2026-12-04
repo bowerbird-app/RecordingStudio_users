@@ -287,21 +287,17 @@ class OtpAuthFlowTest < ActionDispatch::IntegrationTest
 
     result = request_login_code!(user)
     code = result.challenge.decrypt_delivery_code!
-    notification = RecordingStudioNotifications::Notification
-      .where(recipient: user, notification_type: "login_otp")
-      .order(:created_at)
-      .last!
+    path = "/recording_studio_users/otp_codes/#{result.challenge.id}"
 
-    assert_equal "/recording_studio_users/otp_codes/#{result.challenge.id}", notification.url
-
-    get notification.url
+    get path
 
     assert_response :success
     assert_select "h1", text: "Your sign-in code"
     assert_includes response.body, code
+    assert_code_absent_from_notifications(code)
 
     result.challenge.consume!
-    get notification.url
+    get path
 
     assert_response :success
     assert_includes response.body, "This code is no longer valid"
@@ -505,81 +501,25 @@ class OtpAuthFlowTest < ActionDispatch::IntegrationTest
     assert_equal 1, results.count { |r| !r.success? }
   end
 
-  # --- Notifications ---
-
-  test "registration notify uses email only with challenge id in metadata not code" do
-    email = "notify-reg-#{SecureRandom.hex(4)}@example.com"
-    start_otp_registration!(email)
-    user = User.find_by!(email: email)
-    challenge = active_challenge_for(user, "registration")
-
-    notification = RecordingStudioNotifications::Notification.order(:created_at).last
-    assert_equal "registration_otp", notification.notification_type
-    assert_equal challenge.id, notification.metadata["otp_challenge_id"]
-    assert_nil notification.body_key
-    refute_includes notification.params.to_json, challenge.decrypt_delivery_code!
-    refute notification.title.match?(/\d{6}/)
-    assert_nil notification.body
-
-    deliveries = notification.deliveries
-    assert deliveries.any? { |d| d.channel == "email" }
-    refute deliveries.any? { |d| d.channel == "push" }
-  end
-
-  test "registration email delivery contains code while notification record stays code-free" do
+  test "registration email contains the code and the notification rows do not" do
     email = "mail-reg-#{SecureRandom.hex(4)}@example.com"
     start_otp_registration!(email)
     user = User.find_by!(email: email)
     code = current_otp_code(user, "registration")
-    notification = RecordingStudioNotifications::Notification.order(:created_at).last
 
     assert_equal 1, ActionMailer::Base.deliveries.size
     mail = ActionMailer::Base.deliveries.last
-    assert_includes mail.html_part.body.to_s, code
-    assert_includes mail.text_part.body.to_s, code
-    assert_nil notification.body_key
-    refute_includes notification.params.to_json, code
-    refute notification.title.include?(code)
-    assert_nil notification.body
-  end
-
-  test "login OTP fans out to active push installations with code in payload" do
-    email = "push-login-#{SecureRandom.hex(4)}@example.com"
-    user = confirm_otp_user!(email)
-    sign_out_user!
-    clear_otp_session!
-
-    create_push_installation!(user, fid: "fid-active-1")
-    create_push_installation!(user, fid: "fid-active-2")
-    disabled = create_push_installation!(user, fid: "fid-disabled")
-    disabled.disable!
-
-    with_stubbed_fcm_client do |client|
-      post "#{new_user_session_path}/otp", params: { user: { email: email } }
-      code = current_otp_code(user, "login")
-
-      assert_equal 2, client.calls.size
-      tokens = client.calls.map { |c| c[:token] }
-      assert_includes tokens, "fid-active-1"
-      assert_includes tokens, "fid-active-2"
-      refute_includes tokens, "fid-disabled"
-      assert client.calls.all? { |c| c[:body].include?(code) }
-    end
-
-    notification = RecordingStudioNotifications::Notification.order(:created_at).last
-    code = current_otp_code(user, "login")
-    assert_nil notification.body_key
-    refute_includes notification.params.to_json, code
-    refute notification.title.match?(/\d{6}/)
-    assert_nil notification.body
-  end
-
-  test "registration does not request push" do
-    email = "no-push-#{SecureRandom.hex(4)}@example.com"
-    start_otp_registration!(email)
-
-    notification = RecordingStudioNotifications::Notification.order(:created_at).last
-    refute notification.deliveries.any? { |d| d.channel == "push" }
+    assert_equal [user.email], mail.to
+    shown = RecordingStudioUser::OtpChallenge.display_code(code)
+    assert_equal I18n.t("recording_studio_user.otp.confirm_heading", app_name: RecordingStudioUser::AuthMailer.app_name), mail.subject
+    assert_includes mail.html_part.body.to_s, shown
+    assert_includes mail.text_part.body.to_s, shown
+    assert_code_absent_from_notifications(code)
+    refute RecordingStudioNotifications::Notification.exists?(
+      recipient: user, notification_type: %w[registration_otp login_otp]
+    )
+    notification_ids = RecordingStudioNotifications::Notification.where(recipient: user).ids
+    refute RecordingStudioNotifications::Delivery.where(notification_id: notification_ids, channel: "push").exists?
   end
 
   # --- Services ---
@@ -667,8 +607,14 @@ class OtpAuthFlowTest < ActionDispatch::IntegrationTest
     email = "cleanup-#{SecureRandom.hex(4)}@example.com"
     user = RecordingStudioUser.create_unconfirmed_user!(email: email)
     RecordingStudioUser.request_otp!(email: email, purpose: :registration, request: nil, session: nil)
-    notification = RecordingStudioNotifications::Notification.where(recipient: user).last
-    assert notification
+    code = RecordingStudioUser::OtpChallenge.where(user: user).last.decrypt_delivery_code!
+    RecordingStudioNotifications.notify(
+      notification_type: :generic,
+      recipient: user,
+      channels: [:in_app],
+      idempotency_key: "cleanup-#{user.id}"
+    )
+    assert_code_absent_from_notifications(code)
 
     user.update_column(:created_at, 8.days.ago)
 
@@ -886,7 +832,7 @@ class OtpAuthFlowTest < ActionDispatch::IntegrationTest
   end
 
   def confirm_password_signup_code!
-    code = RecordingStudioUser.otp_message(session[:otp_challenge_id]).fetch(:body)[/\d{6}/]
+    code = RecordingStudioUser.otp_message(session[:otp_challenge_id]).fetch(:body).delete("-")[/\d{6}/]
     post verify_user_registration_path, params: { code: code }
   end
 
@@ -903,6 +849,13 @@ class OtpAuthFlowTest < ActionDispatch::IntegrationTest
     follow_redirect! if follow_redirect
     user.reload
     user
+  end
+
+  def assert_code_absent_from_notifications(code)
+    RecordingStudioNotifications::Notification.find_each do |row|
+      blob = [row.title, row.body, row.title_key, row.body_key, row.url, row.params, row.metadata].to_json
+      refute_includes blob, code
+    end
   end
 
   def current_otp_code(user, purpose)

@@ -22,9 +22,7 @@ require "recording_studio_user/profile_image"
 require "recording_studio_user/profile_access"
 require "recording_studio_user/otp_setup"
 require "recording_studio_user/otp_notifications"
-require "recording_studio_user/otp_delivery_payload"
 require "recording_studio_user/otp_delivery_deferral"
-require "recording_studio_user/sign_in_link_delivery"
 require "recording_studio_user/services/otp_rate_limiter"
 require "recording_studio_user/services/auth_rate_limiter"
 require "recording_studio_user/services/issue_otp"
@@ -142,7 +140,7 @@ module RecordingStudioUser
     end
 
     def otp_message(challenge_id)
-      OtpDeliveryPayload.public_message(challenge_id)
+      AuthMailer.message_for(challenge_id)
     end
 
     def complete_registration!(...)

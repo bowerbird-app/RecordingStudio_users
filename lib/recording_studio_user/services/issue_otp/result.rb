@@ -32,44 +32,6 @@ module RecordingStudioUser
           status == :suppressed
         end
       end
-
-      private
-
-      def deliver!(challenge)
-        RecordingStudioNotifications.notify(**notification_attributes(challenge))
-        instrument!(:delivery_queued, challenge)
-      end
-
-      def notification_attributes(challenge)
-        {
-          notification_type: NOTIFICATION_TYPES.fetch(@purpose),
-          recipient: @user,
-          title_key: TITLE_KEYS.fetch(@purpose),
-          body_key: nil,
-          url: notification_url(challenge),
-          metadata: { "otp_challenge_id" => challenge.id },
-          channels: requested_channels,
-          idempotency_key: "otp/#{challenge.id}"
-        }
-      end
-
-      def requested_channels
-        Array(@channels || default_channels).map(&:to_sym)
-      end
-
-      def notification_url(challenge)
-        return unless @purpose == "login"
-
-        "#{RecordingStudioUser.config.mount_path}/otp_codes/#{challenge.id}"
-      end
-
-      def default_channels
-        if @purpose == "login"
-          RecordingStudioUser.config.otp_login_channels
-        else
-          RecordingStudioUser.config.otp_registration_channels
-        end
-      end
     end
   end
 end

@@ -108,12 +108,12 @@ class SignInLockoutTest < ActionDispatch::IntegrationTest
     assert token.present?
     assert_includes mail.text_part.body.to_s, "sign_in_token="
     refute_match(/locked|paused|too many/i, "#{mail.subject} #{mail.text_part.body}")
-    stored = sign_in_link_notifications(locked_user).last
-    refute_includes stored.body.to_s, token
-    refute_includes stored.params.to_json, token
-    refute_includes stored.url.to_s, token
-    assert_equal RecordingStudioUser::SignInLink.digest(token),
-                 RecordingStudioUser::SignInLink.find_by!(user: locked_user).token_digest
+    link = RecordingStudioUser::SignInLink.find_by!(user: locked_user)
+    refute_includes link.attributes.to_json, token
+    assert_equal RecordingStudioUser::SignInLink.digest(token), link.token_digest
+    refute RecordingStudioNotifications::Notification.exists?(
+      recipient: locked_user, notification_type: "sign_in_link"
+    )
 
     post "/users/sign_in/resend", env: { "REMOTE_ADDR" => "203.0.113.11" }
     assert_redirected_to verify_user_session_path
@@ -272,43 +272,26 @@ class SignInLockoutTest < ActionDispatch::IntegrationTest
     assert_nil kept.reload.consumed_at
   end
 
-  test "a sign-in link email is queued the same way as a code email" do
-    user = password_user("queued-link")
+  test "a sign-in link email is sent immediately and the token is not stored" do
+    user = password_user("sent-link")
     lock_otp!(user)
-    configuration = RecordingStudioNotifications.configuration
-    previous_later = configuration.deliver_later
     previous_adapter = ActiveJob::Base.queue_adapter
-    configuration.deliver_later = true
     ActiveJob::Base.queue_adapter = ActiveJob::QueueAdapters::TestAdapter.new
     Rails.cache.clear
     ActionMailer::Base.deliveries.clear
 
     post_code(user.email, "203.0.113.36")
 
-    queued = ActiveJob::Base.queue_adapter.enqueued_jobs.select do |job|
-      job[:job] == RecordingStudioNotifications::DeliveryJob
-    end
-    assert_equal 1, queued.size
-    assert_empty ActionMailer::Base.deliveries
-    stored = sign_in_link_notifications(user).last
-    assert_includes stored.url.to_s, "sign_in_token="
-    refute_includes stored.body.to_s, "sign_in_token="
-    refute_includes stored.params.to_json, "sign_in_token="
-
-    queued.each { |payload| payload[:job].deserialize(payload).perform_now }
-
+    assert_empty ActiveJob::Base.queue_adapter.enqueued_jobs
+    assert_equal 1, link_mails.size
     token = token_from(link_mails.last)
     assert token.present?
     assert_includes link_mails.last.text_part.body.to_s, "sign_in_token="
-    stored.reload
-    refute_includes stored.body.to_s, token
-    refute_includes stored.params.to_json, token
-    refute_includes stored.url.to_s, token
-    refute_includes stored.body.to_s, "sign_in_token="
-    refute_includes stored.params.to_json, "sign_in_token="
-    refute_includes stored.url.to_s, "sign_in_token="
+    link = RecordingStudioUser::SignInLink.find_by!(user: user, consumed_at: nil)
+    refute_includes link.attributes.to_json, token
+    assert_equal RecordingStudioUser::SignInLink.digest(token), link.token_digest
+    refute RecordingStudioNotifications::Notification.exists?(notification_type: "sign_in_link")
   ensure
-    configuration.deliver_later = previous_later if configuration
     ActiveJob::Base.queue_adapter = previous_adapter if previous_adapter
   end
 
@@ -479,7 +462,10 @@ class SignInLockoutTest < ActionDispatch::IntegrationTest
   end
 
   def lock_notifications(user)
-    RecordingStudioNotifications::Notification.where(recipient: user, notification_type: "sign_in_lockout")
+    RecordingStudioNotifications::Notification.where(
+      recipient: user,
+      notification_type: %w[sign_in_lockout_otp sign_in_lockout_password]
+    )
   end
 
   def lock_mails(kind)
@@ -494,12 +480,19 @@ class SignInLockoutTest < ActionDispatch::IntegrationTest
     assert_equal title, mail.subject
     assert_includes mail.text_part.body.to_s, copy
     assert_includes mail.html_part.body.to_s, copy
-    notification = RecordingStudioNotifications::Notification.where(notification_type: "sign_in_lockout").order(:created_at).last
-    assert_equal "recording_studio_user.auth.lockout.#{kind}.title", notification.title_key
-    assert_equal "recording_studio_user.auth.lockout.#{kind}.body", notification.body_key
+    type = RecordingStudioNotifications.notification_types.fetch(:"sign_in_lockout_#{kind}")
+    assert_includes type.required_channels, :email
+    assert_equal "recording_studio_user.auth.lockout.#{kind}.title", type.title_key
+    assert_equal "recording_studio_user.auth.lockout.#{kind}.body", type.body_key
+    assert_equal "recording_studio_user.auth.lockout.#{kind}.trigger", type.trigger_key
+    notification = RecordingStudioNotifications::Notification.where(notification_type: "sign_in_lockout_#{kind}").order(:created_at).last
+    assert_equal type.title_key, notification.title_key
+    assert_equal type.body_key, notification.body_key
     assert_equal({}, notification.params)
     assert_equal title, notification.title
     assert_equal copy, notification.body
+    refute_match(/\d{6}/, notification.title.to_s)
+    refute_match(/\d{6}/, notification.body.to_s)
     refute_match(/\d/, copy)
     refute_match(/\d{6}/, mail.subject.to_s)
   end
@@ -530,12 +523,7 @@ class SignInLockoutTest < ActionDispatch::IntegrationTest
   end
 
   def link_mails
-    subject = I18n.t("recording_studio_user.auth.sign_in_link.title")
-    ActionMailer::Base.deliveries.select { |mail| mail.subject == subject }
-  end
-
-  def sign_in_link_notifications(user)
-    RecordingStudioNotifications::Notification.where(recipient: user, notification_type: "sign_in_link")
+    ActionMailer::Base.deliveries.select { |mail| mail.text_part.body.to_s.include?("sign_in_token=") }
   end
 
   def token_from(mail)

@@ -68,11 +68,15 @@ en:
       could_not_send_link: "We couldn't send that link"
       lockout:
         otp:
+          label: Email code lockout
           title: Sign-in codes paused
           body: Too many codes were tried. Email codes for this account are paused for a while. You can try again later.
+          trigger: Sent when email codes are paused for this account.
         password:
+          label: Password lockout
           title: Password sign-in paused
           body: Too many password attempts. Password sign-in for this account is paused for a while. You can try again later.
+          trigger: Sent when password sign-in is paused for this account.
       code_sign_in:
         invalid: That link did not work. Sign in to continue.
         sign_out_first: Sign out first
@@ -80,9 +84,9 @@ en:
         sign_out_and_continue: Sign out and continue
         sent_code: "We just sent a code to %{email}"
       sign_in_link:
-        title: Sign in
-        body: "Use this link to sign in. It works once and expires in %{minutes} minutes. %{url}"
-        stored_body: "A one-time sign-in link was emailed. It expires in %{minutes} minutes."
+        intro: Use the link below to sign in.
+        button: Sign in
+        expires_in_minutes: This link expires in %{minutes} minutes.
         confirm: "Sign in as %{email}"
         invalid: That sign-in link did not work. Request a new code.
       verify:
@@ -116,17 +120,17 @@ en:
       send_code: Send code
     otp:
       your_sign_in_code: Your sign-in code
-      verify_your_email: Verify your email
+      sign_in_heading: "Sign in to %{app_name}"
+      confirm_heading: "Confirm your email for %{app_name}"
+      greeting: "Hi,"
+      registration_intro: Use the code below to confirm your email.
+      login_intro: Use the code below to sign in.
+      expires_in_minutes: This code expires in %{minutes} minutes.
+      unrequested: "If you didn't request this, you can ignore this email."
       use_this_code: Use this code to finish signing in.
       no_longer_valid: This code is no longer valid
       request_fresh: Request a fresh code from sign in.
       expires_in: Expires in about %{time}.
-      registration_body: "%{code} is your verification code. It expires in %{minutes} minutes."
-      login_body: "%{code} is your sign-in code. It expires in %{minutes} minutes."
-      registration_label: Registration code
-      login_label: Login code
-      sign_in_lockout_label: Sign-in lockout
-      sign_in_link_label: Sign-in link
     omniauth:
       or: Or
       continue_with: Continue with %{provider}

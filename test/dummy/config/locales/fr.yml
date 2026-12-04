@@ -77,11 +77,15 @@ fr:
       give_it_a_minute: Attendez une minute, puis réessayez.
       lockout:
         otp:
+          label: Pause des codes e-mail
           title: Codes de connexion en pause
           body: Trop de codes ont été essayés. Les codes par e-mail de ce compte sont en pause pendant un moment. Vous pourrez réessayer plus tard.
+          trigger: Envoyé quand les codes e-mail sont en pause pour ce compte.
         password:
+          label: Pause du mot de passe
           title: Connexion par mot de passe en pause
           body: Trop de tentatives de mot de passe. La connexion par mot de passe de ce compte est en pause pendant un moment. Vous pourrez réessayer plus tard.
+          trigger: Envoyé quand la connexion par mot de passe est en pause pour ce compte.
       code_sign_in:
         invalid: Ce lien n'a pas fonctionné. Connectez-vous pour continuer.
         sign_out_first: Déconnectez-vous d'abord
@@ -89,9 +93,9 @@ fr:
         sign_out_and_continue: Se déconnecter et continuer
         sent_code: "Nous venons d'envoyer un code à %{email}"
       sign_in_link:
-        title: Connexion
-        body: "Utilisez ce lien pour vous connecter. Il fonctionne une fois et expire dans %{minutes} minutes. %{url}"
-        stored_body: "Un lien de connexion à usage unique a été envoyé. Il expire dans %{minutes} minutes."
+        intro: Utilisez le lien ci-dessous pour vous connecter.
+        button: Se connecter
+        expires_in_minutes: Ce lien expire dans %{minutes} minutes.
         confirm: "Connexion en tant que %{email}"
         invalid: Ce lien de connexion n'a pas fonctionné. Demandez un nouveau code.
       signup_did_not_save: "Cette inscription n'a pas été enregistrée"
@@ -128,17 +132,17 @@ fr:
       send_code: Envoyer le code
     otp:
       your_sign_in_code: Votre code de connexion
-      verify_your_email: Vérifiez votre e-mail
+      sign_in_heading: "Connexion à %{app_name}"
+      confirm_heading: "Confirmez votre e-mail pour %{app_name}"
+      greeting: "Bonjour,"
+      registration_intro: Utilisez le code ci-dessous pour confirmer votre e-mail.
+      login_intro: Utilisez le code ci-dessous pour vous connecter.
+      expires_in_minutes: Ce code expire dans %{minutes} minutes.
+      unrequested: "Si vous n'avez rien demandé, vous pouvez ignorer cet e-mail."
       use_this_code: Utilisez ce code pour terminer la connexion.
       no_longer_valid: Ce code n'est plus valable
       request_fresh: Demandez un nouveau code depuis la page de connexion.
       expires_in: Expire dans environ %{time}.
-      registration_body: "%{code} est votre code de vérification. Il expire dans %{minutes} minutes."
-      login_body: "%{code} est votre code de connexion. Il expire dans %{minutes} minutes."
-      registration_label: Code d'inscription
-      login_label: Code de connexion
-      sign_in_lockout_label: Pause de connexion
-      sign_in_link_label: Lien de connexion
     omniauth:
       or: Ou
       continue_with: Continuer avec %{provider}

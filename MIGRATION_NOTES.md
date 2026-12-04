@@ -39,9 +39,8 @@ Use the [FlatPack repository](https://github.com/bowerbird-app/flatpack) and the
 ### Dependencies
 
 - `recording_studio_cache` 0.5+ (OTP issue/resend cooldown via `RecordingStudioCache::RateLimiter`)
-- `recording_studio_notifications` 0.23.0 or newer
-- `recording_studio_notifications_email` 0.3+ (required for email delivery)
-- `recording_studio_notifications_push` 0.2+ (optional; login OTP push channel)
+- ActionMailer, with a from address (`RecordingStudioUser.config.mail_from`, or the host mailer default)
+- `recording_studio_notifications` 0.25.0 or newer, optional, and only for lockout emails. Install it together with Users 0.47.0. Without it, codes and sign-in links still email and lockout emails are skipped.
 
 ### Migrations
 
@@ -65,7 +64,7 @@ OTP rate limits, password sign-in, and password reset read and increment `Rails.
 
 5. **`allow_blank_profile_surname_and_time_zone`** — lets Profile `last_name` and `time_zone` be null so a one-word name can be stored without inventing a surname or time zone.
 
-Install and migrate the notifications gems before enabling OTP. Users 0.46.0 stores `title_key`, `body_key`, and `params` on each notification. Notifications migration `20261203010000` deletes notification, delivery, and reply rows and cannot be reversed. Preference rows stay. This Users release has no migration of its own.
+Enabling OTP does not require the notifications gems. Run the Users OTP migrations above. Users 0.47.0 has no migration. Codes and sign-in links need ActionMailer and a from address. Lockout emails need `recording_studio_notifications` 0.25.0 or newer. Preference rows for `registration_otp`, `login_otp`, `sign_in_link`, and `sign_in_lockout` are unused. Leave them, or remove them in the host app.
 
 ### Enable after migrate
 

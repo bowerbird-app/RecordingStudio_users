@@ -1,0 +1,19 @@
+<%# Flatpack EmailCard always draws a border. This table is the white column. Colors are Flatpack tokens with the default theme hex, because mail clients cannot load app CSS. %>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%;border-collapse:collapse;mso-table-lspace:0pt;mso-table-rspace:0pt;">
+  <tr>
+    <td align="center" style="padding:32px 16px;">
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%;max-width:600px;border-collapse:collapse;mso-table-lspace:0pt;mso-table-rspace:0pt;">
+        <tr>
+          <td style="padding:8px 8px 16px;font-family:Arial,sans-serif;color:#333333;color:var(--surface-content-color,#333333);">
+            <h1 style="margin:0 0 28px;font-family:Arial,sans-serif;font-size:24px;line-height:1.3;font-weight:700;color:#333333;color:var(--surface-content-color,#333333);"><%= @heading %></h1>
+            <p style="margin:0 0 20px;font-family:Arial,sans-serif;font-size:16px;line-height:1.5;color:#666666;color:var(--surface-muted-content-color,#666666);"><%= @greeting %></p>
+            <p style="margin:0 0 24px;font-family:Arial,sans-serif;font-size:16px;line-height:1.5;color:#666666;color:var(--surface-muted-content-color,#666666);"><%= @intro %></p>
+            <%= yield %>
+            <p style="margin:24px 0 12px;font-family:Arial,sans-serif;font-size:16px;line-height:1.5;color:#666666;color:var(--surface-muted-content-color,#666666);"><%= @expiry %></p>
+            <p style="margin:0;font-family:Arial,sans-serif;font-size:16px;line-height:1.5;color:#666666;color:var(--surface-muted-content-color,#666666);"><%= @unrequested %></p>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>

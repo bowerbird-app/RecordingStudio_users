@@ -38,9 +38,7 @@ en:
       welcome:
         title: You're in
         body: This is the dummy inbox. OTP codes still land in Letters.
-      inbox_check:
-        title: Inbox check
-        body: A dummy notice.
+        trigger: Sent when the dummy app adds a notice to the inbox.
   notifications:
     mail:
       settings_title: Notification settings

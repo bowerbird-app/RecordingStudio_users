@@ -49,7 +49,7 @@ module RecordingStudioUser
     end
 
     def verify_code!(submitted)
-      secure_compare(submitted)
+      secure_compare(self.class.normalize_submitted_code(submitted))
     end
 
     def consume!
@@ -76,6 +76,8 @@ module RecordingStudioUser
     end
 
     class << self
+      include OtpCodeFormat
+
       def generate_code
         format("%06d", SecureRandom.random_number(1_000_000))
       end

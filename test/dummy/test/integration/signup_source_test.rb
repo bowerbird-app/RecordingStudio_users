@@ -235,7 +235,7 @@ class SignupSourceTest < ActionDispatch::IntegrationTest
   end
 
   def confirmation_code
-    RecordingStudioUser.otp_message(session[:otp_challenge_id]).fetch(:body)[/\d{6}/]
+    RecordingStudioUser.otp_message(session[:otp_challenge_id]).fetch(:body).delete("-")[/\d{6}/]
   end
 
   def registration_code(user)

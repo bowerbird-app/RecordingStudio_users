@@ -39,7 +39,7 @@ class AfterRegistrationHookTest < ActionDispatch::IntegrationTest
     user = User.find_by!(email: email)
     assert_empty @calls
 
-    code = RecordingStudioUser.otp_message(session[:otp_challenge_id]).fetch(:body)[/\d{6}/]
+    code = RecordingStudioUser.otp_message(session[:otp_challenge_id]).fetch(:body).delete("-")[/\d{6}/]
     post verify_user_registration_path, params: { code: code }
 
     assert_equal [{ user_id: user.id, email: email, method: :password }], @calls
@@ -169,7 +169,7 @@ class AfterRegistrationHookTest < ActionDispatch::IntegrationTest
     }
     assert User.exists?(email: email)
 
-    code = RecordingStudioUser.otp_message(session[:otp_challenge_id]).fetch(:body)[/\d{6}/]
+    code = RecordingStudioUser.otp_message(session[:otp_challenge_id]).fetch(:body).delete("-")[/\d{6}/]
     assert_error_reported(StandardError) do
       post verify_user_registration_path, params: { code: code }
     end
