@@ -18,6 +18,8 @@ Preference rows for `registration_otp`, `login_otp`, `sign_in_link`, and `sign_i
 
 Sign-in, sessions, OTP verification, and stored user rows do not change. The sign-in link table still stores only the digest.
 
+Update the host app's `rack` to 3.2.9 or newer. `CVE-2026-142590`, `CVE-2026-142594`, and `GHSA-58mf-c3jj-277p` also apply to main at `rack` 3.2.8. This gem does not pin `rack`.
+
 ## 0.46.1
 
 Bump to `0.46.1`. No Users migration. Authorization is unchanged.

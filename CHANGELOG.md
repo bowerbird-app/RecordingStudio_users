@@ -21,9 +21,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The `registration_otp`, `login_otp`, and `sign_in_link` notification types, their delivery payload resolvers, and the sign-in-link notification scrub.
 
+### Security
+
+- Development lockfiles move `rack` to 3.2.9 (`CVE-2026-142590`, `CVE-2026-142594`, `GHSA-58mf-c3jj-277p`). The dummy moves `image_processing` to 2.2.2 (`GHSA-jm85-wxjw-3vv5`, `GHSA-v99p-m5vm-fqqc`). These advisories were published on 2026-12-04 and also apply to main, which still locks `rack` 3.2.8. They do not come from the Notifications, Email, or Push pins.
+
 ### Upgrade notes
 
 - Drain queued OTP, sign-in-link, and notify jobs before deploying. A queued job from 0.46 still carries the old payload.
+- Update the host app's `rack` to 3.2.9 or newer. This gem does not pin `rack`.
 - Configure ActionMailer, including a from address (`config.mail_from` or the host mailer default).
 - OTP push is gone. Delete `otp_login_channels` and `otp_registration_channels`.
 - Subscribe to `otp.delivered.recording_studio_user` instead of `otp.delivery_queued.recording_studio_user`.
