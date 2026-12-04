@@ -1,5 +1,21 @@
 # Upgrading
 
+## 0.47.0
+
+Bump to `0.47.0`. There is no Users migration.
+
+Drain queued OTP, sign-in-link, and notify jobs before deploying. A queued job from 0.46 still carries the old payload.
+
+Configure ActionMailer, including a from address. Set `RecordingStudioUser.config.mail_from`, or set the host mailer default (`ApplicationMailer.default[:from]`, then `ActionMailer::Base.default[:from]`).
+
+OTP push is gone. `otp_login_channels` still accepts `:push` and does not send it. Codes and sign-in links are `RecordingStudioUser::AuthMailer`.
+
+Lockout notices need `recording_studio_notifications` >= 0.25.0, installed together. Notifications stays optional. Without it, codes and sign-in links still email, and lockout emails are skipped.
+
+Preference rows for `registration_otp`, `login_otp`, `sign_in_link`, and `sign_in_lockout` are unused. Leave them, or remove them in the host app. This release does not delete them.
+
+Sign-in, sessions, OTP verification, and stored user rows do not change. The sign-in link table still stores only the digest.
+
 ## 0.46.1
 
 Bump to `0.46.1`. No Users migration. Authorization is unchanged.

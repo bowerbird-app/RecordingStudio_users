@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.47.0] - 2026-12-04
+
+### Changed
+
+- Sign-in codes and sign-in links are sent by `RecordingStudioUser::AuthMailer` with `deliver_now`. The plaintext code and the raw token exist only in that mail. Password sign-up holds the confirmation email until the signup transaction commits.
+- `config.mail_from` sets the From address for those emails. Blank uses the host mailer default.
+- Login codes are email only. `otp_login_channels` still accepts `:push` and does not send push.
+- Lockout notices are `:sign_in_lockout_otp` and `:sign_in_lockout_password` on Notifications 0.25.0. Email is required.
+
+### Removed
+
+- The `registration_otp`, `login_otp`, and `sign_in_link` notification types, their delivery payload resolvers, and the sign-in-link notification scrub.
+
+### Upgrade notes
+
+- Drain queued OTP, sign-in-link, and notify jobs before deploying. A queued job from 0.46 still carries the old payload.
+- Configure ActionMailer, including a from address (`config.mail_from` or the host mailer default).
+- OTP push is gone.
+- Lockout notices need `recording_studio_notifications` >= 0.25.0, installed together. Notifications stays optional. Without it, codes and sign-in links still email, and lockout emails are skipped.
+- Preference rows for `registration_otp`, `login_otp`, `sign_in_link`, and `sign_in_lockout` are unused. Leave them, or remove them in the host app. There is no Users migration.
+- Sign-in, sessions, OTP verification, and stored user rows do not change. The sign-in link table still stores only the digest.
+
 ## [0.46.1] - 2026-12-03
 
 ### Added
