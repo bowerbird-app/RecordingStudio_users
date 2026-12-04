@@ -139,7 +139,6 @@ fr:
       login_intro: Utilisez le code ci-dessous pour vous connecter.
       expires_in_minutes: Ce code expire dans %{minutes} minutes.
       unrequested: "Si vous n'avez rien demandé, vous pouvez ignorer cet e-mail."
-      sign_off: "L'équipe %{app_name}"
       use_this_code: Utilisez ce code pour terminer la connexion.
       no_longer_valid: Ce code n'est plus valable
       request_fresh: Demandez un nouveau code depuis la page de connexion.

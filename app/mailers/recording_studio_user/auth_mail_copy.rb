@@ -10,16 +10,12 @@ module RecordingStudioUser
         greeting: I18n.t("recording_studio_user.otp.greeting"),
         intro: I18n.t("recording_studio_user.#{intro_key}"),
         expiry: I18n.t("recording_studio_user.#{expiry_key}", minutes: minutes),
-        unrequested: I18n.t("recording_studio_user.otp.unrequested"),
-        sign_off: I18n.t("recording_studio_user.otp.sign_off", app_name: app_name)
+        unrequested: I18n.t("recording_studio_user.otp.unrequested")
       }
     end
 
     def text(lines, middle)
-      [
-        lines[:heading], lines[:greeting], lines[:intro], middle,
-        lines[:expiry], lines[:unrequested], lines[:sign_off]
-      ].join("\n\n")
+      [lines[:heading], lines[:greeting], lines[:intro], middle, lines[:expiry], lines[:unrequested]].join("\n\n")
     end
   end
 end

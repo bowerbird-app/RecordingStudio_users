@@ -193,7 +193,8 @@ class AuthMailerTest < ActiveSupport::TestCase
     assert_equal ["from@example.com"], mail.from
     assert_equal I18n.t("recording_studio_user.otp.sign_in_heading", app_name: app_name), mail.subject
     assert_includes mail.text_part.body.to_s, token
-    assert_includes mail.html_part.body.to_s, token
+    assert_equal 1, mail.html_part.body.to_s.scan(token).size
+    assert_includes mail.html_part.body.to_s, "href="
     assert_includes mail.text_part.body.to_s, I18n.t("recording_studio_user.auth.sign_in_link.intro")
     assert_includes mail.html_part.body.to_s, I18n.t("recording_studio_user.auth.sign_in_link.intro")
     assert_includes mail.html_part.body.to_s, I18n.t("recording_studio_user.auth.sign_in_link.button")
@@ -295,18 +296,16 @@ class AuthMailerTest < ActiveSupport::TestCase
     minutes = (RecordingStudioUser.config.otp_expires_in / 60).to_i
     expiry = I18n.t(expiry_key, minutes: minutes)
     unrequested = I18n.t("recording_studio_user.otp.unrequested")
-    sign_off = I18n.t("recording_studio_user.otp.sign_off", app_name: app_name)
-    [mail.text_part.body.to_s].each do |body|
-      assert_includes body, I18n.t("recording_studio_user.otp.greeting")
-      assert_includes body, expiry
-      assert_includes body, unrequested
-      assert_includes body, sign_off
-    end
+    text = mail.text_part.body.to_s
+    assert_includes text, I18n.t("recording_studio_user.otp.greeting")
+    assert_includes text, expiry
+    assert_includes text, unrequested
+    refute_includes text, "#{app_name} Team"
     html = mail.html_part.body.to_s
     assert_includes html, I18n.t("recording_studio_user.otp.greeting")
     assert_includes html, expiry
     assert_includes html, ERB::Util.html_escape(unrequested)
-    assert_includes html, ERB::Util.html_escape(sign_off)
+    refute_includes html, "#{app_name} Team"
   end
 
   def app_name

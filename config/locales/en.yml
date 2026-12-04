@@ -127,7 +127,6 @@ en:
       login_intro: Use the code below to sign in.
       expires_in_minutes: This code expires in %{minutes} minutes.
       unrequested: "If you didn't request this, you can ignore this email."
-      sign_off: "%{app_name} Team"
       use_this_code: Use this code to finish signing in.
       no_longer_valid: This code is no longer valid
       request_fresh: Request a fresh code from sign in.
