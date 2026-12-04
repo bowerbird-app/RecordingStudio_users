@@ -1,9 +1,4 @@
-<%# Heading and paragraph styles match FlatPack::EmailTemplateExample. %>
-<%= render FlatPack::EmailCard::Component.new do %>
-  <p style="margin:0 0 16px 0;font-family:Arial,sans-serif;font-size:16px;line-height:1.5;color:var(--surface-muted-content-color,#374151);"><%= @intro %></p>
+<%= render layout: "frame" do %>
   <%= render FlatPack::EmailButton::Component.new(href: @url, text: @button, style: :primary, full_width: true) %>
-  <div style="height:12px;line-height:12px;font-size:12px;"></div>
-  <p style="margin:0 0 16px 0;font-family:Arial,sans-serif;font-size:16px;line-height:1.5;color:var(--surface-muted-content-color,#374151);"><%= @url %></p>
-  <p style="margin:0 0 16px 0;font-family:Arial,sans-serif;font-size:16px;line-height:1.5;color:var(--surface-muted-content-color,#374151);"><%= @expiry %></p>
-  <p style="margin:0;font-family:Arial,sans-serif;font-size:16px;line-height:1.5;color:var(--surface-muted-content-color,#374151);"><%= @unrequested %></p>
+  <p style="margin:16px 0 0;font-family:Arial,sans-serif;font-size:16px;line-height:1.5;word-break:break-all;color:#666666;color:var(--surface-muted-content-color,#666666);"><%= @url %></p>
 <% end %>

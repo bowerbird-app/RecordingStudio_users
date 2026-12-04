@@ -1,7 +1,8 @@
-<%# Heading and paragraph styles match FlatPack::EmailTemplateExample. %>
-<%= render FlatPack::EmailCard::Component.new do %>
-  <h1 style="margin:0 0 12px 0;font-family:Arial,sans-serif;font-size:24px;line-height:1.3;color:var(--surface-content-color,#111827);"><%= @code %></h1>
-  <p style="margin:0 0 16px 0;font-family:Arial,sans-serif;font-size:16px;line-height:1.5;color:var(--surface-muted-content-color,#374151);"><%= @intro %></p>
-  <p style="margin:0 0 16px 0;font-family:Arial,sans-serif;font-size:16px;line-height:1.5;color:var(--surface-muted-content-color,#374151);"><%= @expiry %></p>
-  <p style="margin:0;font-family:Arial,sans-serif;font-size:16px;line-height:1.5;color:var(--surface-muted-content-color,#374151);"><%= @unrequested %></p>
+<%# Flatpack has no code-box component. The shaded cell uses --surface-muted-background-color with the default theme hex #e5e5e5. %>
+<%= render layout: "frame" do %>
+  <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%;border-collapse:collapse;mso-table-lspace:0pt;mso-table-rspace:0pt;">
+    <tr>
+      <td align="center" bgcolor="#e5e5e5" style="padding:28px 16px;background-color:#e5e5e5;background-color:var(--surface-muted-background-color,#e5e5e5);font-family:Arial,sans-serif;font-size:32px;line-height:1.2;font-weight:700;letter-spacing:2px;text-align:center;color:#333333;color:var(--surface-content-color,#333333);"><%= @code %></td>
+    </tr>
+  </table>
 <% end %>

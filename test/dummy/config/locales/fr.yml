@@ -93,10 +93,9 @@ fr:
         sign_out_and_continue: Se déconnecter et continuer
         sent_code: "Nous venons d'envoyer un code à %{email}"
       sign_in_link:
-        title: Connexion
-        intro: Utilisez ce lien pour vous connecter. Il ne fonctionne qu'une fois.
+        intro: Utilisez le lien ci-dessous pour vous connecter.
         button: Se connecter
-        expires_in_minutes: Il expire dans %{minutes} minutes.
+        expires_in_minutes: Ce lien expire dans %{minutes} minutes.
         confirm: "Connexion en tant que %{email}"
         invalid: Ce lien de connexion n'a pas fonctionné. Demandez un nouveau code.
       signup_did_not_save: "Cette inscription n'a pas été enregistrée"
@@ -133,11 +132,14 @@ fr:
       send_code: Envoyer le code
     otp:
       your_sign_in_code: Votre code de connexion
-      verify_your_email: Vérifiez votre e-mail
-      registration_intro: Entrez ce code pour vérifier votre e-mail.
-      login_intro: Entrez ce code pour vous connecter.
-      expires_in_minutes: Il expire dans %{minutes} minutes.
-      unrequested: "Vous n'avez rien demandé ? Vous pouvez ignorer cet e-mail."
+      sign_in_heading: "Connexion à %{app_name}"
+      confirm_heading: "Confirmez votre e-mail pour %{app_name}"
+      greeting: "Bonjour,"
+      registration_intro: Utilisez le code ci-dessous pour confirmer votre e-mail.
+      login_intro: Utilisez le code ci-dessous pour vous connecter.
+      expires_in_minutes: Ce code expire dans %{minutes} minutes.
+      unrequested: "Si vous n'avez rien demandé, vous pouvez ignorer cet e-mail."
+      sign_off: "L'équipe %{app_name}"
       use_this_code: Utilisez ce code pour terminer la connexion.
       no_longer_valid: Ce code n'est plus valable
       request_fresh: Demandez un nouveau code depuis la page de connexion.

@@ -26,6 +26,24 @@ class OtpChallengeTest < ActiveSupport::TestCase
     refute challenge.verify_code!("000000")
   end
 
+  test "verify accepts the dashed display and the digits alone" do
+    code = "713761"
+    challenge = RecordingStudioUser::OtpChallenge.issue_for!(user: @user, purpose: "login", code: code)
+    assert_equal "713-761", RecordingStudioUser::OtpChallenge.display_code(code)
+    assert challenge.verify_code!(code)
+    assert challenge.verify_code!("713-761")
+    assert challenge.verify_code!("713 761")
+    refute challenge.verify_code!("713-762")
+
+    result = RecordingStudioUser::Services::VerifyOtp.call(
+      challenge_id: challenge.id,
+      code: "713-761",
+      purpose: "login",
+      session: { otp_challenge_id: challenge.id, otp_purpose: "login" }
+    )
+    assert result.success?
+  end
+
   test "consume clears delivery ciphertext" do
     challenge = RecordingStudioUser::OtpChallenge.issue_for!(user: @user, purpose: "registration", code: "123456")
     assert challenge.delivery_code_ciphertext.present?

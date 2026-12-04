@@ -80,7 +80,7 @@ class TermsSignupIntegrationTest < ActionDispatch::IntegrationTest
   private
 
   def signup_code
-    RecordingStudioUser.otp_message(session[:otp_challenge_id]).fetch(:body)[/\d{6}/]
+    RecordingStudioUser.otp_message(session[:otp_challenge_id]).fetch(:body).delete("-")[/\d{6}/]
   end
 
   def ensure_live_terms!

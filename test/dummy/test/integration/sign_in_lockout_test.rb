@@ -523,8 +523,7 @@ class SignInLockoutTest < ActionDispatch::IntegrationTest
   end
 
   def link_mails
-    subject = I18n.t("recording_studio_user.auth.sign_in_link.title")
-    ActionMailer::Base.deliveries.select { |mail| mail.subject == subject }
+    ActionMailer::Base.deliveries.select { |mail| mail.text_part.body.to_s.include?("sign_in_token=") }
   end
 
   def token_from(mail)

@@ -41,22 +41,10 @@ module RecordingStudioUser
     end
 
     def sign_in_mail(user, raw_token)
-      assign_copy(sign_in_copy(sign_in_url(raw_token)))
+      copy = self.class.sign_in_copy(sign_in_url(raw_token))
+      assign_copy(copy)
       @button = I18n.t("recording_studio_user.auth.sign_in_link.button")
-      mail(to: user.email, subject: I18n.t("recording_studio_user.auth.sign_in_link.title"))
-    end
-
-    def sign_in_copy(url)
-      intro = I18n.t("recording_studio_user.auth.sign_in_link.intro")
-      expiry = I18n.t("recording_studio_user.auth.sign_in_link.expires_in_minutes", minutes: self.class.expiry_minutes)
-      unrequested = I18n.t("recording_studio_user.otp.unrequested")
-      {
-        intro: intro,
-        expiry: expiry,
-        unrequested: unrequested,
-        url: url,
-        body: [intro, url, expiry, unrequested].join("\n\n")
-      }
+      mail(to: user.email, subject: copy.fetch(:heading))
     end
 
     def assign_copy(copy)

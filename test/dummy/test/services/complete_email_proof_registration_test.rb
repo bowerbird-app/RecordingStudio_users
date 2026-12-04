@@ -187,7 +187,7 @@ class CompleteEmailProofRegistrationTest < ActiveSupport::TestCase
   end
 
   def otp_code(challenge_id)
-    RecordingStudioUser.otp_message(challenge_id).fetch(:body)[/\d{6}/]
+    RecordingStudioUser.otp_message(challenge_id).fetch(:body).delete("-")[/\d{6}/]
   end
 
   def verify_registration!(user)

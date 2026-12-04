@@ -510,9 +510,10 @@ class OtpAuthFlowTest < ActionDispatch::IntegrationTest
     assert_equal 1, ActionMailer::Base.deliveries.size
     mail = ActionMailer::Base.deliveries.last
     assert_equal [user.email], mail.to
-    assert_equal I18n.t("recording_studio_user.otp.verify_your_email"), mail.subject
-    assert_includes mail.html_part.body.to_s, code
-    assert_includes mail.text_part.body.to_s, code
+    shown = RecordingStudioUser::OtpChallenge.display_code(code)
+    assert_equal I18n.t("recording_studio_user.otp.confirm_heading", app_name: RecordingStudioUser::AuthMailer.app_name), mail.subject
+    assert_includes mail.html_part.body.to_s, shown
+    assert_includes mail.text_part.body.to_s, shown
     assert_code_absent_from_notifications(code)
     refute RecordingStudioNotifications::Notification.exists?(
       recipient: user, notification_type: %w[registration_otp login_otp]
@@ -831,7 +832,7 @@ class OtpAuthFlowTest < ActionDispatch::IntegrationTest
   end
 
   def confirm_password_signup_code!
-    code = RecordingStudioUser.otp_message(session[:otp_challenge_id]).fetch(:body)[/\d{6}/]
+    code = RecordingStudioUser.otp_message(session[:otp_challenge_id]).fetch(:body).delete("-")[/\d{6}/]
     post verify_user_registration_path, params: { code: code }
   end
 

@@ -39,17 +39,27 @@ module RecordingStudioUser
       copy.slice(:title, :body, :url)
     end
 
+    def app_name
+      Rails.application.class.module_parent_name.to_s
+    end
+
     def code_copy(challenge)
       code = challenge.decrypt_delivery_code!
       return if code.blank?
 
+      shown = OtpChallenge.display_code(code)
       lines = code_lines(challenge)
       lines.merge(
-        code: code,
-        title: code_subject(challenge),
+        code: shown,
+        title: lines.fetch(:heading),
         url: code_url(challenge),
-        body: [code, *lines.values].join("\n\n")
+        body: AuthMailCopy.text(lines, shown)
       )
+    end
+
+    def sign_in_copy(url)
+      lines = sign_in_lines
+      lines.merge(url: url, body: AuthMailCopy.text(lines, url))
     end
 
     def expiry_minutes
@@ -92,17 +102,19 @@ module RecordingStudioUser
     end
 
     def code_lines(challenge)
-      intro_key = proof?(challenge) ? "registration_intro" : "login_intro"
-      {
-        intro: I18n.t("recording_studio_user.otp.#{intro_key}"),
-        expiry: I18n.t("recording_studio_user.otp.expires_in_minutes", minutes: expiry_minutes),
-        unrequested: I18n.t("recording_studio_user.otp.unrequested")
-      }
+      if proof?(challenge)
+        copy_lines("otp.confirm_heading", "otp.registration_intro", "otp.expires_in_minutes")
+      else
+        copy_lines("otp.sign_in_heading", "otp.login_intro", "otp.expires_in_minutes")
+      end
     end
 
-    def code_subject(challenge)
-      key = proof?(challenge) ? "verify_your_email" : "your_sign_in_code"
-      I18n.t("recording_studio_user.otp.#{key}")
+    def sign_in_lines
+      copy_lines("otp.sign_in_heading", "auth.sign_in_link.intro", "auth.sign_in_link.expires_in_minutes")
+    end
+
+    def copy_lines(heading_key, intro_key, expiry_key)
+      AuthMailCopy.lines(heading_key, intro_key, expiry_key, app_name: app_name, minutes: expiry_minutes)
     end
 
     def code_url(challenge)

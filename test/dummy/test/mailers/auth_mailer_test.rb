@@ -23,12 +23,12 @@ class AuthMailerTest < ActiveSupport::TestCase
 
     assert_equal [user.email], mail.to
     assert_equal ["from@example.com"], mail.from
-    assert_equal I18n.t("recording_studio_user.otp.verify_your_email"), mail.subject
+    assert_equal I18n.t("recording_studio_user.otp.confirm_heading", app_name: app_name), mail.subject
     assert_code_mail(mail, code, "recording_studio_user.otp.registration_intro")
     assert_code_stays_out_of_storage(code)
     message = RecordingStudioUser.otp_message(result.challenge.id)
     assert_equal mail.subject, message.fetch(:title)
-    assert_includes message.fetch(:body), code
+    assert_includes message.fetch(:body), RecordingStudioUser::OtpChallenge.display_code(code)
     assert_nil message.fetch(:url)
   end
 
@@ -40,7 +40,7 @@ class AuthMailerTest < ActiveSupport::TestCase
 
     assert result.issued?
     assert_equal [user.email], mail.to
-    assert_equal I18n.t("recording_studio_user.otp.verify_your_email"), mail.subject
+    assert_equal I18n.t("recording_studio_user.otp.confirm_heading", app_name: app_name), mail.subject
     assert_code_mail(mail, code, "recording_studio_user.otp.registration_intro")
     assert_code_stays_out_of_storage(code)
   end
@@ -52,25 +52,25 @@ class AuthMailerTest < ActiveSupport::TestCase
     mail = ActionMailer::Base.deliveries.last
 
     assert_equal [user.email], mail.to
-    assert_equal I18n.t("recording_studio_user.otp.your_sign_in_code"), mail.subject
+    assert_equal I18n.t("recording_studio_user.otp.sign_in_heading", app_name: app_name), mail.subject
     assert_code_mail(mail, code, "recording_studio_user.otp.login_intro")
     assert_code_stays_out_of_storage(code)
     message = RecordingStudioUser.otp_message(result.challenge.id)
     assert_equal "#{RecordingStudioUser.config.mount_path}/otp_codes/#{result.challenge.id}", message.fetch(:url)
-    assert_includes message.fetch(:body), code
+    assert_includes message.fetch(:body), RecordingStudioUser::OtpChallenge.display_code(code)
   end
 
   test "a French profile locale changes the subject and an unknown locale stays on the default" do
     french = password_user("french")
     set_locale(french, "fr")
     issue(french, :login)
-    assert_equal "Votre code de connexion", ActionMailer::Base.deliveries.last.subject
+    assert_equal I18n.t("recording_studio_user.otp.sign_in_heading", app_name: app_name, locale: :fr), ActionMailer::Base.deliveries.last.subject
 
     ActionMailer::Base.deliveries.clear
     unknown = password_user("unknown-locale")
     set_locale(unknown, "ja")
     issue(unknown, :login)
-    assert_equal I18n.t("recording_studio_user.otp.your_sign_in_code"), ActionMailer::Base.deliveries.last.subject
+    assert_equal I18n.t("recording_studio_user.otp.sign_in_heading", app_name: app_name), ActionMailer::Base.deliveries.last.subject
   end
 
   test "mail_from replaces the host mailer default" do
@@ -191,7 +191,7 @@ class AuthMailerTest < ActiveSupport::TestCase
 
     assert_equal [user.email], mail.to
     assert_equal ["from@example.com"], mail.from
-    assert_equal I18n.t("recording_studio_user.auth.sign_in_link.title"), mail.subject
+    assert_equal I18n.t("recording_studio_user.otp.sign_in_heading", app_name: app_name), mail.subject
     assert_includes mail.text_part.body.to_s, token
     assert_includes mail.html_part.body.to_s, token
     assert_includes mail.text_part.body.to_s, I18n.t("recording_studio_user.auth.sign_in_link.intro")
@@ -199,7 +199,7 @@ class AuthMailerTest < ActiveSupport::TestCase
     assert_includes mail.html_part.body.to_s, I18n.t("recording_studio_user.auth.sign_in_link.button")
     assert_includes mail.text_part.body.to_s, "#{RecordingStudioUser.config.mount_path}/auth/sign_in/link"
     assert_includes mail.html_part.body.to_s, "#{RecordingStudioUser.config.mount_path}/auth/sign_in/link"
-    assert_mail_copy(mail)
+    assert_mail_copy(mail, "recording_studio_user.auth.sign_in_link.expires_in_minutes")
     refute_includes link.attributes.to_json, token
     assert_equal RecordingStudioUser::SignInLink.digest(token), link.token_digest
     refute_includes log.string, token
@@ -278,22 +278,39 @@ class AuthMailerTest < ActiveSupport::TestCase
   end
 
   def assert_code_mail(mail, code, intro_key)
-    assert_includes mail.text_part.body.to_s, code
-    assert_includes mail.html_part.body.to_s, code
+    shown = RecordingStudioUser::OtpChallenge.display_code(code)
+    assert_includes mail.text_part.body.to_s, shown
+    assert_includes mail.html_part.body.to_s, shown
+    refute_includes mail.html_part.body.to_s, ">#{code}<"
     assert_includes mail.text_part.body.to_s, I18n.t(intro_key)
     assert_includes mail.html_part.body.to_s, I18n.t(intro_key)
-    assert_mail_copy(mail)
+    assert_mail_copy(mail, "recording_studio_user.otp.expires_in_minutes")
     assert_includes mail.html_part.body.to_s, 'role="presentation"'
+    assert_includes mail.html_part.body.to_s, "--surface-muted-background-color"
     refute_includes mail.html_part.body.to_s, "<style"
+    refute_includes mail.html_part.body.to_s, "border:1px"
   end
 
-  def assert_mail_copy(mail)
-    expiry = I18n.t("recording_studio_user.otp.expires_in_minutes", minutes: (RecordingStudioUser.config.otp_expires_in / 60).to_i)
+  def assert_mail_copy(mail, expiry_key)
+    minutes = (RecordingStudioUser.config.otp_expires_in / 60).to_i
+    expiry = I18n.t(expiry_key, minutes: minutes)
     unrequested = I18n.t("recording_studio_user.otp.unrequested")
-    assert_includes mail.text_part.body.to_s, expiry
-    assert_includes mail.text_part.body.to_s, unrequested
-    assert_includes mail.html_part.body.to_s, expiry
-    assert_includes mail.html_part.body.to_s, ERB::Util.html_escape(unrequested)
+    sign_off = I18n.t("recording_studio_user.otp.sign_off", app_name: app_name)
+    [mail.text_part.body.to_s].each do |body|
+      assert_includes body, I18n.t("recording_studio_user.otp.greeting")
+      assert_includes body, expiry
+      assert_includes body, unrequested
+      assert_includes body, sign_off
+    end
+    html = mail.html_part.body.to_s
+    assert_includes html, I18n.t("recording_studio_user.otp.greeting")
+    assert_includes html, expiry
+    assert_includes html, ERB::Util.html_escape(unrequested)
+    assert_includes html, ERB::Util.html_escape(sign_off)
+  end
+
+  def app_name
+    RecordingStudioUser::AuthMailer.app_name
   end
 
   def token_from(mail)

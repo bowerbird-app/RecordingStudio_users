@@ -64,7 +64,7 @@ class PasswordSignupConfirmationTest < ActionDispatch::IntegrationTest
     owner = open_session
     owner.post user_session_code_path, params: { user: { email: email } }
     owner.assert_redirected_to verify_user_session_path
-    code = RecordingStudioUser.otp_message(owner.session[:otp_challenge_id]).fetch(:body)[/\d{6}/]
+    code = RecordingStudioUser.otp_message(owner.session[:otp_challenge_id]).fetch(:body).delete("-")[/\d{6}/]
     owner.post verify_user_session_path, params: { code: code }
 
     owner.assert_redirected_to root_path
@@ -99,7 +99,7 @@ class PasswordSignupConfirmationTest < ActionDispatch::IntegrationTest
 
     post user_session_code_path, params: { user: { email: email } }
     assert_redirected_to verify_user_session_path
-    code = RecordingStudioUser.otp_message(session[:otp_challenge_id]).fetch(:body)[/\d{6}/]
+    code = RecordingStudioUser.otp_message(session[:otp_challenge_id]).fetch(:body).delete("-")[/\d{6}/]
     accept_pending_live_terms!(user)
     post verify_user_session_path, params: { code: code }
 
@@ -124,7 +124,7 @@ class PasswordSignupConfirmationTest < ActionDispatch::IntegrationTest
     user.update!(password: "LaterPassword1!", password_confirmation: "LaterPassword1!")
 
     post "#{new_user_session_path}/otp", params: { user: { email: email } }
-    code = RecordingStudioUser.otp_message(session[:otp_challenge_id]).fetch(:body)[/\d{6}/]
+    code = RecordingStudioUser.otp_message(session[:otp_challenge_id]).fetch(:body).delete("-")[/\d{6}/]
     post verify_user_session_path, params: { code: code }
 
     assert user.reload.valid_password?("LaterPassword1!")
@@ -253,7 +253,7 @@ class PasswordSignupConfirmationTest < ActionDispatch::IntegrationTest
     challenge = RecordingStudioUser::OtpChallenge.where(user: user).order(:created_at).last
     assert challenge.confirmation?
 
-    code = RecordingStudioUser.otp_message(session[:otp_challenge_id]).fetch(:body)[/\d{6}/]
+    code = RecordingStudioUser.otp_message(session[:otp_challenge_id]).fetch(:body).delete("-")[/\d{6}/]
     accept_pending_live_terms!(user)
     post verify_user_registration_path, params: { code: code }
     assert_redirected_to root_path
@@ -426,7 +426,7 @@ class PasswordSignupConfirmationTest < ActionDispatch::IntegrationTest
   end
 
   def submit_signup_code!
-    code = RecordingStudioUser.otp_message(session[:otp_challenge_id]).fetch(:body)[/\d{6}/]
+    code = RecordingStudioUser.otp_message(session[:otp_challenge_id]).fetch(:body).delete("-")[/\d{6}/]
     post verify_user_registration_path, params: { code: code }
   end
 end

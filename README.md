@@ -595,7 +595,7 @@ This gem does not switch the request locale on its own. Recording Studio Interna
 
 ## Email OTP authentication (opt-in)
 
-OTP registration and login are **disabled by default**. Turn them on only after running the OTP migrations and configuring ActionMailer, including a from address. Set `config.mail_from`, or rely on `ApplicationMailer.default[:from]` and then `ActionMailer::Base.default[:from]`. Codes and sign-in links are `RecordingStudioUser::AuthMailer`. HTML mail uses Flatpack `EmailCard`. The sign-in link uses `EmailButton`, with the same URL in plain text under the button. They are not notifications. Lockout notices need `recording_studio_notifications` 0.25.0 or newer, installed together. Notifications stays optional. Without it, codes and sign-in links still email, and lockout emails are skipped.
+OTP registration and login are **disabled by default**. Turn them on only after running the OTP migrations and configuring ActionMailer, including a from address. Set `config.mail_from`, or rely on `ApplicationMailer.default[:from]` and then `ActionMailer::Base.default[:from]`. Codes and sign-in links are `RecordingStudioUser::AuthMailer`. The subject and sign-off use the host Rails application name. HTML mail is a white column. The code is grouped for reading, such as `000-000`, and still verifies without the dash. The sign-in link uses Flatpack `EmailButton`, with the same URL in plain text under the button. They are not notifications. Lockout notices need `recording_studio_notifications` 0.25.0 or newer, installed together. Notifications stays optional. Without it, codes and sign-in links still email, and lockout emails are skipped.
 
 ```ruby
 RecordingStudioUser.configure do |config|

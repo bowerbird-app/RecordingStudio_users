@@ -84,10 +84,9 @@ en:
         sign_out_and_continue: Sign out and continue
         sent_code: "We just sent a code to %{email}"
       sign_in_link:
-        title: Sign in
-        intro: Use this link to sign in. It works once.
+        intro: Use the link below to sign in.
         button: Sign in
-        expires_in_minutes: It expires in %{minutes} minutes.
+        expires_in_minutes: This link expires in %{minutes} minutes.
         confirm: "Sign in as %{email}"
         invalid: That sign-in link did not work. Request a new code.
       verify:
@@ -121,11 +120,14 @@ en:
       send_code: Send code
     otp:
       your_sign_in_code: Your sign-in code
-      verify_your_email: Verify your email
-      registration_intro: Enter this code to verify your email.
-      login_intro: Enter this code to sign in.
-      expires_in_minutes: It expires in %{minutes} minutes.
-      unrequested: "Didn't request this? You can ignore this email."
+      sign_in_heading: "Sign in to %{app_name}"
+      confirm_heading: "Confirm your email for %{app_name}"
+      greeting: "Hi,"
+      registration_intro: Use the code below to confirm your email.
+      login_intro: Use the code below to sign in.
+      expires_in_minutes: This code expires in %{minutes} minutes.
+      unrequested: "If you didn't request this, you can ignore this email."
+      sign_off: "%{app_name} Team"
       use_this_code: Use this code to finish signing in.
       no_longer_valid: This code is no longer valid
       request_fresh: Request a fresh code from sign in.
