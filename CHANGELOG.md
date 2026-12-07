@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.47.2] - 2026-12-07
+
+### Changed
+
+- `profile_for` and `profile_recording_for` remember the kept Profile recording for each user until the request ends. Repeated names on a page reuse that recording. A record, revise, or revert drops it, so the next read in that request loads the current snapshot.
+
+### Upgrade notes
+
+- Bump to `0.47.2`. No Users migration. Names are unchanged. There is nothing to configure. This memory is the request, not `Rails.cache` or Valkey.
+
 ## [0.47.1] - 2026-12-04
 
 ### Added

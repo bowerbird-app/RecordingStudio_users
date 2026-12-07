@@ -1,5 +1,11 @@
 # Upgrading
 
+## 0.47.2
+
+Bump to `0.47.2`. No Users migration. Names are unchanged.
+
+`profile_for`, `profile_recording_for`, and `display_name_for` remember the kept Profile recording for each user until the request ends. The next request starts empty. A record, revise, or revert in the same request drops that user's entry so the next read loads the current snapshot. This is request memory. It does not use `Rails.cache` or Valkey.
+
 ## 0.47.1
 
 Bump to `0.47.1`. No Users migration. Users list/create/show/update stay operations-only.

@@ -35,6 +35,10 @@ module RecordingStudioUser
       RecordingStudioUser::AccessEligibility.install!
     end
 
+    initializer "recording_studio_user.profile_memo", after: :load_config_initializers do
+      RecordingStudioUser::ProfileMemo.install!
+    end
+
     config.after_initialize do
       require "omniauth/rails_csrf_protection"
       OmniAuth.config.request_validation_phase = OmniAuth::RailsCsrfProtection::TokenVerifier.new
