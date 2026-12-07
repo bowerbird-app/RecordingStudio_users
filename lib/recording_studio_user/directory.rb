@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "pending_profile"
+require_relative "profile_memo"
 require_relative "profile_owner"
 require_relative "unconfirmed_user"
 
@@ -27,13 +28,7 @@ module RecordingStudioUser
     end
 
     def profile_recording_for(user)
-      return if user.blank? || !user.respond_to?(:id) || user.id.blank?
-
-      RecordingStudio::Recording.find_by(
-        recordable_type: Profile.name,
-        recordable_id: Profile.where(user_id: user.id).select(:id),
-        trashed_at: nil
-      )
+      ProfileMemo.fetch(user)
     end
 
     def create_user!(email:, password:, password_confirmation: nil, actor: nil, confirm: false, **attributes)

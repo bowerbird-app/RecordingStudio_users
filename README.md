@@ -551,6 +551,8 @@ RecordingStudioUser.profile_image_recording_for(user)
 
 `create_user!(confirm: true)` creates the Devise user, then `people_root.record(Profile)`, then `RecordingStudioAccessible.bootstrap_owner_access!` on that Profile recording (role `:admin`). `confirm: false` saves the same profile fields on `pending_profile_attributes` and skips the Profile until the account is confirmed. Do not bootstrap People — Accessible rejects the shared root on purpose. Later membership uses `grant_access`. Later profile changes `revise` the existing recording so a new snapshot row is created. `display_name_for` reads the current Profile, then a custom `full_name` / `name`, then email. An unconfirmed password user has no Profile yet, so the name falls back to email. The admin users table and the operations API serializer do the same.
 
+`profile_for` and `profile_recording_for` remember that kept recording for each user until the request ends, so a page can print the same name without looking it up again. The next request starts empty. A record, revise, or revert in the same request drops the remembered recording. The next read loads the snapshot the recording points at now.
+
 ## Actor eligibility
 
 Accessible 0.64 adds `config.access_actor_eligible`. Only an exact `true` counts. This gem registers the default:
