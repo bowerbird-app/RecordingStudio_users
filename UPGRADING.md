@@ -1,5 +1,11 @@
 # Upgrading
 
+## 0.47.3
+
+Bump to `0.47.3`. No Users migration.
+
+Edit Profile posts the photo as `profile_image[file]` on a multipart form and attaches it to the current Profile recording. A content type or size rejection stays on the edit screen with the error. `profile_image[signed_blob_id]` still assigns a direct upload.
+
 ## 0.47.2
 
 Bump to `0.47.2`. No Users migration. Names are unchanged.
