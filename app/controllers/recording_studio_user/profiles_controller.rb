@@ -58,6 +58,8 @@ module RecordingStudioUser
     end
 
     def render_attachable_error(error)
+      @profile_recording = RecordingStudioUser.profile_recording_for(current_user)
+      @profile = @profile_recording&.recordable || @profile
       flash.now[:alert] = error.message
       render :edit, status: :unprocessable_entity
     end
@@ -68,11 +70,34 @@ module RecordingStudioUser
 
     def apply_profile_image!
       blob_id = profile_image_param(:signed_blob_id)
-      if blob_id.present?
-        RecordingStudioUser.assign_profile_image!(current_user, signed_blob_id: blob_id, actor: current_user)
-      elsif profile_image_param(:remove) == "1"
-        RecordingStudioUser.remove_profile_image!(current_user, actor: current_user)
-      end
+      upload = profile_image_upload
+      return assign_signed_profile_image!(blob_id) if blob_id.present?
+      return replace_uploaded_profile_image!(upload) if upload
+      return unless profile_image_param(:remove) == "1"
+
+      RecordingStudioUser.remove_profile_image!(current_user, actor: current_user)
+    end
+
+    def assign_signed_profile_image!(blob_id)
+      RecordingStudioUser.assign_profile_image!(current_user, signed_blob_id: blob_id, actor: current_user)
+    end
+
+    def replace_uploaded_profile_image!(upload)
+      RecordingStudioUser.replace_profile_image!(
+        current_user,
+        io: upload,
+        filename: upload.original_filename,
+        content_type: upload.content_type,
+        actor: current_user
+      )
+    end
+
+    def profile_image_upload
+      file = params.dig(:profile_image, :file)
+      return unless file.respond_to?(:original_filename)
+      return if file.original_filename.blank?
+
+      file
     end
 
     def profile_image_param(key)

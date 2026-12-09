@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.47.3] - 2026-12-09
+
+### Fixed
+
+- Edit Profile saves an avatar posted as `profile_image[file]`. The form is multipart. The photo is attached to the current Profile recording after that profile is revised, and it is still there when the page is loaded again. A content type or size rejection renders the edit screen with the error.
+
+### Upgrade notes
+
+- Bump to `0.47.3`. No Users migration. Direct upload of `profile_image[signed_blob_id]` is unchanged.
+
 ## [0.47.2] - 2026-12-07
 
 ### Changed

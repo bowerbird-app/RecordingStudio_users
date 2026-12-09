@@ -69,9 +69,7 @@ module RecordingStudioUser
         signed_blob_id: RecordingStudioAttachable::DirectUpload.sign(blob),
         actor: actor
       )
-      raise result.error if result.failure?
-
-      result.value
+      finish!(result)
     end
 
     def replace_signed!(existing, signed_blob_id, actor)
@@ -109,9 +107,7 @@ module RecordingStudioUser
         actor: actor,
         name: File.basename(filename.to_s, File.extname(filename.to_s))
       )
-      raise result.error if result.failure?
-
-      result.value
+      finish!(result)
     end
   end
 end

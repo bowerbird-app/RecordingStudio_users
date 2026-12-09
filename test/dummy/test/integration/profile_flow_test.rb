@@ -128,6 +128,95 @@ class ProfileFlowTest < ActionDispatch::IntegrationTest
     assert_nil RecordingStudioUser.profile_image_recording_for(@user)
   end
 
+  test "html form upload keeps the avatar on the revised profile after reload" do
+    sign_in @user
+    recording = RecordingStudioUser.profile_recording_for(@user)
+    original_profile_id = recording.recordable_id
+    fixture = File.binread(profile_photo_fixture_path)
+
+    get recording_studio_users.edit_profile_path
+
+    assert_response :success
+    assert_select %(form[method="post"][enctype="multipart/form-data"])
+
+    patch recording_studio_users.profile_path, params: {
+      user: { first_name: "Revised", last_name: "User", time_zone: "UTC" },
+      profile_image: {
+        file: Rack::Test::UploadedFile.new(profile_photo_fixture_path, "image/png"),
+        signed_blob_id: "",
+        remove: "0"
+      }
+    }
+
+    assert_redirected_to recording_studio_users.profile_path
+    image = RecordingStudioUser.profile_image_recording_for(@user)
+    current = RecordingStudioUser.profile_for(@user)
+
+    assert_equal "profile.png", image.recordable.original_filename
+    assert_equal recording.id, image.parent_recording_id
+    assert_equal current.id, image.parent_recording.recordable_id
+    refute_equal original_profile_id, current.id
+    assert_equal fixture, image.recordable.file.download
+
+    follow_redirect!
+
+    assert_response :success
+    assert_includes response.body, "Revised User"
+    assert_avatar_visible!(image)
+
+    get recording_studio_users.profile_path
+
+    assert_response :success
+    assert_avatar_visible!(image)
+
+    patch recording_studio_users.profile_path, params: {
+      user: { first_name: "Again", last_name: "User", time_zone: "UTC" },
+      profile_image: { file: "", signed_blob_id: "", remove: "0" }
+    }
+
+    assert_redirected_to recording_studio_users.profile_path
+    kept = RecordingStudioUser.profile_image_recording_for(@user)
+    assert_equal image.id, kept.id
+    assert_equal "Again", RecordingStudioUser.profile_for(@user).first_name
+    assert_equal fixture, kept.recordable.file.download
+  end
+
+  test "a rejected profile image shows an error and does not attach" do
+    sign_in @user
+    notes = nil
+    notes = Tempfile.new([ "notes", ".txt" ])
+    notes.write("not an image")
+    notes.close
+
+    patch recording_studio_users.profile_path, params: {
+      user: { first_name: "Profile", last_name: "User", time_zone: "UTC" },
+      profile_image: { file: Rack::Test::UploadedFile.new(notes.path, "text/plain") }
+    }
+
+    assert_response :unprocessable_entity
+    assert_nil RecordingStudioUser.profile_image_recording_for(@user)
+    assert_match(/not allowed/i, response.body)
+  ensure
+    notes&.close!
+  end
+
+  test "an oversized profile image shows an error and does not attach" do
+    original_limit = RecordingStudioAttachable.configuration.max_file_size
+    RecordingStudioAttachable.configuration.max_file_size = 1
+    sign_in @user
+
+    patch recording_studio_users.profile_path, params: {
+      user: { first_name: "Profile", last_name: "User", time_zone: "UTC" },
+      profile_image: { file: Rack::Test::UploadedFile.new(profile_photo_fixture_path, "image/png") }
+    }
+
+    assert_response :unprocessable_entity
+    assert_nil RecordingStudioUser.profile_image_recording_for(@user)
+    assert_match(/maximum file size/i, response.body)
+  ensure
+    RecordingStudioAttachable.configuration.max_file_size = original_limit
+  end
+
   test "signed-in users without an Accessible grant are forbidden" do
     locked_out = User.new(
       email: "locked-#{SecureRandom.hex(4)}@example.com",
@@ -461,5 +550,12 @@ class ProfileFlowTest < ActionDispatch::IntegrationTest
 
   def unescaped_page
     CGI.unescapeHTML(response.body)
+  end
+
+  def assert_avatar_visible!(image)
+    preview = recording_studio_attachable.attachment_preview_file_path(image, variant_name: :square_med)
+    original = recording_studio_attachable.attachment_file_path(image)
+
+    assert response.body.include?(preview) || response.body.include?(original)
   end
 end

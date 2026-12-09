@@ -17,7 +17,10 @@
 <%= render FlatPack::Grid::Component.new(cols: 2) do %>
   <div>
     <% profile_image = profile_image_recording(@profile_recording) %>
-    <%= form_with url: profile_path, method: :patch, data: profile_image_upload_data(@profile_recording) do %>
+    <%= form_with url: profile_path,
+          method: :patch,
+          multipart: true,
+          data: profile_image_upload_data(@profile_recording) do %>
       <div id="profile-photo" class="mb-8">
         <%= render FlatPack::ImageInput::Component.new(
               name: "profile_image[file]",
