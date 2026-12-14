@@ -58,8 +58,9 @@ class PublicOtpFacadeTest < ActiveSupport::TestCase
     issued = request_registration!(user)
     message = RecordingStudioUser.otp_message(issued.challenge_id)
 
-    assert_match(/\d{3}-\d{3}/, message.fetch(:body))
-    assert_match(/\A\d{6}\z/, message.fetch(:body).delete("-")[/\d{6}/])
+    assert_match(/\d{6}/, message.fetch(:body))
+    refute_match(/\d{3}-\d{3}/, message.fetch(:body))
+    assert_match(/\A\d{6}\z/, message.fetch(:body)[/\d{6}/])
     refute_includes message.fetch(:body), issued.challenge.code_digest
     assert_nil RecordingStudioUser.otp_message(SecureRandom.uuid)
   end

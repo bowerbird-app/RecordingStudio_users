@@ -26,10 +26,10 @@ class OtpChallengeTest < ActiveSupport::TestCase
     refute challenge.verify_code!("000000")
   end
 
-  test "verify accepts the dashed display and the digits alone" do
+  test "verify accepts digits alone and a pasted dashed code" do
     code = "713761"
     challenge = RecordingStudioUser::OtpChallenge.issue_for!(user: @user, purpose: "login", code: code)
-    assert_equal "713-761", RecordingStudioUser::OtpChallenge.display_code(code)
+    assert_equal "713761", RecordingStudioUser::OtpChallenge.display_code(code)
     assert challenge.verify_code!(code)
     assert challenge.verify_code!("713-761")
     assert challenge.verify_code!("713 761")
