@@ -205,8 +205,8 @@ class RecordingStudioUserTest < Minitest::Test
     refute_includes dummy_lock, "rack (3.2.8)"
     assert_includes dummy_lock, "image_processing (2.2.2)"
     refute_includes dummy_lock, "image_processing (1.14.0)"
-    assert_includes dummy_lock, "addressable (2.9.2)"
-    refute_includes dummy_lock, "addressable (2.9.0)"
+    assert_includes dummy_lock, "addressable (2.10.0)"
+    refute_includes dummy_lock, "addressable (2.9.2)"
   end
 
   def test_gemfiles_pin_accessible_v0241_tag
