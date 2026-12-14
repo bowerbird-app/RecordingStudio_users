@@ -13,6 +13,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Sign-in codes in email (HTML and text) are six digits with no dash, such as `333333`. A pasted `333-333` still verifies.
 
+### Security
+
+- Dummy lockfile moves `addressable` to 2.10.0 (ReDoS and URI parsing advisories published 2026-12-14, including `CVE-2026-141527` / `GHSA-grhv-8jgq-r74x`). This gem does not pin `addressable`.
+
 ### Upgrade notes
 
 - Bump to `0.47.4`. No Users migration. Hosts that copy the emailed code with the old dash still work.

@@ -6,6 +6,8 @@ Bump to `0.47.4`. No Users migration.
 
 Sign-in codes in HTML and text email are six digits with no dash (`333333`). A pasted `333-333` still verifies.
 
+The dummy lockfile moves `addressable` to 2.10.0. This gem does not pin `addressable`. Hosts that lock `addressable` 2.9.x should bump independently.
+
 ## 0.47.3
 
 Bump to `0.47.3`. No Users migration.
