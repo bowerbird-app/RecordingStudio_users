@@ -4,7 +4,7 @@ require "test_helper"
 
 class RecordingStudioUserTest < Minitest::Test
   def test_version_and_engine_exist
-    assert_equal "0.47.3", RecordingStudioUser::VERSION
+    assert_equal "0.47.4", RecordingStudioUser::VERSION
     assert_equal "recording_studio_user/code_sign_in", RecordingStudioUser::CodeSignInToken::PURPOSE
     assert_operator RecordingStudioUser::Services::OpenCodeSignIn, :<, RecordingStudio::Services::BaseService
     assert_kind_of Class, RecordingStudioUser::Engine
@@ -205,8 +205,8 @@ class RecordingStudioUserTest < Minitest::Test
     refute_includes dummy_lock, "rack (3.2.8)"
     assert_includes dummy_lock, "image_processing (2.2.2)"
     refute_includes dummy_lock, "image_processing (1.14.0)"
-    assert_includes dummy_lock, "addressable (2.9.2)"
-    refute_includes dummy_lock, "addressable (2.9.0)"
+    assert_includes dummy_lock, "addressable (2.10.0)"
+    refute_includes dummy_lock, "addressable (2.9.2)"
   end
 
   def test_gemfiles_pin_accessible_v0241_tag

@@ -280,9 +280,13 @@ class AuthMailerTest < ActiveSupport::TestCase
 
   def assert_code_mail(mail, code, intro_key)
     shown = RecordingStudioUser::OtpChallenge.display_code(code)
+    dashed = "#{code[0, 3]}-#{code[3, 3]}"
+    assert_equal code, shown
     assert_includes mail.text_part.body.to_s, shown
     assert_includes mail.html_part.body.to_s, shown
-    refute_includes mail.html_part.body.to_s, ">#{code}<"
+    assert_includes mail.html_part.body.to_s, ">#{code}<"
+    refute_includes mail.text_part.body.to_s, dashed
+    refute_includes mail.html_part.body.to_s, dashed
     assert_includes mail.text_part.body.to_s, I18n.t(intro_key)
     assert_includes mail.html_part.body.to_s, I18n.t(intro_key)
     assert_mail_copy(mail, "recording_studio_user.otp.expires_in_minutes")
