@@ -14,7 +14,7 @@ When no OAuth provider is configured, `/users/sign_in` and `/users/sign_up` rend
 
 A host override of `app/views/recording_studio_user/auth/sessions/new.html.erb` or `registrations/new.html.erb` still replaces the first screen. The address field now lives in `sessions/email.html.erb` and `registrations/email.html.erb`. Update the override, or delete it to use the gem screens. A blank address on continue renders the email template.
 
-Translate `recording_studio_user.auth.continue` (**Continue**) and `recording_studio_user.auth.email` (**Continue with email**). The chooser button uses `recording_studio_user.auth.email`. Address fields use that same string as their accessible name.
+Translate `recording_studio_user.auth.continue` (**Continue**) and `recording_studio_user.auth.continue_with_email` (**Continue with email**). The chooser button uses `recording_studio_user.auth.continue_with_email`. Address fields keep `recording_studio_user.auth.email` (**Email**).
 
 ## 0.47.5
 
