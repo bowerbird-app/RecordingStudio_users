@@ -114,5 +114,8 @@ class EngineTest < Minitest::Test
 
     assert_includes show, "select-all font-mono text-5xl font-semibold tracking-[0.25em]"
     refute_includes show, "FlatPack::PageTitle::Component"
+    refute_includes show, "flat_pack_page_nav"
+    refute_includes show, "anchor_href"
+    refute_includes show, "recording_studio_user.profile.close"
   end
 end

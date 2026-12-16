@@ -1,5 +1,15 @@
 # Upgrading
 
+## 0.47.5
+
+Bump to `0.47.5`. No Users migration. Sign-in, sessions, accounts, and stored rows do not change.
+
+Profile show, profile edit, sign-in methods, and the sign-in code page no longer render a close X. The gem does not add a home or close link. Add one in the host layout if you want it.
+
+Profile edit and sign-in methods still show Back to My Profile. That link uses `flat_pack_page_nav` and `with_back`. **Edit** and **Sign-in methods** stay on `register_page_nav`.
+
+`recording_studio_user.profile.close` is gone. Change a host override that still references that key.
+
 ## 0.47.4
 
 Bump to `0.47.4`. No Users migration.

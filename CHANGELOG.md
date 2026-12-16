@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.47.5] - 2026-12-16
+
+### Removed
+
+- Profile show, profile edit, sign-in methods, and the sign-in code page no longer render a close X. A home or close link belongs in the host layout.
+
+### Changed
+
+- Back to My Profile on profile edit and sign-in methods uses `flat_pack_page_nav` with `with_back`.
+
+### Upgrade notes
+
+- Bump to `0.47.5`. No Users migration. Add a home or close link in the host layout if you want one. Change a host override that references `recording_studio_user.profile.close`.
+
 ## [0.47.4] - 2026-12-14
 
 ### Changed

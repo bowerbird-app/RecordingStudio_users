@@ -1,12 +1,5 @@
 <% content_for :title, t("recording_studio_user.profile.my_profile") %>
 
-<% flat_pack_page_nav(
-  round: true,
-  style: :default,
-  anchor_href: main_app.root_path,
-  anchor_tooltip: t("recording_studio_user.profile.close")
-) %>
-
 <% register_page_nav t("recording_studio_user.profile.edit"), edit_profile_path, role: :primary %>
 <% if RecordingStudioUser.config.omniauth_configured? %>
   <% register_page_nav(

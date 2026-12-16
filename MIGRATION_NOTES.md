@@ -145,7 +145,7 @@ The same three routes also answer a modal on this host. Render `RecordingStudioU
 Page chrome on the rebuilt default template:
 
 - `content_for :title` is the document title and the only `<h1>` on signed-in screens. Auth screens skip it so the logo can sit above the heading.
-- `flat_pack_page_nav` draws Back and Close on signed-in screens. Auth screens skip it.
+- `flat_pack_page_nav` draws Back to My Profile on profile edit and sign-in methods. Profile show and the sign-in code page do not draw a close or home link. Auth screens skip page nav.
 - `register_page_nav` draws right-hand actions.
 - `recording_studio_page_nav` and the old `:page_nav_back_*` / `:page_nav_anchor_*` slots are gone.
 
