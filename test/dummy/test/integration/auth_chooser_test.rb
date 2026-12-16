@@ -208,6 +208,7 @@ class AuthChooserTest < ActionDispatch::IntegrationTest
     assert_operator provider_at, :<, email_at
     assert_operator email_at, :<, switch_at
     assert_select "a[href^='#{email_path}']", text: "Continue with email"
+    assert_centered_terms
   end
 
   def assert_email_page(continue_path:)
@@ -216,6 +217,11 @@ class AuthChooserTest < ActionDispatch::IntegrationTest
     assert_select "button[type='submit']", text: "Continue"
     assert_select "form[action^='#{continue_path}']"
     refute_includes response.body, "Continue with Google"
+    assert_centered_terms
+  end
+
+  def assert_centered_terms
+    assert_select ".text-center", text: /By continuing you agree to the Terms/
   end
 
   def create_password_user!(label)

@@ -16,6 +16,8 @@ A host override of `app/views/recording_studio_user/auth/sessions/new.html.erb` 
 
 Translate `recording_studio_user.auth.continue` (**Continue**) and `recording_studio_user.auth.continue_with_email` (**Continue with email**). The chooser button uses `recording_studio_user.auth.continue_with_email`. Address fields keep `recording_studio_user.auth.email` (**Email**).
 
+Signup notices render centered. A host override of `recording_studio_user/auth/_signup_notices` should keep that alignment.
+
 ## 0.47.5
 
 Bump to `0.47.5`. No Users migration. Sign-in, sessions, accounts, and stored rows do not change.

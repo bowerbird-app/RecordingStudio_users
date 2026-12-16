@@ -3,7 +3,11 @@
 require "test_helper"
 require "action_view"
 require "fileutils"
+require "flat_pack"
 require "tmpdir"
+
+require FlatPack::Engine.root.join("app/components/flat_pack/base_component.rb").to_s
+require FlatPack::Engine.root.join("app/components/flat_pack/content/component.rb").to_s
 
 class SignupNoticePartialsTest < Minitest::Test
   def setup
@@ -30,6 +34,7 @@ class SignupNoticePartialsTest < Minitest::Test
 
       assert_includes html, "ALPHA"
       assert_includes html, "BETA"
+      assert_includes html, "text-center"
       assert_operator html.index("ALPHA"), :<, html.index("BETA")
     end
   end
