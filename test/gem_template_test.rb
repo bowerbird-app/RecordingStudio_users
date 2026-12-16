@@ -4,7 +4,7 @@ require "test_helper"
 
 class RecordingStudioUserTest < Minitest::Test
   def test_version_and_engine_exist
-    assert_equal "0.47.4", RecordingStudioUser::VERSION
+    assert_equal "0.47.5", RecordingStudioUser::VERSION
     assert_equal "recording_studio_user/code_sign_in", RecordingStudioUser::CodeSignInToken::PURPOSE
     assert_operator RecordingStudioUser::Services::OpenCodeSignIn, :<, RecordingStudio::Services::BaseService
     assert_kind_of Class, RecordingStudioUser::Engine
@@ -40,6 +40,12 @@ class RecordingStudioUserTest < Minitest::Test
       File.expand_path("../app/views/recording_studio_user/omniauth/_continue_with_google.html.erb", __dir__)
     )
 
+    assert_includes sign_in_methods, "flat_pack_page_nav"
+    assert_includes sign_in_methods, "with_back"
+    assert_includes sign_in_methods, "profile_path"
+    refute_includes sign_in_methods, "anchor_href"
+    refute_includes sign_in_methods, "back_href"
+    refute_includes sign_in_methods, "recording_studio_user.profile.close"
     assert_includes sign_in_methods, "FlatPack::List::Component"
     assert_includes sign_in_methods, "FlatPack::Card::Component"
     assert_includes sign_in_methods, "recording_studio_user.omniauth.connect"
@@ -61,7 +67,11 @@ class RecordingStudioUserTest < Minitest::Test
 
     profile_views.each do |view|
       assert_includes view, "content_for :title"
-      assert_includes view, "flat_pack_page_nav"
+      refute_includes view, "anchor_href"
+      refute_includes view, "anchor_tooltip"
+      refute_includes view, "back_href"
+      refute_includes view, "back_tooltip"
+      refute_includes view, "recording_studio_user.profile.close"
       refute_includes view, "FlatPack::PageTitle::Component"
       refute_includes view, "recording_studio_page_nav"
       refute_includes view, "recording_studio_page_nav_right"
@@ -80,6 +90,10 @@ class RecordingStudioUserTest < Minitest::Test
 
     show = profile_views.first
     edit = profile_views.last
+    refute_includes show, "flat_pack_page_nav"
+    assert_includes edit, "flat_pack_page_nav"
+    assert_includes edit, "with_back"
+    assert_includes edit, "profile_path"
     refute_includes show, "notice"
     refute_includes show, "flash["
     refute_includes show, "if notice"

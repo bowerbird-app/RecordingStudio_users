@@ -1,14 +1,9 @@
 <% content_for :title, t("recording_studio_user.profile.sign_in_methods") %>
 <% content_for :subtitle, profile_display_name(@user) %>
 
-<% flat_pack_page_nav(
-  round: true,
-  style: :default,
-  back_href: profile_path,
-  back_tooltip: t("recording_studio_user.profile.my_profile"),
-  anchor_href: main_app.root_path,
-  anchor_tooltip: t("recording_studio_user.profile.close")
-) %>
+<% flat_pack_page_nav(round: true, style: :default) do |nav| %>
+  <% nav.with_back(href: profile_path, tooltip: t("recording_studio_user.profile.my_profile")) %>
+<% end %>
 
 <%= render FlatPack::Grid::Component.new(cols: 2) do %>
   <div>

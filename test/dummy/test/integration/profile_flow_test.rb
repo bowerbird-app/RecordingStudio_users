@@ -60,6 +60,30 @@ class ProfileFlowTest < ActionDispatch::IntegrationTest
     refute @user.has_attribute?(:first_name)
   end
 
+  test "profile chrome has no close link and keeps Back on edit and sign-in methods" do
+    sign_in @user
+    profile = recording_studio_users.profile_path
+
+    get profile
+
+    assert_response :success
+    assert_select "nav.flat-pack-page-nav", count: 0
+    assert_select "[aria-label=Close]", count: 0
+    assert_select %(a[href="#{recording_studio_users.edit_profile_path}"]), text: "Edit"
+
+    get recording_studio_users.edit_profile_path
+
+    assert_response :success
+    assert_profile_back_link(profile)
+    assert_select "[aria-label=Close]", count: 0
+
+    get recording_studio_users.sign_in_methods_profile_path
+
+    assert_response :success
+    assert_profile_back_link(profile)
+    assert_select "[aria-label=Close]", count: 0
+  end
+
   test "signed-in owners can show and edit their Accessible Profile" do
     sign_in @user
 
@@ -550,6 +574,10 @@ class ProfileFlowTest < ActionDispatch::IntegrationTest
 
   def unescaped_page
     CGI.unescapeHTML(response.body)
+  end
+
+  def assert_profile_back_link(profile)
+    assert_select %(nav.flat-pack-page-nav a[aria-label="My Profile"][href="#{profile}"]), count: 1
   end
 
   def assert_avatar_visible!(image)

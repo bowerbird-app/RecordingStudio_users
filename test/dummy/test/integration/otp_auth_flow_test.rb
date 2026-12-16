@@ -305,6 +305,27 @@ class OtpAuthFlowTest < ActionDispatch::IntegrationTest
     refute_includes response.body, code
   end
 
+  test "login code page does not render a close link" do
+    user = RecordingStudioUser.create_user!(
+      email: "code-nav-#{SecureRandom.hex(4)}@example.com",
+      password: "Password123!",
+      first_name: "Code",
+      last_name: "Nav",
+      time_zone: "UTC",
+      confirm: true
+    )
+    accept_pending_live_terms!(user)
+    sign_in user
+    challenge = request_login_code!(user).challenge
+
+    get recording_studio_users.otp_code_path(challenge)
+
+    assert_response :success
+    assert_select "nav.flat-pack-page-nav", count: 0
+    assert_select "[aria-label=Close]", count: 0
+    assert_includes response.body, challenge.decrypt_delivery_code!
+  end
+
   test "login code page expiry follows the configured otp_expires_in" do
     user = RecordingStudioUser.create_user!(
       email: "code-expiry-#{SecureRandom.hex(4)}@example.com",
