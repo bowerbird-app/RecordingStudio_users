@@ -96,11 +96,13 @@ class AuthRoutesHelperTest < Minitest::Test
     )
     %w[
       sessions/new
+      sessions/email
       sessions/password
       sessions/otp
       sessions/verify
       sessions/code_sign_in
       registrations/new
+      registrations/email
       registrations/password
       registrations/otp
       registrations/verify

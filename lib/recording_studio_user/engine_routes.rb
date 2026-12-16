@@ -40,6 +40,7 @@ module RecordingStudioUser
 
     def draw_registration_auth(mapper)
       mapper.get "sign_up", to: "registrations#new", as: :sign_up
+      mapper.get "sign_up/email", to: "registrations#email", as: :sign_up_email
       mapper.post "sign_up", to: "registrations#continue"
       draw_password_registration(mapper)
       draw_registration_otp(mapper)
@@ -75,6 +76,7 @@ module RecordingStudioUser
 
     def draw_session_auth(mapper)
       mapper.get "sign_in", to: "sessions#new", as: :sign_in
+      mapper.get "sign_in/email", to: "sessions#email", as: :sign_in_email
       mapper.post "sign_in", to: "sessions#continue"
       mapper.get "sign_in/password", to: "sessions#password", as: :sign_in_password
       mapper.post "sign_in/password", to: "sessions#create_password"

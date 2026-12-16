@@ -1,0 +1,15 @@
+<%= render "recording_studio_user/omniauth/continue_with_providers" %>
+
+<%= render FlatPack::Divider::Component.new(label: t("recording_studio_user.omniauth.or"), class: "my-4") %>
+
+<%= render FlatPack::Button::Component.new(
+  text: t("recording_studio_user.auth.email"),
+  href: email_href,
+  style: :secondary,
+  size: :md,
+  class: "w-full"
+) %>
+
+<%= render "recording_studio_user/auth/cross_link", prompt: prompt, label: label, href: href %>
+
+<%= render partial: "recording_studio_user/auth/signup_notices" %>

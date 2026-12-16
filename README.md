@@ -63,9 +63,11 @@ recording_studio_user_auth_for :users
 
 That draws `/users/sign_in`, `/users/sign_up`, and the complete password-reset
 flow from `recording_studio_user/auth/*` — Flatpack forms on core
-`recording_studio/default_layout`, no Card. The first screen is email only
-(**Continue with email**), then social providers. Password or OTP is the
-second screen, driven by `primary_login_type` (default `:email`). The
+`recording_studio/default_layout`, no Card. When an OAuth provider is
+configured, the first screen lists those providers, then **Email**.
+**Email** opens a page with the address field and **Continue**. With no
+providers, that email page is the first screen. Password or OTP is the
+next screen, driven by `primary_login_type` (default `:email`). The
 confirmations mapping gives Devise's resend screen the same chrome when
 `:confirmable` is enabled. When `recording_studio_site_settings` is
 installed, the site mark appears via `auth_site_logo` (optional
@@ -414,7 +416,7 @@ devise_for :users,
 recording_studio_user_auth_for :users
 ```
 
-Render is no longer required in host Devise views when you use `recording_studio_user_auth_for` — the gem auth screens already include `recording_studio_user/omniauth/continue_with_providers`. The partial draws a Flatpack Divider labeled Or, then one Continue-with button per configured provider. The engine adds `:omniauthable` only when providers are configured. Run `bin/rails generate recording_studio_user:migrations` and `bin/rails db:migrate` to restore the identities table; the 0.6.2 migration is safe whether a host retained or dropped the 0.6.0 table.
+Render is no longer required in host Devise views when you use `recording_studio_user_auth_for`. The gem sign-in and sign-up screens list configured providers, then a Flatpack Divider labeled Or, then **Email**. `recording_studio_user/omniauth/continue_with_providers` renders one Continue-with button per configured provider and does not include the divider. The engine adds `:omniauthable` only when providers are configured. Run `bin/rails generate recording_studio_user:migrations` and `bin/rails db:migrate` to restore the identities table; the 0.6.2 migration is safe whether a host retained or dropped the 0.6.0 table.
 
 On callback, Users first finds `provider` + `uid`. For a new identity, it normalizes the provider email and automatically links it to the existing User with that email. An email explicitly marked unverified by the provider is rejected. If the User supports Devise Confirmable, an unconfirmed existing email is also rejected. Hosts without Confirmable must otherwise verify email ownership during password registration before enabling automatic social-account linking. If no User matches, `omniauth_create_account` controls whether `Directory.create_user!` creates the User and Profile. Setting it to `false` fails closed for unknown emails. OAuth tokens are not stored.
 
@@ -606,7 +608,7 @@ RecordingStudioUser.configure do |config|
   config.otp_login_enabled = true
   config.registration_authentication_methods = %i[password otp]
   # config.mail_from = "People <people@example.com>"
-  # Optional: make the email code the second screen after Continue with email
+  # Optional: make the email code the screen after the address is submitted
   # config.primary_login_type = :otp
 end
 ```
@@ -727,7 +729,7 @@ The host owns administration and must create its admin recordable/root, mount Re
 
 ## Dummy app
 
-The dummy mounts Users auth with `recording_studio_user_auth_for :users`. Login, sign up, password reset, and resend confirmation are gem screens on core `recording_studio/default_layout` through `recording_studio_layout`, no Card, no Remember me, no seed Badge. First screens are email only with **Continue with email**, then `continue_with_providers`. Password is the second screen when `primary_login_type` is `:email` (the default), with a **Forgot your password?** link into the reset flow. Login uses `login_title` (I18n default **Welcome back** in English). Dummy registers a `trial` sign-up variant, so `/users/sign_up?variant=trial` shows **Start your trial**. Dummy ships its own `config/locales/fr.yml` and can switch Users screens with `?locale=fr` or a saved profile locale. Sign-up confirmation appears only when `require_password_confirmation` is true. Dummy credentials (`test/dummy/config/credentials.yml.enc` and `test/dummy/config/credentials/*.yml.enc`) use the shared RecordingStudio_* development master key — set `RAILS_MASTER_KEY` or put that key in the gitignored dummy key files; keep the encrypted files and do not mint a per-repo key. Committed OmniAuth values are placeholders; put real Google (or other) secrets locally with `credentials:edit`. If the master key is missing, dummy still boots with those same placeholders so Devise OmniAuth callbacks load (Google in development, all five providers in test). Deep-link OTP lives on `/users/sign_in/otp` and `/users/sign_up/otp`. Dummy does not copy or override core's default layout. Core 6.1 puts `data-theme="rounded"` on `html`. Dummy's `recording_studio/_default_layout_head` repeats that attribute so primary buttons inherit charcoal, not `:root` blue. Dummy pins Flatpack `v0.2.0`.
+The dummy mounts Users auth with `recording_studio_user_auth_for :users`. Login, sign up, password reset, and resend confirmation are gem screens on core `recording_studio/default_layout` through `recording_studio_layout`, no Card, no Remember me, no seed Badge. With the dummy's providers configured, `/users/sign_in` and `/users/sign_up` list those providers, then **Email**. **Email** opens `/users/sign_in/email` or `/users/sign_up/email`. Password is the next screen when `primary_login_type` is `:email` (the default), with a **Forgot your password?** link into the reset flow. Login uses `login_title` (I18n default **Welcome back** in English). Dummy registers a `trial` sign-up variant, so `/users/sign_up?variant=trial` shows **Start your trial**. Dummy ships its own `config/locales/fr.yml` and can switch Users screens with `?locale=fr` or a saved profile locale. Sign-up confirmation appears only when `require_password_confirmation` is true. Dummy credentials (`test/dummy/config/credentials.yml.enc` and `test/dummy/config/credentials/*.yml.enc`) use the shared RecordingStudio_* development master key — set `RAILS_MASTER_KEY` or put that key in the gitignored dummy key files; keep the encrypted files and do not mint a per-repo key. Committed OmniAuth values are placeholders; put real Google (or other) secrets locally with `credentials:edit`. If the master key is missing, dummy still boots with those same placeholders so Devise OmniAuth callbacks load (Google in development, all five providers in test). Deep-link OTP lives on `/users/sign_in/otp` and `/users/sign_up/otp`. Dummy does not copy or override core's default layout. Core 6.1 puts `data-theme="rounded"` on `html`. Dummy's `recording_studio/_default_layout_head` repeats that attribute so primary buttons inherit charcoal, not `:root` blue. Dummy pins Flatpack `v0.2.0`.
 
 Dummy also installs released `recording_studio_terms_and_conditions` `v0.22.0` (Publishable `v1.5.0`) as an end-to-end signup demo. That pin lives in `test/dummy/Gemfile` only. The Users gemspec and root Gemfile stay free of TnC. The path gem satisfies TnC’s `recording_studio_user >= 0.30.0` requirement. Dummy seeds one live Terms record under **My workspace**. Dummy sets `signup_notice_partials` to its own partial (`By continuing you agree to the Terms`) and accepts pending terms from `after_registration`. The same dummy Gemfile pins `recording_studio_root_switchable` `v0.17.0` for the top-nav switcher (switch rate limit via RecordingStudioCache; no host code change). Root and dummy pin Recording Studio core `v7.8.0` (English fallback for shipped `recording_studio.*` keys via `RecordingStudio.t`).
 

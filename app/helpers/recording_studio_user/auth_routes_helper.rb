@@ -1,7 +1,43 @@
 # frozen_string_literal: true
 
 module RecordingStudioUser
+  module AuthEmailStep
+    def auth_sign_up_email_path
+      host_suffix_or_engine(:new_user_registration_path, "/email", :sign_up_email_path)
+    end
+
+    def auth_sign_in_email_path
+      host_suffix_or_engine(:new_user_session_path, "/email", :sign_in_email_path)
+    end
+
+    def auth_sign_up_continue_path
+      RecordingStudioUser::ReturnTo.with_query(auth_sign_up_path, variant: params[:variant])
+    end
+
+    def auth_email_step_path(screen)
+      sign_up = screen.to_sym == :sign_up
+      RecordingStudioUser::ReturnTo.with_query(
+        sign_up ? auth_sign_up_email_path : auth_sign_in_email_path,
+        return_to: auth_carried_return_to,
+        popup: auth_carried_popup?,
+        variant: sign_up ? params[:variant] : nil
+      )
+    end
+
+    def auth_switch_link(screen)
+      sign_up = screen.to_sym == :sign_up
+      carried = { return_to: auth_carried_return_to, popup: auth_carried_popup? }
+      {
+        prompt: t(sign_up ? "recording_studio_user.auth.already_have_one" : "recording_studio_user.auth.no_account"),
+        label: t(sign_up ? "recording_studio_user.auth.log_in" : "recording_studio_user.auth.sign_up"),
+        href: sign_up ? recording_studio_user_sign_in_path(**carried) : recording_studio_user_sign_up_path(**carried)
+      }
+    end
+  end
+
   module AuthRoutesHelper
+    include AuthEmailStep
+
     def otp_registration_password_path
       host_suffix_or_engine(:new_user_registration_path, "/password", :sign_up_password_path)
     end

@@ -4,7 +4,7 @@ require "test_helper"
 
 class RecordingStudioUserTest < Minitest::Test
   def test_version_and_engine_exist
-    assert_equal "0.47.5", RecordingStudioUser::VERSION
+    assert_equal "0.48.0", RecordingStudioUser::VERSION
     assert_equal "recording_studio_user/code_sign_in", RecordingStudioUser::CodeSignInToken::PURPOSE
     assert_operator RecordingStudioUser::Services::OpenCodeSignIn, :<, RecordingStudio::Services::BaseService
     assert_kind_of Class, RecordingStudioUser::Engine
@@ -31,7 +31,12 @@ class RecordingStudioUserTest < Minitest::Test
     assert_includes continue_partial, "form_with"
     assert_includes continue_partial, "FlatPack::Button::Component"
     assert_includes continue_partial, "icon: button_icon"
-    assert_includes continue_partial, 't("recording_studio_user.omniauth.or")'
+    refute_includes continue_partial, 't("recording_studio_user.omniauth.or")'
+    chooser = File.read(
+      File.expand_path("../app/views/recording_studio_user/auth/_provider_chooser.html.erb", __dir__)
+    )
+    assert_includes chooser, 't("recording_studio_user.omniauth.or")'
+    assert_includes chooser, "recording_studio_user.auth.email"
     refute File.exist?(
       File.expand_path("../lib/recording_studio_user/flatpack_button_svg_icon.rb", __dir__)
     )
