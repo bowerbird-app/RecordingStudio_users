@@ -11,9 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Sign-in and sign-up open on the configured OAuth providers. A divider and **Email** sit under those buttons. **Email** opens `/users/sign_in/email` or `/users/sign_up/email`, which has the address field and **Continue**. Continue still posts to `/users/sign_in` or `/users/sign_up`.
+- Sign-in and sign-up open on the configured OAuth providers. **Continue with email** sits under those buttons and opens `/users/sign_in/email` or `/users/sign_up/email`, which has the address field and **Continue**. Continue still posts to `/users/sign_in` or `/users/sign_up`.
 - With no OAuth provider configured, `/users/sign_in` and `/users/sign_up` render that email page.
-- `recording_studio_user/omniauth/continue_with_providers` renders the provider buttons only. The chooser draws the Or divider.
+- `recording_studio_user/omniauth/continue_with_providers` renders the provider buttons only.
 
 ### Upgrade notes
 

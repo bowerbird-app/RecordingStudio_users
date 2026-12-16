@@ -35,7 +35,7 @@ class RecordingStudioUserTest < Minitest::Test
     chooser = File.read(
       File.expand_path("../app/views/recording_studio_user/auth/_provider_chooser.html.erb", __dir__)
     )
-    assert_includes chooser, 't("recording_studio_user.omniauth.or")'
+    refute_includes chooser, 't("recording_studio_user.omniauth.or")'
     assert_includes chooser, "recording_studio_user.auth.email"
     refute File.exist?(
       File.expand_path("../lib/recording_studio_user/flatpack_button_svg_icon.rb", __dir__)

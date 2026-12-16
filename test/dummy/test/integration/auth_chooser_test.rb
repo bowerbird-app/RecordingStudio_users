@@ -37,7 +37,7 @@ class AuthChooserTest < ActionDispatch::IntegrationTest
     assert_select "input[type='email']", count: 0
     assert_chooser_order(email_path: "#{new_user_registration_path}/email", switch_text: "Already have one?")
     assert_select "a[href*='/users/sign_in']", text: "Log in"
-    assert_select "a[href*='variant=trial'][href*='/sign_up/email']", text: "Email"
+    assert_select "a[href*='variant=trial'][href*='/sign_up/email']", text: "Continue with email"
     refute_includes css_select("a[href*='/users/sign_in']").first["href"], "variant="
   end
 
@@ -198,18 +198,16 @@ class AuthChooserTest < ActionDispatch::IntegrationTest
   def assert_chooser_order(email_path:, switch_text:)
     body = response.body
     provider_at = body.index("Continue with Google")
-    divider_at = body.index(">Or<") || body.index("Or")
     email_at = body.index(email_path)
     switch_at = body.index(ERB::Util.html_escape(switch_text))
 
     assert provider_at, "provider button missing"
-    assert divider_at, "divider missing"
     assert email_at, "email link missing"
     assert switch_at, "switch link missing"
-    assert_operator provider_at, :<, divider_at
-    assert_operator divider_at, :<, email_at
+    refute_includes body, ">Or<"
+    assert_operator provider_at, :<, email_at
     assert_operator email_at, :<, switch_at
-    assert_select "a[href^='#{email_path}']", text: "Email"
+    assert_select "a[href^='#{email_path}']", text: "Continue with email"
   end
 
   def assert_email_page(continue_path:)

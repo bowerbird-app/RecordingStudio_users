@@ -83,7 +83,7 @@ class HostViewOverrideAbsentTest < ActionDispatch::IntegrationTest
     get new_user_registration_path
 
     assert_response :success
-    assert_select "a[href='#{new_user_registration_path}/email']", text: "Email"
+    assert_select "a[href='#{new_user_registration_path}/email']", text: "Continue with email"
     assert_includes response.body, "Already have one?"
     assert_select "#host-registration-new-override", count: 0
   end

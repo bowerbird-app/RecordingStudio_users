@@ -4,17 +4,17 @@
 
 Bump to `0.48.0`. No Users migration. Sign-in, sessions, and stored accounts stay as they are. Nobody is signed out.
 
-`/users/sign_in` and `/users/sign_up` list each configured OAuth provider as a full-width button. Under that list, a divider and **Email**. **Email** goes to `/users/sign_in/email` or `/users/sign_up/email`. That page has the address field and **Continue**. Continue still posts to `/users/sign_in` or `/users/sign_up` and follows `primary_login_type`.
+`/users/sign_in` and `/users/sign_up` list each configured OAuth provider as a full-width button. Under that list, **Continue with email**. It goes to `/users/sign_in/email` or `/users/sign_up/email`. That page has the address field and **Continue**. Continue still posts to `/users/sign_in` or `/users/sign_up` and follows `primary_login_type`.
 
 When no OAuth provider is configured, `/users/sign_in` and `/users/sign_up` render the email page. There is no extra step.
 
 `return_to`, `popup`, and a sign-up `variant` are carried onto the email page. `login_title`, `sign_up_variants`, `signup_notice_partials`, and `auth_body_start_partial` still apply on these screens. A sibling that already has an email still posts to `/users/otp/start` or calls `RecordingStudioUser.start_otp_challenge!` and lands on the code page.
 
-`recording_studio_user/omniauth/continue_with_providers` renders the provider buttons only. The Or divider is not in that partial. The chooser draws it between the provider buttons and **Email**. If a host view still renders the partial under an email form, add a Flatpack Divider above the partial.
+`recording_studio_user/omniauth/continue_with_providers` renders the provider buttons only.
 
 A host override of `app/views/recording_studio_user/auth/sessions/new.html.erb` or `registrations/new.html.erb` still replaces the first screen. The address field now lives in `sessions/email.html.erb` and `registrations/email.html.erb`. Update the override, or delete it to use the gem screens. A blank address on continue renders the email template.
 
-Translate `recording_studio_user.auth.continue` (**Continue**). The chooser button uses `recording_studio_user.auth.email` (**Email**).
+Translate `recording_studio_user.auth.continue` (**Continue**) and `recording_studio_user.auth.email` (**Continue with email**). The chooser button uses `recording_studio_user.auth.email`. Address fields use that same string as their accessible name.
 
 ## 0.47.5
 

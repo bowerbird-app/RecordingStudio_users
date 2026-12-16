@@ -45,7 +45,7 @@ class LocaleFlowTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "h2", text: "Heureux de vous revoir"
-    assert_select "a[href='#{new_user_session_path}/email']", text: "E-mail"
+    assert_select "a[href='#{new_user_session_path}/email']", text: "Continuer avec l'e-mail"
     assert_includes response.body, "Pas encore de compte ?"
 
     get "#{new_user_session_path}/email", params: { locale: "fr" }

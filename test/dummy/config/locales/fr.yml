@@ -42,7 +42,7 @@ fr:
       log_in: Se connecter
       continue_with_email: "Continuer avec l'e-mail"
       continue: Continuer
-      email: E-mail
+      email: "Continuer avec l'e-mail"
       email_placeholder: vous@entreprise.com
       password: Mot de passe
       password_confirmation: Confirmation du mot de passe
