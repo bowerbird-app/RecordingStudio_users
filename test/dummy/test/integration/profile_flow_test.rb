@@ -338,7 +338,7 @@ class ProfileFlowTest < ActionDispatch::IntegrationTest
     refute_includes response.body, "Add a photo"
     refute_includes response.body, "Swap this photo"
     refute_includes response.body, "Choose File"
-    assert_includes response.body, "Change your name, time zone, language, photo, or cover."
+    assert_includes response.body, "Change your name, email, time zone, language, photo, or cover."
     assert_includes response.body, "user_locale"
     assert_includes response.body, "Language"
     assert_includes response.body, "Default English"
@@ -409,6 +409,7 @@ class ProfileFlowTest < ActionDispatch::IntegrationTest
     assert_select %(input[type="hidden"][name="profile_image[remove]"][value="0"])
     assert_select %[div[data-controller="flat-pack--image-input"]]
     refute_includes response.body, ">Change<"
+    assert_select %(a[href="#{recording_studio_users.edit_email_profile_path}"]), text: "Change email"
     refute_includes response.body, "parent-attachment-slot"
     refute_includes response.body, "attachment-chrome-image_slot"
     assert_includes response.body, "h-24 w-24"
@@ -556,8 +557,8 @@ class ProfileFlowTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     refute_includes response.body, "user_locale"
-    refute_includes response.body, "Change your name, time zone, language, photo, or cover."
-    assert_includes response.body, "Change your name, time zone, photo, or cover."
+    refute_includes response.body, "Change your name, email, time zone, language, photo, or cover."
+    assert_includes response.body, "Change your name, email, time zone, photo, or cover."
   ensure
     RecordingStudioUser.config.additional_profile_attributes = original
   end

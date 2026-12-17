@@ -3,6 +3,7 @@ class CreateRecordingStudioUserOtpChallenges < ActiveRecord::Migration[8.1]
     create_table :recording_studio_user_otp_challenges, id: :uuid do |t|
       t.references :user, null: false, foreign_key: { to_table: :users }, type: :uuid
       t.string :purpose, null: false
+      t.string :target_email
       t.string :code_digest, null: false
       t.text :delivery_code_ciphertext
       t.datetime :expires_at, null: false

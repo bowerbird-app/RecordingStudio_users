@@ -140,6 +140,17 @@ class ConfigurationTest < Minitest::Test
     assert_equal %i[locale preferred_name], @configuration.additional_profile_attributes
   end
 
+  def test_email_change_is_off_until_the_host_enables_it
+    fresh = RecordingStudioUser::Configuration.new
+
+    assert_equal false, fresh.email_change_enabled
+    refute_predicate fresh, :email_change_enabled?
+
+    fresh.email_change_enabled = true
+    assert_predicate fresh, :email_change_enabled?
+    assert_equal true, fresh.email_change_enabled
+  end
+
   def test_otp_defaults_and_validation
     assert_equal false, @configuration.otp_enabled
     assert @configuration.otp_login_enabled?

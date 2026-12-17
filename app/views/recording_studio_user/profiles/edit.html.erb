@@ -8,6 +8,10 @@
 <% flat_pack_page_nav(round: true, style: :default) do |nav| %>
   <% nav.with_back(href: profile_path, tooltip: t("recording_studio_user.profile.my_profile")) %>
 <% end %>
+<% if RecordingStudioUser.config.email_change_enabled? &&
+      RecordingStudioUser::ProfileAccess.authorized?(current_user, @profile_recording, role: :edit) %>
+  <% register_page_nav t("recording_studio_user.profile.change_email"), edit_email_profile_path, role: :secondary %>
+<% end %>
 
 <%= render FlatPack::Grid::Component.new(cols: 2) do %>
   <div>
@@ -102,6 +106,15 @@
           required: true,
           autocomplete: "family-name",
           error: @profile.errors[:last_name].first
+        ) %>
+
+        <%= render FlatPack::TextInput::Component.new(
+          name: "current_email",
+          id: "current_email",
+          label: t("recording_studio_user.profile.email"),
+          value: @user.email,
+          disabled: true,
+          autocomplete: "email"
         ) %>
 
         <%= render FlatPack::Select::Component.new(

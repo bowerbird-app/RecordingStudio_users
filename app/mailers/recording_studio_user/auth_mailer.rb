@@ -15,6 +15,17 @@ module RecordingStudioUser
       code_mail(challenge_id, %w[login])
     end
 
+    def email_change_otp(challenge_id)
+      code_mail(challenge_id, %w[email_change])
+    end
+
+    def email_changed(user_id, previous_email)
+      user = find_user(user_id)
+      return unless self.class.email_changed_sendable?(user, previous_email)
+
+      self.class.in_locale(user) { changed_notice(user, previous_email) }
+    end
+
     def sign_in_link(user_id, raw_token, link_id)
       user = find_user(user_id)
       link = SignInLink.find_by(id: link_id)
@@ -37,7 +48,19 @@ module RecordingStudioUser
       return unless copy
 
       assign_copy(copy)
-      mail(to: challenge.user.email, subject: copy.fetch(:title))
+      mail(to: code_recipient(challenge), subject: copy.fetch(:title))
+    end
+
+    def changed_notice(user, previous_email)
+      copy = self.class.email_changed_copy(user.email)
+      assign_copy(copy)
+      mail(to: previous_email, subject: copy.fetch(:heading))
+    end
+
+    def code_recipient(challenge)
+      return challenge.target_email if challenge.email_change?
+
+      challenge.user.email
     end
 
     def sign_in_mail(user, raw_token)

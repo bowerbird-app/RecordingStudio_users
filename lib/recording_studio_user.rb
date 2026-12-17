@@ -32,6 +32,11 @@ require "recording_studio_user/services/request_otp"
 require "recording_studio_user/services/start_otp_challenge"
 require "recording_studio_user/services/account_lockout"
 require "recording_studio_user/services/verify_otp"
+require "recording_studio_user/services/email_address"
+require "recording_studio_user/services/confirm_current_password"
+require "recording_studio_user/services/email_change_request"
+require "recording_studio_user/services/commit_email_change"
+require "recording_studio_user/email_changed"
 require "recording_studio_user/password_confirmation"
 require "recording_studio_user/services/complete_registration"
 require "recording_studio_user/services/complete_email_proof"
@@ -114,13 +119,14 @@ module RecordingStudioUser
       Services::VerifyOtp.call(...)
     end
 
-    def resend_otp!(user:, purpose:, request: nil, session: nil)
+    def resend_otp!(user:, purpose:, request: nil, session: nil, target_email: nil)
       Services::IssueOtp.call(
         user: user,
         purpose: purpose,
         request: request,
         session: session,
-        rate_limit_scope: :resend
+        rate_limit_scope: :resend,
+        target_email: target_email
       )
     end
 

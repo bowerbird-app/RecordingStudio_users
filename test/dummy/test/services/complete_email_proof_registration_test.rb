@@ -180,6 +180,33 @@ class CompleteEmailProofRegistrationTest < ActiveSupport::TestCase
     ], sourced
   end
 
+  test "a consumed email change challenge is not an email proof" do
+    user = RecordingStudioUser.create_user!(
+      email: unique_email("email-change-proof"),
+      password: "Password123!",
+      first_name: "Proof",
+      last_name: "User",
+      time_zone: "UTC",
+      confirm: true
+    )
+    challenge = RecordingStudioUser::OtpChallenge.issue_for!(
+      user: user,
+      purpose: "email_change",
+      target_email: unique_email("next"),
+      code: "123456"
+    )
+    challenge.consume!
+
+    error = assert_raises(ArgumentError) do
+      RecordingStudioUser.complete_email_proof!(user: user, challenge_id: challenge.id)
+    end
+
+    assert_equal "challenge is not eligible", error.message
+    assert_empty @events
+    assert_empty @proofs
+    assert_equal user.email, user.reload.email
+  end
+
   private
 
   def unique_email(label)

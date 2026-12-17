@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.50.0] - 2026-12-17
+
+### Added
+
+- Change email from the profile page nav when `config.email_change_enabled` is true. The default is `false`. Edit Profile shows the current address in a disabled field below Last name. A signed-in owner enters a new address, confirms the code sent there, and the account email updates.
+- `email_change` one-time code purpose. The challenge stores `target_email`. `IssueOtp` and `resend_otp!` accept `target_email:`.
+- `email.changed.recording_studio_user` after the update commits, with `user_id`, `previous_email`, and `email`.
+- A notice to the previous address when the email changes.
+
+### Upgrade notes
+
+- Bump to `0.50.0`. Run `bin/rails generate recording_studio_user:migrations` and `bin/rails db:migrate`.
+- That adds a nullable `target_email` string on `recording_studio_user_otp_challenges`. The new migration does nothing when the column is already there. Fresh installs also get it from `create_recording_studio_user_otp_challenges`. There is no users table change.
+- Password accounts enter their current password. Accounts with no password do not see that field. A duplicate address is a validation error.
+- Hosts using Devise `:reconfirmable` get the new address on `email` immediately. The gem calls `skip_reconfirmation!` when that method exists.
+- Set `config.email_change_enabled = true` after the `target_email` migration. While it is false, Change email is absent from the page nav and the email-change routes respond with 404.
+- The screen is available whether or not OAuth or `otp_enabled` is on. It still needs the challenges table.
+
 ## [0.49.1] - 2026-12-17
 
 ### Fixed

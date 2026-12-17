@@ -12,13 +12,15 @@ module RecordingStudioUser
       # +checked_keys+ are email, IP, and session buckets that the caller
       # already reserved. When they are passed, this service does not reserve
       # them again.
-      def initialize(user:, purpose:, request: nil, session: nil, rate_limit_scope: :issue, checked_keys: nil)
+      def initialize(user:, purpose:, request: nil, session: nil, rate_limit_scope: :issue,
+                     checked_keys: nil, target_email: nil)
         @user = user
         @purpose = purpose.to_s
         @request = request
         @session = session
         @rate_limit_scope = rate_limit_scope.to_sym
         @checked_keys = checked_keys
+        @target_email = target_email
       end
 
       def call
@@ -41,6 +43,7 @@ module RecordingStudioUser
         return false if @user.blank?
         return PasswordConfirmation.pending?(@user) if @purpose == "confirmation"
         return !@user.confirmed? if @purpose == "registration"
+        return email_change_ready? if @purpose == "email_change"
 
         @user.confirmed? && @user.active_for_authentication?
       end
@@ -78,7 +81,7 @@ module RecordingStudioUser
       def issue_challenge!
         ActiveRecord::Base.transaction do
           revoke_existing!
-          OtpChallenge.issue_for!(user: @user, purpose: @purpose)
+          OtpChallenge.issue_for!(user: @user, purpose: @purpose, target_email: stored_target_email)
         end
       end
 
@@ -95,7 +98,7 @@ module RecordingStudioUser
       end
 
       def normalized_email
-        OtpRateLimiter.normalize_email(@user.email)
+        OtpRateLimiter.normalize_email(rate_limit_address)
       end
 
       def instrument!(event, challenge)
@@ -108,13 +111,43 @@ module RecordingStudioUser
       end
 
       def deliver!(challenge)
-        action = @purpose == "login" ? :login_otp : :registration_otp
+        action = mail_action
         challenge_id = challenge.id
         OtpDeliveryDeferral.schedule do
           AuthMailer.deliver(AuthMailer.public_send(action, challenge_id))
           instrument!(:delivered, challenge)
         end
       end
+
+      module EmailChange
+        def email_change_ready?
+          normalized_target_email.present? && @user.confirmed? && @user.active_for_authentication?
+        end
+
+        def stored_target_email
+          return unless @purpose == "email_change"
+
+          normalized_target_email
+        end
+
+        def normalized_target_email
+          OtpRateLimiter.normalize_email(@target_email)
+        end
+
+        def rate_limit_address
+          return normalized_target_email if @purpose == "email_change"
+
+          @user.email
+        end
+
+        def mail_action
+          return :login_otp if @purpose == "login"
+          return :email_change_otp if @purpose == "email_change"
+
+          :registration_otp
+        end
+      end
+      include EmailChange
     end
   end
 end

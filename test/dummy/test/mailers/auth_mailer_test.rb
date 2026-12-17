@@ -232,6 +232,47 @@ class AuthMailerTest < ActiveSupport::TestCase
     refute_match(/token/i, log.string)
   end
 
+  test "email change code is mailed to the normalized new address" do
+    user = password_user("email-change-mail")
+    result = RecordingStudioUser::Services::IssueOtp.call(
+      user: user,
+      purpose: "email_change",
+      target_email: "  Next.User@Example.com "
+    )
+    code = result.challenge.decrypt_delivery_code!
+    mail = ActionMailer::Base.deliveries.last
+
+    assert result.issued?
+    assert_equal "next.user@example.com", result.challenge.target_email
+    assert_equal ["next.user@example.com"], mail.to
+    assert_equal I18n.t("recording_studio_user.otp.email_change_heading", app_name: app_name), mail.subject
+    assert_code_mail(mail, code, "recording_studio_user.otp.email_change_intro")
+    refute_includes mail.text_part.body.to_s, user.email
+    refute_includes result.challenge.attributes.except("delivery_code_ciphertext").to_json, code
+  end
+
+  test "the previous address is told the email changed and gets no code" do
+    user = password_user("changed-notice")
+    previous = user.email
+    user.update_columns(email: unique_email("now"))
+
+    RecordingStudioUser::AuthMailer.deliver(RecordingStudioUser::AuthMailer.email_changed(user.id, previous))
+    mail = ActionMailer::Base.deliveries.last
+    text = mail.text_part.body.to_s
+
+    assert_equal [previous], mail.to
+    assert_equal I18n.t("recording_studio_user.profile.email_changed.heading"), mail.subject
+    assert_includes text, user.email
+    assert_includes text, I18n.t("recording_studio_user.profile.email_changed.unrequested")
+    refute_includes text, "This code expires"
+    refute_match(/\b\d{6}\b/, text)
+
+    ActionMailer::Base.deliveries.clear
+    delivery = RecordingStudioUser::AuthMailer.email_changed(user.id, user.reload.email)
+    assert_kind_of ActionMailer::Base::NullMail, delivery.message
+    assert_empty ActionMailer::Base.deliveries
+  end
+
   private
 
   def issue(user, purpose)

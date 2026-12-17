@@ -113,6 +113,9 @@ RecordingStudioUser.configure do |config|
   # ApplicationMailer.default[:from], then ActionMailer::Base.default[:from].
   # config.mail_from = "People <people@example.com>"
   config.otp_enabled = false
+  # Profile email change. Leave false until add_target_email has been migrated.
+  # Set true to add Change email to the profile page nav.
+  config.email_change_enabled = false
   # Account lockout. Failures in the window pause that sign-in method for the
   # duration. A correct code or password during the pause looks like a normal
   # miss. Code and password pauses are separate. One email is sent when a

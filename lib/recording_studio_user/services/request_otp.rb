@@ -37,7 +37,7 @@ module RecordingStudioUser
 
       def prepare!
         OtpSetup.validate_schema!
-        raise ArgumentError, "unknown purpose" unless OtpChallenge::PURPOSES.include?(@purpose)
+        raise ArgumentError, "unknown purpose" unless OtpChallenge::PROOF_PURPOSES.include?(@purpose)
 
         @normalized_email = OtpRateLimiter.normalize_email(@email)
       end

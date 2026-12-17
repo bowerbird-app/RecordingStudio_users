@@ -1,0 +1,40 @@
+<%# content_for escapes into a safe buffer, then the layout strips that flag and escapes again. %>
+<% content_for :title, t("recording_studio_user.profile.email_change.verify_title").html_safe %>
+<% if @masked_email.present? %>
+  <% content_for :subtitle, t("recording_studio_user.profile.email_change.verify_subtitle", email: @masked_email).html_safe %>
+<% end %>
+
+<% flat_pack_page_nav(round: true, style: :default) do |nav| %>
+  <% nav.with_back(href: edit_email_profile_path, tooltip: t("recording_studio_user.profile.email_change.title")) %>
+<% end %>
+
+<%= render FlatPack::Grid::Component.new(cols: 2) do %>
+  <div class="space-y-4">
+    <%= form_with url: verify_email_profile_path, method: :post do %>
+      <div class="space-y-4">
+        <%= render FlatPack::TextInput::Component.new(
+              name: "code",
+              id: "email_change_code",
+              label: t("recording_studio_user.profile.email_change.code"),
+              required: true,
+              inputmode: "numeric",
+              autocomplete: "one-time-code",
+              maxlength: 6
+            ) %>
+        <%= render FlatPack::Button::Component.new(
+              text: t("recording_studio_user.profile.email_change.verify"),
+              type: "submit",
+              style: :primary
+            ) %>
+      </div>
+    <% end %>
+
+    <%= form_with url: resend_email_profile_path, method: :post do %>
+      <%= render FlatPack::Button::Component.new(
+            text: t("recording_studio_user.profile.email_change.resend"),
+            type: "submit",
+            style: :secondary
+          ) %>
+    <% end %>
+  </div>
+<% end %>

@@ -57,6 +57,7 @@ New templates:
 2. **`add_devise_confirmable_to_users`** — adds Devise confirmable columns. Backfills `confirmed_at` for existing users so password accounts stay signed-in.
 3. **`create_recording_studio_user_otp_challenges`** — stores hashed OTP codes, expiry, attempts, and encrypted delivery ciphertext. Open challenges (not consumed, not revoked) also have a partial unique index on `(user_id, purpose)`.
 4. **`add_open_otp_challenge_index`** — adds that partial unique index when the challenges table already exists. It does nothing if the index is already there.
+5. **`add_target_email_to_recording_studio_user_otp_challenges`** — adds nullable `target_email` for email-change codes. It does nothing when the column is already there. `create_recording_studio_user_otp_challenges` also adds the column for a fresh install.
 
 The host users table needs a case-insensitive unique index on `email`. A unique index on `LOWER(email)` is the usual shape. `create_unconfirmed_user!` rescues a unique violation and returns the row that won.
 
@@ -78,6 +79,18 @@ end
 ```
 
 `otp_enabled` must stay `false` until migrations have run; the engine validates schema on boot when OTP is on.
+
+### Change email
+
+`config.email_change_enabled` defaults to `false`. After `add_target_email_to_recording_studio_user_otp_challenges` has run, opt in:
+
+```ruby
+RecordingStudioUser.configure do |config|
+  config.email_change_enabled = true
+end
+```
+
+While it is false, Change email stays off the profile page nav. Edit Profile still shows the current address in a disabled field. `GET` and `POST` `/profile/email`, `/profile/email/verify`, and `/profile/email/resend` respond with 404 and do not issue a code or change `users.email`.
 
 ### Route mapping
 

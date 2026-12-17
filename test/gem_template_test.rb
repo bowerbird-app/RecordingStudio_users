@@ -4,7 +4,7 @@ require "test_helper"
 
 class RecordingStudioUserTest < Minitest::Test
   def test_version_and_engine_exist
-    assert_equal "0.49.1", RecordingStudioUser::VERSION
+    assert_equal "0.50.0", RecordingStudioUser::VERSION
     assert_equal "recording_studio_user/code_sign_in", RecordingStudioUser::CodeSignInToken::PURPOSE
     assert_operator RecordingStudioUser::Services::OpenCodeSignIn, :<, RecordingStudio::Services::BaseService
     assert_kind_of Class, RecordingStudioUser::Engine
@@ -108,6 +108,14 @@ class RecordingStudioUserTest < Minitest::Test
     refute_includes show, "Just you."
     refute_includes show, "Your name, email, and photo."
     assert_includes show, "register_page_nav"
+    assert_includes show, "profile.change_email"
+    assert_includes show, "email_change_enabled?"
+    assert_includes show, "ProfileAccess.authorized?"
+    assert_includes edit, "register_page_nav"
+    assert_includes edit, "profile.change_email"
+    assert_includes edit, "email_change_enabled?"
+    assert_includes edit, "ProfileAccess.authorized?"
+    refute_includes edit, "FlatPack::Divider"
     refute_includes show, "page_title.slot"
     assert_includes show, 'render "avatar"'
     assert_includes show, "FlatPack::Card::Component"

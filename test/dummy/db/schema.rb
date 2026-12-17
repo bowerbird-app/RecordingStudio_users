@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_17_012954) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_17_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -527,6 +527,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_012954) do
     t.datetime "updated_at", null: false
     t.uuid "user_id", null: false
     t.datetime "verified_at"
+    t.string "target_email"
     t.index ["expires_at"], name: "index_recording_studio_user_otp_challenges_on_expires_at"
     t.index ["user_id", "purpose"], name: "idx_on_user_id_purpose_2b7c2a59c4"
     t.index ["user_id", "purpose"], name: "index_rs_user_otp_challenges_open_purpose", unique: true, where: "((consumed_at IS NULL) AND (revoked_at IS NULL))"

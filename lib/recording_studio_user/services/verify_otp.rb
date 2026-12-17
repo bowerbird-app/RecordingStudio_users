@@ -13,11 +13,12 @@ module RecordingStudioUser
         new(...).call
       end
 
-      def initialize(challenge_id:, code:, purpose:, session:)
+      def initialize(challenge_id:, code:, purpose:, session:, after_success: nil)
         @challenge_id = challenge_id
         @code = code.to_s.strip
         @purpose = purpose.to_s
         @session = session
+        @after_success = after_success
       end
 
       def call
@@ -42,6 +43,7 @@ module RecordingStudioUser
         return record_failed_attempt(challenge) unless accept_code?(challenge)
 
         challenge.consume!
+        @after_success&.call(challenge)
         [Result.new(success: true, reason: :verified, challenge: challenge, user: challenge.user), nil]
       end
 

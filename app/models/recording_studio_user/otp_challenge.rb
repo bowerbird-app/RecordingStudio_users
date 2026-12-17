@@ -4,11 +4,13 @@ module RecordingStudioUser
   class OtpChallenge < ApplicationRecord
     self.table_name = "recording_studio_user_otp_challenges"
 
-    PURPOSES = %w[registration login confirmation].freeze
+    PURPOSES = %w[registration login confirmation email_change].freeze
+    PROOF_PURPOSES = %w[registration login confirmation].freeze
 
     belongs_to :user, class_name: RecordingStudioUser.config.user_class_name
 
     validates :purpose, inclusion: { in: PURPOSES }
+    validates :target_email, presence: true, if: :email_change?
     validates :code_digest, presence: true
     validates :expires_at, presence: true
 
@@ -16,17 +18,24 @@ module RecordingStudioUser
       where(consumed_at: nil, revoked_at: nil).where("expires_at > ?", Time.current)
     }
 
-    def registration?
-      purpose == "registration"
-    end
+    module Purpose
+      def registration?
+        purpose == "registration"
+      end
 
-    def login?
-      purpose == "login"
-    end
+      def login?
+        purpose == "login"
+      end
 
-    def confirmation?
-      purpose == "confirmation"
+      def confirmation?
+        purpose == "confirmation"
+      end
+
+      def email_change?
+        purpose == "email_change"
+      end
     end
+    include Purpose
 
     def active?
       !expired? && !consumed? && !revoked? && attempts_count < RecordingStudioUser.config.otp_max_attempts
@@ -94,10 +103,11 @@ module RecordingStudioUser
         encryptor.decrypt_and_verify(ciphertext)
       end
 
-      def issue_for!(user:, purpose:, code: generate_code)
+      def issue_for!(user:, purpose:, code: generate_code, target_email: nil)
         create!(
           user: user,
           purpose: purpose,
+          target_email: target_email,
           code_digest: digest_code(code),
           delivery_code_ciphertext: encrypt_code(code),
           expires_at: RecordingStudioUser.config.otp_expires_in.from_now,
