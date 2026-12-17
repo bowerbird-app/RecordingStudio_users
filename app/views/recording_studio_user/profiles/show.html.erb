@@ -23,13 +23,18 @@
         <%= render "avatar" %>
       <% end %>
     <% end %>
-    <% card.body do %>
+    <% card.body(class: "!basis-auto !shrink-0 !overflow-visible", padding_top: 2) do %>
       <%= render FlatPack::Heading::Component.new(
             text: profile_display_name(@user),
             level: :h2,
             size: :xl
           ) %>
-      <%= render FlatPack::Text::Component.new(text: details, size: :sm, style: :muted) %>
+      <%= render FlatPack::Text::Component.new(
+            text: details,
+            size: :sm,
+            style: :muted,
+            class: "mt-[var(--space-1)]"
+          ) %>
     <% end %>
   <% end %>
 <% end %>

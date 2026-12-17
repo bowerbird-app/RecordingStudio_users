@@ -86,6 +86,8 @@ class RecordingStudioUserTest < Minitest::Test
 
     avatar = File.read(File.expand_path("../app/views/recording_studio_user/profiles/_avatar.html.erb", __dir__))
     assert_includes avatar, "FlatPack::Avatar::Component"
+    assert_includes avatar, "show_tooltip: false"
+    assert_includes avatar, 'class: "rounded-full"'
     refute_includes avatar, "file_field_tag"
     refute_includes avatar, "photo_profile_path"
     refute_includes avatar, "render_parent_attachment"
@@ -111,6 +113,8 @@ class RecordingStudioUserTest < Minitest::Test
     assert_includes show, "FlatPack::Card::Component"
     assert_includes show, "shadow: :md"
     assert_includes show, "body_align: :center"
+    assert_includes show, "!basis-auto !shrink-0 !overflow-visible"
+    assert_includes show, "padding_top: 2"
     assert_includes show, "card.cover"
     assert_includes show, "cover.overlap"
     assert_includes show, "align: :center"
@@ -236,7 +240,7 @@ class RecordingStudioUserTest < Minitest::Test
     refute_includes dummy_lock, "rack (3.2.8)"
     assert_includes dummy_lock, "image_processing (2.2.2)"
     refute_includes dummy_lock, "image_processing (1.14.0)"
-    assert_includes dummy_lock, "ruby-vips (2.3.0)"
+    refute_includes dummy_lock, "ruby-vips"
     assert_includes dummy_lock, "addressable (2.10.0)"
     refute_includes dummy_lock, "addressable (2.9.2)"
   end

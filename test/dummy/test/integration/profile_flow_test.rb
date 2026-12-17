@@ -584,9 +584,9 @@ class ProfileFlowTest < ActionDispatch::IntegrationTest
     assert_select ".fp-card--body-center", count: 1
     assert_select ".fp-cover__banner", count: 1
     assert_select "img.fp-cover__image", count: 0
-    assert_select ".fp-cover__dock .fp-cover__ring"
+    assert_cover_ring_is_circular
+    assert_select ".fp-text", text: /#{Regexp.escape(@user.email)}/
     assert_includes response.body, "Profile User"
-    assert_includes response.body, @user.email
     assert_includes response.body, "UTC"
   end
 
@@ -600,11 +600,11 @@ class ProfileFlowTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select ".fp-card--body-center", count: 1
     assert_select "img.fp-cover__image", count: 1
-    assert_select ".fp-cover__dock .fp-cover__ring"
+    assert_cover_ring_is_circular
+    assert_select ".fp-text", text: /#{Regexp.escape(@user.email)}/
     assert_includes response.body, recording_studio_attachable.attachment_file_path(cover)
     assert_avatar_visible!(avatar)
     assert_includes response.body, "Profile User"
-    assert_includes response.body, @user.email
   end
 
   test "profile edit offers a circular photo and a wide cover" do
@@ -742,6 +742,15 @@ class ProfileFlowTest < ActionDispatch::IntegrationTest
 
   def assert_profile_back_link(profile)
     assert_select %(nav.flat-pack-page-nav a[aria-label="My Profile"][href="#{profile}"]), count: 1
+  end
+
+  def assert_cover_ring_is_circular
+    child = css_select(".fp-cover__ring > *").first
+
+    assert child
+    assert_equal "span", child.name
+    assert_includes child["class"], "rounded-[var(--avatar-radius-circle)]"
+    assert_select ".fp-cover__ring [data-controller=?]", "flat-pack--tooltip", count: 0
   end
 
   def assert_avatar_visible!(image)

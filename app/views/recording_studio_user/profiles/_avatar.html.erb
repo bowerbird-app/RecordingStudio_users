@@ -6,11 +6,15 @@
     alt: profile_display_name(@user),
     name: profile_display_name(@user),
     size: :xl,
-    shape: :circle
+    shape: :circle,
+    show_tooltip: false,
+    class: "rounded-full"
   ) %>
 <% else %>
   <%= render FlatPack::Avatar::Component.new(
     size: :xl,
-    shape: :circle
+    shape: :circle,
+    show_tooltip: false,
+    class: "rounded-full"
   ) %>
 <% end %>

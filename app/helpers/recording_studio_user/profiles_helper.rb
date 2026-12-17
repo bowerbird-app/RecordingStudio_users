@@ -66,14 +66,34 @@ module RecordingStudioUser
       return if attachment_recording.blank?
 
       attachment = attachment_recording.recordable
-      if attachment.respond_to?(:preview_target_named) && attachment.preview_target_named(variant).present?
-        attachable_routes.attachment_preview_file_path(attachment_recording, variant_name: variant)
-      else
-        attachable_routes.attachment_file_path(attachment_recording)
-      end
+      return file_path(attachment_recording) unless resized_preview?(attachment, variant)
+
+      attachable_routes.attachment_preview_file_path(attachment_recording, variant_name: variant)
     end
 
     private
+
+    def file_path(attachment_recording)
+      attachable_routes.attachment_file_path(attachment_recording)
+    end
+
+    # A named variant is served only when libvips can actually load. Otherwise
+    # the preview route 500s, and booting must not require the library.
+    def resized_preview?(attachment, variant)
+      return false unless variant.present? && libvips_available?
+      return false unless attachment.respond_to?(:preview_target_named) && attachment.file&.variable?
+
+      attachment.preview_target_named(variant).present?
+    end
+
+    def libvips_available?
+      return @libvips_available unless @libvips_available.nil?
+
+      require "vips"
+      @libvips_available = true
+    rescue LoadError
+      @libvips_available = false
+    end
 
     def attachable_routes
       recording_studio_attachable

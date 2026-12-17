@@ -19,7 +19,7 @@ Reading the photo uses the `avatar` slot, then a legacy image whose slot is stil
 
 Edit Profile accepts `profile_background_image[signed_blob_id]`, `profile_background_image[file]`, and `profile_background_image[remove]` with the same owner check and blob checks as the photo. Direct upload URLs include `slot=avatar` or `slot=background`. A blob issued for one slot is rejected for the other.
 
-Profile show is a centered card. `card.cover` is the uploaded background, or Cover's neutral banner when none is set. The circular photo sits in the cover's overlap, centered, straddling the banner. Name, email, time zone, and language are centered underneath.
+Profile show is a centered card. `card.cover` is the uploaded background, or Cover's neutral banner when none is set. The circular photo sits in the cover's overlap, centered, straddling the banner. The avatar is `rounded-full` with the tooltip off, so the cover ring is a circle. Name, email, time zone, and language are centered underneath and stay visible. Photo and cover URLs use a resized variant when libvips loads, and the original file when it does not. Boot does not require libvips.
 
 Auth screens still store a safe `return_to` in the session. They remove that parameter before the response, so FlatPack 0.5's redirect middleware does not copy it onto the next auth URL. The email step, the code page, and the final landing path stay the same.
 

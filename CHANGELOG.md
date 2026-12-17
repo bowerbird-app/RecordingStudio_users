@@ -13,12 +13,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Profile cover image on the `background` attachment slot, with `attach_profile_background_image!`, `replace_profile_background_image!`, `assign_profile_background_image!`, `remove_profile_background_image!`, and `profile_background_image_recording_for`.
 - Edit Profile uploads, replaces, and removes that cover beside the circular photo.
-- Profile show is a centered card: cover banner, circular photo overlapping the banner, then name, email, time zone, and language.
+- Profile show is a centered card: cover banner, circular photo overlapping the banner, then name, email, time zone, and language. The cover ring follows the circle, and that line stays visible under the name.
 
 ### Changed
 
 - Profile images use Attachable named slots. The photo is the `avatar` slot (`cardinality: :one`). The cover is the `background` slot. Each upload still allows `image/*`.
 - Runtime dependencies are `recording_studio_attachable` >= 0.46.0, < 1 and `flat_pack` >= 0.5.7. Development pins Attachable `v0.46.0` and FlatPack `v0.5.7`.
+- Photo and cover URLs use a resized variant when libvips loads, and the original file when it does not. Boot does not require libvips.
 
 ### Upgrade notes
 
