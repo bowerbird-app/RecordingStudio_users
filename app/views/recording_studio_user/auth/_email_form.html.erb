@@ -1,0 +1,28 @@
+<% input = {
+     name: "user[email]",
+     placeholder: t("recording_studio_user.auth.email_placeholder"),
+     required: true,
+     autocomplete: "email",
+     aria: { label: t("recording_studio_user.auth.email") }
+   } %>
+<% input[:id] = field_id if local_assigns[:field_id].present? %>
+<% input[:value] = email_value if local_assigns.key?(:email_value) %>
+<% input[:error] = email_error if local_assigns.key?(:email_error) %>
+
+<%= form_with scope: :user, url: url, method: :post do %>
+  <div class="space-y-4">
+    <%= render FlatPack::EmailInput::Component.new(**input) %>
+
+    <%= render partial: "recording_studio_user/auth/signup_notices" %>
+
+    <%= render FlatPack::Button::Component.new(
+      text: t("recording_studio_user.auth.continue"),
+      style: :primary,
+      size: :md,
+      type: "submit",
+      class: "w-full"
+    ) %>
+  </div>
+<% end %>
+
+<%= render "recording_studio_user/auth/cross_link", prompt: prompt, label: label, href: href %>

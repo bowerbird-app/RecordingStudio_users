@@ -21,11 +21,11 @@ class RegistrationPageTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "html[data-theme='rounded']"
-    assert_select "input#user_email[type='email'][placeholder='you@company.com']"
+    assert_select "input[type='email']", count: 0
     assert_select "label", text: "Email", count: 0
     assert_select "input#user_password[type='password']", count: 0
     assert_select "input#user_password_confirmation", count: 0
-    assert_select "button[type='submit']", text: "Continue with email"
+    assert_select "a[href='#{new_user_registration_path}/email']", text: "Continue with email"
     assert_select "body", text: /Avery|admin@admin.com/, count: 0
     refute_includes response.body, "Continue with email OTP"
     refute_includes response.body, "Continue with password"
@@ -47,11 +47,17 @@ class RegistrationPageTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Already have one?"
     assert_includes response.body, 'href="/users/sign_in"'
     refute_includes response.body, 'href="/recording_studio_users/auth/sign_in"'
-    assert_match(/\bOr\b/, response.body)
+    refute_includes response.body, ">Or<"
 
     %w[Google Microsoft Apple LinkedIn Instagram].each do |label|
       assert_select "form[method='post'] button[type='submit']", text: "Continue with #{label}"
     end
+
+    get "#{new_user_registration_path}/email"
+    assert_response :success
+    assert_select "input#user_email[type='email'][placeholder='you@company.com']"
+    assert_select "button[type='submit']", text: "Continue"
+    assert_select "input#user_password[type='password']", count: 0
 
     email = "no-confirm-#{SecureRandom.hex(4)}@example.com"
     post new_user_registration_path, params: { user: { email: email } }
@@ -122,7 +128,7 @@ class RegistrationPageTest < ActionDispatch::IntegrationTest
   test "password sign up path without email sends you back to start" do
     get "#{new_user_registration_path}/password"
 
-    assert_redirected_to new_user_registration_path
+    assert_redirected_to "#{new_user_registration_path}/email"
   end
 
   test "direct OTP sign up page renders email form without primary chooser" do

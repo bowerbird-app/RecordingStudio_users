@@ -18,11 +18,11 @@ class LoginPageTest < ActionDispatch::IntegrationTest
     assert_select %(body[data-recording-studio-default-layout="true"])
     assert_select "h1", count: 0
     assert_select "h2", text: "Welcome back"
-    assert_select "input[type='email'][name='user[email]'][placeholder='you@company.com']"
+    assert_select "input[type='email']", count: 0
     assert_select "label", text: "Email", count: 0
     assert_select "input[type='password'][name='user[password]']", count: 0
     assert_select "input[name='user[remember_me]']", count: 0
-    assert_select "button[type='submit']", text: "Continue with email"
+    assert_select "a[href='#{new_user_session_path}/email']", text: "Continue with email"
     refute_includes response.body, "Remember me"
     refute_includes response.body, "Email OTP"
     refute_includes response.body, "Continue with password"
@@ -51,13 +51,22 @@ class LoginPageTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "text-center"
     assert_includes response.body, 'href="/users/sign_up"'
     refute_includes response.body, 'href="/recording_studio_users/auth/sign_up"'
-    assert_match(/\bOr\b/, response.body)
+    refute_includes response.body, ">Or<"
 
     %w[Google Microsoft Apple LinkedIn Instagram].each do |label|
       assert_select "form[method='post'] button[type='submit']", text: "Continue with #{label}"
     end
     assert_select "form[method='post'] button[type='submit'] svg", minimum: 5
     refute_includes response.body, "&lt;svg"
+
+    get "#{new_user_session_path}/email"
+
+    assert_response :success
+    assert_select "h2", text: "Welcome back"
+    assert_select "input[type='email'][name='user[email]'][placeholder='you@company.com']"
+    assert_select "button[type='submit']", text: "Continue"
+    assert_select "input[type='password']", count: 0
+    refute_includes response.body, "Continue with Google"
   end
 
   test "login shows site square logo when Site Settings has one" do
@@ -166,7 +175,7 @@ class LoginPageTest < ActionDispatch::IntegrationTest
   test "password sign in path without email sends you back to start" do
     get "#{new_user_session_path}/password"
 
-    assert_redirected_to new_user_session_path
+    assert_redirected_to "#{new_user_session_path}/email"
   end
 
   test "direct OTP sign in page renders email form without primary chooser" do
@@ -190,7 +199,10 @@ class LoginPageTest < ActionDispatch::IntegrationTest
     get new_user_session_path
     assert_response :success
     assert_select "h2", text: "Welcome back"
-    assert_select "button[type='submit']", text: "Continue with email"
+    assert_select "a[href='#{new_user_session_path}/email']", text: "Continue with email"
+
+    get "#{new_user_session_path}/email"
+    assert_select "button[type='submit']", text: "Continue"
 
     post new_user_session_path, params: { user: { email: "member@admin.com" } }
     assert_redirected_to "#{new_user_session_path}/password"
@@ -200,7 +212,10 @@ class LoginPageTest < ActionDispatch::IntegrationTest
 
     get new_user_registration_path
     assert_response :success
-    assert_select "button[type='submit']", text: "Continue with email"
+    assert_select "a[href='#{new_user_registration_path}/email']", text: "Continue with email"
+
+    get "#{new_user_registration_path}/email"
+    assert_select "button[type='submit']", text: "Continue"
 
     get "#{new_user_registration_path}/otp"
     assert_response :not_found

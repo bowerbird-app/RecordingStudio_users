@@ -95,10 +95,12 @@ recording_studio_user_auth_for :users
 
 | Path | Purpose |
 | --- | --- |
-| `GET /users/sign_in` | Email-only login entry (Continue with email) |
+| `GET /users/sign_in` | Provider chooser, or the email page when no provider is configured |
+| `GET /users/sign_in/email` | Email field and Continue |
 | `POST /users/sign_in` | Continue: store email, then password or OTP verify per `primary_login_type` |
 | `GET/POST /users/sign_in/password` | Password screen / submit (`user_session`) |
-| `GET /users/sign_up` | Email-only registration entry |
+| `GET /users/sign_up` | Provider chooser, or the email page when no provider is configured |
+| `GET /users/sign_up/email` | Email field and Continue. Keeps `variant` |
 | `POST /users/sign_up` | Continue: store email, then password or OTP verify per `primary_login_type` |
 | `GET/POST /users/sign_up/password` | Password screen / submit (`user_registration`) |
 | `GET/POST /users/sign_up/otp` | Start OTP registration (deep link) |

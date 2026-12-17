@@ -12,6 +12,8 @@ module RecordingStudioUser
 
       def new; end
 
+      def email; end
+
       def continue
         email = submitted_email_from_params
         return render_continue_failure(I18n.t("recording_studio_user.auth.enter_email")) if email.blank?
@@ -24,7 +26,7 @@ module RecordingStudioUser
         @email = pending_auth_email
         return if @email.present?
 
-        redirect_to host_new_user_session_path, alert: start_with_email_alert
+        redirect_to auth_sign_in_email_path, alert: start_with_email_alert
       end
 
       def create_password
@@ -107,7 +109,7 @@ module RecordingStudioUser
 
       def render_continue_failure(message)
         flash.now[:alert] = message
-        render :new, status: :unprocessable_entity
+        render :email, status: :unprocessable_entity
       end
 
       def render_password_failure(message)

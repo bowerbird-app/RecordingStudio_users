@@ -1,0 +1,10 @@
+<% heading = RecordingStudioUser.config.sign_up_heading(params[:variant]) %>
+<%= render layout: "recording_studio_user/auth/shell",
+           locals: { title: heading[:title], subtitle: heading[:subtitle] } do %>
+  <%= render "recording_studio_user/auth/email_form",
+             url: auth_sign_up_continue_path,
+             field_id: "user_email",
+             email_value: @resource&.email,
+             email_error: @resource&.errors&.[](:email)&.first,
+             **auth_switch_link(:sign_up) %>
+<% end %>

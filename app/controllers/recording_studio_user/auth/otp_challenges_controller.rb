@@ -18,7 +18,7 @@ module RecordingStudioUser
         @masked_email = masked_auth_email
         return if @masked_email.present?
 
-        redirect_to host_new_user_session_path, alert: start_with_email_alert
+        redirect_to auth_sign_in_email_path, alert: start_with_email_alert
       end
 
       def create

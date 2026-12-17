@@ -1,0 +1,6 @@
+<%= render FlatPack::Content::Component.new(class: "text-center") do %>
+  <%= prompt %>
+  <%= render FlatPack::Link::Component.new(href: href) do %>
+    <%= label %>
+  <% end %>
+<% end %>

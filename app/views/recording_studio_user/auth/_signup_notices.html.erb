@@ -1,3 +1,7 @@
-<% RecordingStudioUser.config.signup_notice_partials.each do |partial| %>
-  <%= render partial %>
+<% if RecordingStudioUser.config.signup_notice_partials.any? %>
+  <%= render FlatPack::Content::Component.new(class: "text-center") do %>
+    <% RecordingStudioUser.config.signup_notice_partials.each do |partial| %>
+      <%= render partial %>
+    <% end %>
+  <% end %>
 <% end %>

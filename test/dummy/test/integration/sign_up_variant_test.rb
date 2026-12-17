@@ -11,9 +11,14 @@ class SignUpVariantTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "h2", text: "Start your trial"
     assert_includes response.body, "Fourteen days, on us."
-    assert_select "form[action*='variant=trial']"
+    assert_select "a[href*='variant=trial'][href*='/email']"
     refute_includes response.body, "Pay the prince"
     refute_includes response.body, "dummy.signup.trial"
+
+    get "#{new_user_registration_path}/email", params: { variant: "trial" }
+
+    assert_select "h2", text: "Start your trial"
+    assert_select "form[action*='variant=trial']"
   end
 
   test "french uses the host strings for the same variant" do

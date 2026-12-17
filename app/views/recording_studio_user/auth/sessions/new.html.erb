@@ -1,35 +1,12 @@
 <%= render layout: "recording_studio_user/auth/shell",
            locals: { title: RecordingStudioUser.config.login_title } do %>
-  <%= form_with scope: :user, url: auth_sign_in_path, method: :post do %>
-    <div class="space-y-4">
-      <%= render FlatPack::EmailInput::Component.new(
-        name: "user[email]",
-        placeholder: t("recording_studio_user.auth.email_placeholder"),
-        required: true,
-        autocomplete: "email",
-        aria: { label: t("recording_studio_user.auth.email") }
-      ) %>
-
-      <%= render partial: "recording_studio_user/auth/signup_notices" %>
-
-      <%= render FlatPack::Button::Component.new(
-        text: t("recording_studio_user.auth.continue_with_email"),
-        style: :primary,
-        size: :md,
-        type: "submit",
-        class: "w-full"
-      ) %>
-    </div>
+  <% if recording_studio_user_omniauth_configured? %>
+    <%= render "recording_studio_user/auth/provider_chooser",
+               email_href: auth_email_step_path(:sign_in),
+               **auth_switch_link(:sign_in) %>
+  <% else %>
+    <%= render "recording_studio_user/auth/email_form",
+               url: auth_sign_in_path,
+               **auth_switch_link(:sign_in) %>
   <% end %>
-
-  <%= render FlatPack::Content::Component.new(class: "text-center") do %>
-    <%= t("recording_studio_user.auth.no_account") %>
-    <%= render FlatPack::Link::Component.new(
-      href: recording_studio_user_sign_up_path(return_to: auth_carried_return_to, popup: auth_carried_popup?)
-    ) do %>
-      <%= t("recording_studio_user.auth.sign_up") %>
-    <% end %>
-  <% end %>
-
-  <%= render "recording_studio_user/omniauth/continue_with_providers" %>
 <% end %>

@@ -41,6 +41,7 @@ fr:
       sign_up: Inscription
       log_in: Se connecter
       continue_with_email: "Continuer avec l'e-mail"
+      continue: Continuer
       email: E-mail
       email_placeholder: vous@entreprise.com
       password: Mot de passe

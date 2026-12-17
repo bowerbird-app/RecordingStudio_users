@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.48.0] - 2026-12-16
+
+### Changed
+
+- Sign-in and sign-up open on the configured OAuth providers. **Continue with email** sits under those buttons and opens `/users/sign_in/email` or `/users/sign_up/email`, which has the address field and **Continue**. Continue still posts to `/users/sign_in` or `/users/sign_up`.
+- With no OAuth provider configured, `/users/sign_in` and `/users/sign_up` render that email page.
+- `recording_studio_user/omniauth/continue_with_providers` renders the provider buttons only.
+- Signup notices, including the terms line, are centered on the auth screens.
+
+### Upgrade notes
+
+- Bump to `0.48.0`. No Users migration. Sign-in, sessions, and stored accounts do not change.
+
 ## [0.47.5] - 2026-12-16
 
 ### Removed

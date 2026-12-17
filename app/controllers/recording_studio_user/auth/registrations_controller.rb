@@ -21,6 +21,10 @@ module RecordingStudioUser
         @resource = resource_class.new
       end
 
+      def email
+        @resource = resource_class.new
+      end
+
       def continue
         email = submitted_email_from_params
         return render_continue_failure(I18n.t("recording_studio_user.auth.enter_email")) if email.blank?
@@ -31,7 +35,7 @@ module RecordingStudioUser
 
       def password
         email = pending_auth_email
-        return redirect_to host_new_user_registration_path, alert: start_with_email_alert if email.blank?
+        return redirect_to auth_sign_up_email_path, alert: start_with_email_alert if email.blank?
 
         build_password_resource(email: email)
       end
@@ -109,7 +113,7 @@ module RecordingStudioUser
       def render_continue_failure(message)
         @resource = resource_class.new(email: submitted_email_from_params)
         flash.now[:alert] = message
-        render :new, status: :unprocessable_entity
+        render :email, status: :unprocessable_entity
       end
 
       def render_password_taken

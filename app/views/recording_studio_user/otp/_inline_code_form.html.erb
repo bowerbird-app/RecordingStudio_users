@@ -54,7 +54,7 @@
           <% end %>
           <span aria-hidden="true">·</span>
           <%= render FlatPack::Link::Component.new(
-            href: recording_studio_user_sign_in_path(return_to: auth_carried_return_to, popup: auth_carried_popup?),
+            href: auth_email_step_path(:sign_in),
             data: { turbo_frame: "_top" }
           ) do %>
             <%= t("recording_studio_user.otp_challenge.use_different_email") %>

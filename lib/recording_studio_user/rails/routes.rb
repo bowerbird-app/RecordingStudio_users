@@ -13,7 +13,7 @@ module ActionDispatch
       #              }
       #   recording_studio_user_auth_for :users
       #
-      # Draws `/users/sign_in`, `/users/sign_up`, password reset, and OTP routes
+      # Draws `/users/sign_in`, `/users/sign_up`, their `/email` pages, password reset, and OTP routes
       # when the matching OTP flags are on. Host initializers run before routes
       # are drawn (same rule as `mount_path` / `profile_route_path`), so OTP
       # screens are absent — not error pages — when OTP is opt-in and off.
@@ -37,6 +37,7 @@ module ActionDispatch
 
       def draw_recording_studio_user_registration_routes(singular)
         get "sign_up", to: "registrations#new", as: :"new_#{singular}_registration"
+        get "sign_up/email", to: "registrations#email", as: :"#{singular}_registration_email"
         post "sign_up", to: "registrations#continue"
         draw_recording_studio_user_password_registration_routes(singular)
         draw_recording_studio_user_registration_otp_routes(singular)
@@ -72,6 +73,7 @@ module ActionDispatch
 
       def draw_recording_studio_user_session_routes(singular)
         get "sign_in", to: "sessions#new", as: :"new_#{singular}_session"
+        get "sign_in/email", to: "sessions#email", as: :"#{singular}_session_email"
         post "sign_in", to: "sessions#continue"
         draw_recording_studio_user_password_session_routes(singular)
         draw_recording_studio_user_code_sign_in_routes(singular)
@@ -120,13 +122,11 @@ module ActionDispatch
       end
 
       def recording_studio_user_otp_registration_routes?
-        RecordingStudioUser.config.otp_enabled? &&
-          RecordingStudioUser.config.otp_registration_enabled?
+        RecordingStudioUser.config.otp_enabled? && RecordingStudioUser.config.otp_registration_enabled?
       end
 
       def recording_studio_user_otp_login_routes?
-        RecordingStudioUser.config.otp_enabled? &&
-          RecordingStudioUser.config.otp_login_enabled?
+        RecordingStudioUser.config.otp_enabled? && RecordingStudioUser.config.otp_login_enabled?
       end
 
       def draw_recording_studio_user_auth_devise_scope(singular, mount_path)

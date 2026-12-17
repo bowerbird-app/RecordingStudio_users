@@ -1,41 +1,16 @@
 <% heading = RecordingStudioUser.config.sign_up_heading(params[:variant]) %>
 <%= render layout: "recording_studio_user/auth/shell",
            locals: { title: heading[:title], subtitle: heading[:subtitle] } do %>
-  <%= form_with scope: :user,
-                url: RecordingStudioUser::ReturnTo.with_query(auth_sign_up_path, variant: params[:variant]),
-                method: :post do %>
-    <div class="space-y-4">
-      <%= render FlatPack::EmailInput::Component.new(
-        name: "user[email]",
-        id: "user_email",
-        value: @resource&.email,
-        placeholder: t("recording_studio_user.auth.email_placeholder"),
-        required: true,
-        autocomplete: "email",
-        aria: { label: t("recording_studio_user.auth.email") },
-        error: @resource&.errors&.[](:email)&.first
-      ) %>
-
-      <%= render partial: "recording_studio_user/auth/signup_notices" %>
-
-      <%= render FlatPack::Button::Component.new(
-        text: t("recording_studio_user.auth.continue_with_email"),
-        style: :primary,
-        size: :md,
-        type: "submit",
-        class: "w-full"
-      ) %>
-    </div>
+  <% if recording_studio_user_omniauth_configured? %>
+    <%= render "recording_studio_user/auth/provider_chooser",
+               email_href: auth_email_step_path(:sign_up),
+               **auth_switch_link(:sign_up) %>
+  <% else %>
+    <%= render "recording_studio_user/auth/email_form",
+               url: auth_sign_up_continue_path,
+               field_id: "user_email",
+               email_value: @resource&.email,
+               email_error: @resource&.errors&.[](:email)&.first,
+               **auth_switch_link(:sign_up) %>
   <% end %>
-
-  <%= render FlatPack::Content::Component.new(class: "text-center") do %>
-    <%= t("recording_studio_user.auth.already_have_one") %>
-    <%= render FlatPack::Link::Component.new(
-      href: recording_studio_user_sign_in_path(return_to: auth_carried_return_to, popup: auth_carried_popup?)
-    ) do %>
-      <%= t("recording_studio_user.auth.log_in") %>
-    <% end %>
-  <% end %>
-
-  <%= render "recording_studio_user/omniauth/continue_with_providers" %>
 <% end %>
