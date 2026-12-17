@@ -8,7 +8,8 @@
 <% flat_pack_page_nav(round: true, style: :default) do |nav| %>
   <% nav.with_back(href: profile_path, tooltip: t("recording_studio_user.profile.my_profile")) %>
 <% end %>
-<% if RecordingStudioUser::ProfileAccess.authorized?(current_user, @profile_recording, role: :edit) %>
+<% if RecordingStudioUser.config.email_change_enabled? &&
+      RecordingStudioUser::ProfileAccess.authorized?(current_user, @profile_recording, role: :edit) %>
   <% register_page_nav t("recording_studio_user.profile.change_email"), edit_email_profile_path, role: :secondary %>
 <% end %>
 

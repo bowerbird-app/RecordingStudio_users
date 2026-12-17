@@ -80,6 +80,18 @@ end
 
 `otp_enabled` must stay `false` until migrations have run; the engine validates schema on boot when OTP is on.
 
+### Change email
+
+`config.email_change_enabled` defaults to `false`. After `add_target_email_to_recording_studio_user_otp_challenges` has run, opt in:
+
+```ruby
+RecordingStudioUser.configure do |config|
+  config.email_change_enabled = true
+end
+```
+
+While it is false, Change email stays off the profile page nav. Edit Profile still shows the current address in a disabled field. `GET` and `POST` `/profile/email`, `/profile/email/verify`, and `/profile/email/resend` respond with 404 and do not issue a code or change `users.email`.
+
 ### Route mapping
 
 Mount password and OTP auth with the host helper (dummy and new installs use this):

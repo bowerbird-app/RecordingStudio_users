@@ -92,7 +92,7 @@ Never returned: password digests, password params, reset/confirmation/unlock tok
 
 Writable on create: `email` (required), `password`, `password_confirmation`, `first_name`, `last_name`, `time_zone`, allowlisted extra profile keys. Password create applies profile fields through `create_user!`. OTP create still calls `create_unconfirmed_user!(email:)` then `record_profile!` for any profile fields.
 
-Writable on update (`users_update`): `first_name`, `last_name`, `time_zone`, allowlisted extra profile keys. `password` and `password_confirmation` are unknown fields and return `422`. Sending `email` returns `422` with `email cannot be changed through the operations users API`. People change their own email on the signed-in Change email screen. This API stays read-only for email.
+Writable on update (`users_update`): `first_name`, `last_name`, `time_zone`, allowlisted extra profile keys. `password` and `password_confirmation` are unknown fields and return `422`. Sending `email` returns `422` with `email cannot be changed through the operations users API`. People change their own email on the signed-in Change email screen when `config.email_change_enabled` is true. That setting defaults to `false`. This API stays read-only for email.
 
 Writable on profile update (`profile_update`): `first_name`, `last_name`. Sending `email` returns the same `422`. Time zone, extras, password, and avatar writes are unknown fields and return `422`.
 

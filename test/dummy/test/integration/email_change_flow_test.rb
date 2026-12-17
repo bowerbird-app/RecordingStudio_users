@@ -19,18 +19,22 @@ class EmailChangeFlowTest < ActionDispatch::IntegrationTest
     end
     @user = password_account("owner")
     @previous_otp_enabled = RecordingStudioUser.config.otp_enabled
+    @previous_email_change_enabled = RecordingStudioUser.config.email_change_enabled
     @previous_password_lock_max = RecordingStudioUser.config.password_lockout_max_failures
+    RecordingStudioUser.config.email_change_enabled = true
   end
 
   teardown do
     ActiveSupport::Notifications.unsubscribe(@subscriber)
     Rails.cache = @previous_cache
     RecordingStudioUser.config.otp_enabled = @previous_otp_enabled
+    RecordingStudioUser.config.email_change_enabled = @previous_email_change_enabled
     RecordingStudioUser.config.password_lockout_max_failures = @previous_password_lock_max
     clear_race_callback
   end
 
   test "edit profile links to change email and a password account must confirm it" do
+    assert_predicate RecordingStudioUser.config, :email_change_enabled?
     sign_in @user
 
     get recording_studio_users.profile_path
@@ -79,6 +83,39 @@ class EmailChangeFlowTest < ActionDispatch::IntegrationTest
     assert_select %(input[name="current_password"])
     assert_select %(a[href="#{recording_studio_users.edit_profile_path}"])
     assert_equal 1, response.body.scan("md:grid-cols-2").size
+  end
+
+  test "email change stays closed until the host turns it on" do
+    RecordingStudioUser.config.email_change_enabled = false
+    original_email = @user.email
+    sign_in @user
+
+    get recording_studio_users.profile_path
+
+    assert_response :success
+    assert_select %(a[href="#{recording_studio_users.edit_email_profile_path}"]), count: 0
+
+    get recording_studio_users.edit_profile_path
+
+    assert_response :success
+    assert_select %(input[name="current_email"][disabled][value="#{original_email}"])
+    assert_select %(a[href="#{recording_studio_users.edit_email_profile_path}"]), count: 0
+
+    each_email_action do |verb, path|
+      public_send(verb, path, params: email_params(unique_email("closed")))
+      assert_response :not_found
+    end
+
+    sign_out @user
+    each_email_action do |verb, path|
+      public_send(verb, path, params: email_params(unique_email("closed-guest")))
+      assert_response :not_found
+    end
+
+    assert_equal original_email, @user.reload.email
+    refute RecordingStudioUser::OtpChallenge.exists?(purpose: "email_change")
+    assert_empty ActionMailer::Base.deliveries
+    assert_empty @events
   end
 
   test "a profile the actor can only view hides change email" do

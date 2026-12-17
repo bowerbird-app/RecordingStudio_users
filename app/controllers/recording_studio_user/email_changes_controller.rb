@@ -5,6 +5,7 @@ module RecordingStudioUser
     include EmailChangeSupport
     include EmailChangeResponses
 
+    before_action :require_email_change_enabled!
     before_action :authenticate_user!
     before_action :set_profile
     before_action :authorize_profile_edit!
@@ -47,6 +48,10 @@ module RecordingStudioUser
     end
 
     private
+
+    def require_email_change_enabled!
+      head :not_found unless RecordingStudioUser.config.email_change_enabled?
+    end
 
     def set_profile
       @user = current_user

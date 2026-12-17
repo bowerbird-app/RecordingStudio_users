@@ -20,7 +20,9 @@ module RecordingStudioUser
 
     # otp_login_enabled has its own writer because it must stay compatible with
     # the registration methods.
-    BOOLEAN_SETTINGS = %i[require_password_confirmation otp_enabled otp_registration_enabled].freeze
+    BOOLEAN_SETTINGS = %i[
+      require_password_confirmation otp_enabled otp_registration_enabled email_change_enabled
+    ].freeze
     DURATION_SETTINGS = %i[
       otp_expires_in otp_resend_cooldown unconfirmed_user_retention
       otp_lockout_window otp_lockout_duration
@@ -44,6 +46,7 @@ module RecordingStudioUser
       primary_login_type: :email,
       auth_logo: :square,
       otp_enabled: false,
+      email_change_enabled: false,
       otp_login_enabled: true,
       otp_registration_enabled: true,
       registration_authentication_methods: %i[password otp],
