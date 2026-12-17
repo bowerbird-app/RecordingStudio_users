@@ -5,6 +5,7 @@ ENV["RECORDING_STUDIO_MCP_POSTGRES_BUS"] = "0"
 
 require_relative "../config/environment"
 require "rails/test_help"
+require_relative "support/auth_shell_test_helper"
 require_relative "support/profile_image_test_helper"
 require_relative "support/push_test_helper"
 
@@ -128,6 +129,7 @@ end
 
 class ActionDispatch::IntegrationTest
   include AccessGrantTestHelper
+  include AuthShellTestHelper
   include PushTestHelper
   include SignupTermsTestHelper
 end

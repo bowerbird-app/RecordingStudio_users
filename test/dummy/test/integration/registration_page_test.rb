@@ -41,7 +41,7 @@ class RegistrationPageTest < ActionDispatch::IntegrationTest
     refute_includes source, "FlatPack::PageTitle::Component"
     refute_includes chrome, "flat_pack_page_nav"
     assert_select %(body[data-recording-studio-default-layout="true"])
-    assert_includes response.body, "min-h-dvh"
+    assert_top_weighted_auth_shell(response.body)
     assert_includes response.body, "max-w-sm"
     assert_includes response.body, "text-center"
     assert_includes response.body, "Already have one?"
@@ -138,7 +138,7 @@ class RegistrationPageTest < ActionDispatch::IntegrationTest
     assert_select "input[name='user[email]']"
     assert_select "button[type='submit']", text: "Send code"
     assert_select %(body[data-recording-studio-default-layout="true"])
-    assert_includes response.body, "min-h-dvh"
+    assert_top_weighted_auth_shell(response.body)
     refute_includes response.body, "Continue with password"
   end
 

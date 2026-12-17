@@ -145,6 +145,9 @@ class AuthLayoutBodyStartTest < ActionDispatch::IntegrationTest
       assert_response :success, helper.to_s
       assert_select "#auth-body-start-partial", text: "configured partial", count: 1
       assert_select %(body[data-recording-studio-default-layout="true"])
+      assert_top_weighted_auth_shell(response.body)
+      assert_operator response.body.index('id="auth-body-start-partial"'), :<,
+        response.body.index("pt-[min(18vh,9rem)]")
     end
   end
 

@@ -21,7 +21,7 @@ class PasswordResetPageTest < ActionDispatch::IntegrationTest
     assert_select "label", text: "Email", count: 0
     assert_select "button[type='submit']", text: "Send reset link"
     assert_select "a[href='#{new_user_session_path}']", text: "Back to sign in"
-    assert_includes response.body, "min-h-dvh"
+    assert_top_weighted_auth_shell(response.body)
     refute_includes File.read(PASSWORD_NEW_VIEW), "FlatPack::Card::Component"
   end
 
@@ -50,7 +50,7 @@ class PasswordResetPageTest < ActionDispatch::IntegrationTest
     assert_select "input[type='password'][name='user[password]']"
     assert_select "input[type='password'][name='user[password_confirmation]']"
     assert_select "button[type='submit']", text: "Save password"
-    assert_includes response.body, "min-h-dvh"
+    assert_top_weighted_auth_shell(response.body)
     refute_includes File.read(PASSWORD_EDIT_VIEW), "FlatPack::Card::Component"
   end
 
@@ -80,7 +80,7 @@ class PasswordResetPageTest < ActionDispatch::IntegrationTest
     assert_select "h2", text: "Resend confirmation"
     assert_select "input[type='email'][name='user[email]'][placeholder='you@company.com']"
     assert_select "button[type='submit']", text: "Resend confirmation"
-    assert_includes response.body, "min-h-dvh"
+    assert_top_weighted_auth_shell(response.body)
   end
 
   private
