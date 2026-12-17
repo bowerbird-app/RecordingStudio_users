@@ -4,7 +4,7 @@ source "https://rubygems.org"
 
 # Specify your gem's dependencies in recording_studio_user.gemspec
 gem "devise"
-gem "flat_pack", "~> 0.2", github: "bowerbird-app/flatpack", tag: "v0.2.0"
+gem "flat_pack", "~> 0.5", github: "bowerbird-app/flatpack", tag: "v0.5.7"
 gem "recording_studio", "~> 7.8", github: "bowerbird-app/RecordingStudio", tag: "v7.8.0"
 gem "recording_studio_accessible", "~> 0.64", github: "bowerbird-app/RecordingStudio_accessible", tag: "v0.64.0"
 gem "recording_studio_admin", "~> 2.20",
@@ -14,9 +14,9 @@ gem "recording_studio_api", "~> 1.21",
     github: "bowerbird-app/RecordingStudio_api",
     tag: "v1.21.2",
     require: false
-gem "recording_studio_attachable", "~> 0.34",
+gem "recording_studio_attachable", "~> 0.46",
     github: "bowerbird-app/RecordingStudio_attachable",
-    tag: "v0.34.0"
+    tag: "v0.46.0"
 gem "recording_studio_cache", "~> 0.8",
     github: "bowerbird-app/RecordingStudio_cache",
     tag: "v0.8.0"

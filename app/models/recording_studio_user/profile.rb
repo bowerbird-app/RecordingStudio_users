@@ -8,7 +8,11 @@ module RecordingStudioUser
     ATTACHABLE_OPTIONS = {
       allowed_content_types: ["image/*"],
       enabled_attachment_kinds: %i[image],
-      max_file_count: 1
+      max_file_count: 1,
+      slots: {
+        avatar: { cardinality: :one },
+        background: { cardinality: :one }
+      }
     }.freeze
 
     recording_studio_recordable label: "Profile",

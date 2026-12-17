@@ -130,7 +130,8 @@ class ProfileFlowTest < ActionDispatch::IntegrationTest
       filename: "from-form.png",
       byte_size: bytes.bytesize,
       checksum: Digest::MD5.base64digest(bytes),
-      content_type: "image/png"
+      content_type: "image/png",
+      slot: "avatar"
     )
     blob.upload(StringIO.new(bytes), identify: false)
 
@@ -337,7 +338,7 @@ class ProfileFlowTest < ActionDispatch::IntegrationTest
     refute_includes response.body, "Add a photo"
     refute_includes response.body, "Swap this photo"
     refute_includes response.body, "Choose File"
-    assert_includes response.body, "Change your name, time zone, language, or photo."
+    assert_includes response.body, "Change your name, time zone, language, photo, or cover."
     assert_includes response.body, "user_locale"
     assert_includes response.body, "Language"
     assert_includes response.body, "Default English"
@@ -427,7 +428,8 @@ class ProfileFlowTest < ActionDispatch::IntegrationTest
       post recording_studio_attachable.recording_attachment_imports_path(
         recording,
         redirect_mode: "return_to",
-        return_to: edit_path
+        return_to: edit_path,
+        slot: "avatar"
       ), params: {
         attachment_import: {
           attachments: [
@@ -448,14 +450,16 @@ class ProfileFlowTest < ActionDispatch::IntegrationTest
       filename: "swapped.png",
       byte_size: bytes.bytesize,
       checksum: Digest::MD5.base64digest(bytes),
-      content_type: "image/png"
+      content_type: "image/png",
+      slot: "avatar"
     )
     blob.upload(StringIO.new(bytes), identify: false)
 
     patch recording_studio_attachable.attachment_path(
       first,
       redirect_mode: "return_to",
-      return_to: edit_path
+      return_to: edit_path,
+      slot: "avatar"
     ), params: {
       attachment: { signed_blob_id: RecordingStudioAttachable::DirectUpload.sign(blob) }
     }
@@ -552,8 +556,8 @@ class ProfileFlowTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     refute_includes response.body, "user_locale"
-    refute_includes response.body, "Change your name, time zone, language, or photo."
-    assert_includes response.body, "Change your name, time zone, or photo."
+    refute_includes response.body, "Change your name, time zone, language, photo, or cover."
+    assert_includes response.body, "Change your name, time zone, photo, or cover."
   ensure
     RecordingStudioUser.config.additional_profile_attributes = original
   end
@@ -570,7 +574,167 @@ class ProfileFlowTest < ActionDispatch::IntegrationTest
     refute_includes controller, "user.admin?"
   end
 
+  test "profile show centers the avatar on a fallback cover when no background is set" do
+    sign_in @user
+    attach_profile_photo!(@user)
+
+    get recording_studio_users.profile_path
+
+    assert_response :success
+    assert_select ".fp-card--body-center", count: 1
+    assert_select ".fp-cover__banner", count: 1
+    assert_select "img.fp-cover__image", count: 0
+    assert_cover_ring_is_circular
+    assert_select ".fp-text", text: /#{Regexp.escape(@user.email)}/
+    assert_includes response.body, "Profile User"
+    assert_includes response.body, "UTC"
+  end
+
+  test "profile show uses the uploaded background as the cover" do
+    sign_in @user
+    avatar = attach_profile_photo!(@user)
+    cover = attach_profile_background!(@user)
+
+    get recording_studio_users.profile_path
+
+    assert_response :success
+    assert_select ".fp-card--body-center", count: 1
+    assert_select "img.fp-cover__image", count: 1
+    assert_cover_ring_is_circular
+    assert_select ".fp-text", text: /#{Regexp.escape(@user.email)}/
+    assert_includes response.body, recording_studio_attachable.attachment_file_path(cover)
+    assert_avatar_visible!(avatar)
+    assert_includes response.body, "Profile User"
+  end
+
+  test "profile edit offers a circular photo and a wide cover" do
+    sign_in @user
+
+    get recording_studio_users.edit_profile_path
+
+    assert_response :success
+    assert_select "#profile-photo"
+    assert_select "#profile-background"
+    assert_select %(input[type="file"][name="profile_image[file]"][accept="image/*"])
+    assert_select %(input[type="file"][name="profile_background_image[file]"][accept="image/*"])
+    assert_includes response.body, "Photo"
+    assert_includes response.body, "Cover"
+    assert_includes response.body, "A wide picture behind your photo."
+    assert_includes response.body, "h-24 w-24"
+    assert_includes response.body, "h-20 w-36"
+    assert_select %(form[data-controller="recording-studio-attachable--attachment-revision-upload"])
+    assert_select %(#profile-background[data-controller="recording-studio-attachable--attachment-revision-upload"])
+    assert_includes unescaped_page, "slot=background"
+  end
+
+  test "the owner can upload, replace, and remove a cover without touching the avatar" do
+    sign_in @user
+    avatar = attach_profile_photo!(@user)
+
+    patch recording_studio_users.profile_path, params: profile_fields.merge(
+      profile_background_image: {
+        file: Rack::Test::UploadedFile.new(profile_photo_fixture_path, "image/png"),
+        signed_blob_id: "",
+        remove: "0"
+      }
+    )
+
+    assert_redirected_to recording_studio_users.profile_path
+    cover = RecordingStudioUser.profile_background_image_recording_for(@user)
+    assert_equal "background", cover.recordable.slot
+    assert_equal "profile.png", cover.recordable.original_filename
+    assert_equal avatar.id, RecordingStudioUser.profile_image_recording_for(@user).id
+
+    patch recording_studio_users.profile_path, params: profile_fields.merge(
+      profile_background_image: {
+        file: Rack::Test::UploadedFile.new(profile_photo_fixture_path, "image/png", original_filename: "next.png"),
+        signed_blob_id: "",
+        remove: "0"
+      }
+    )
+
+    assert_redirected_to recording_studio_users.profile_path
+    replaced = RecordingStudioUser.profile_background_image_recording_for(@user)
+    assert_equal cover.id, replaced.id
+    assert_equal "next.png", replaced.recordable.original_filename
+    assert_equal "profile.png", RecordingStudioUser.profile_image_recording_for(@user).recordable.original_filename
+
+    patch recording_studio_users.profile_path, params: profile_fields.merge(
+      profile_background_image: { remove: "1" }
+    )
+
+    assert_redirected_to recording_studio_users.profile_path
+    assert_nil RecordingStudioUser.profile_background_image_recording_for(@user)
+    assert_equal avatar.id, RecordingStudioUser.profile_image_recording_for(@user).id
+  end
+
+  test "cover uploads fail closed for a signed-out visitor and a profile without a grant" do
+    patch recording_studio_users.profile_path, params: profile_fields.merge(
+      profile_background_image: {
+        file: Rack::Test::UploadedFile.new(profile_photo_fixture_path, "image/png")
+      }
+    )
+
+    assert_redirected_to new_user_session_path
+    assert_nil RecordingStudioUser.profile_background_image_recording_for(@user)
+
+    locked_out = User.new(
+      email: "locked-cover-#{SecureRandom.hex(4)}@example.com",
+      password: "Password123!",
+      password_confirmation: "Password123!"
+    )
+    locked_out.skip_confirmation!
+    locked_out.save!
+    RecordingStudioUser.people_root.record(RecordingStudioUser::Profile) do |profile|
+      profile.user_id = locked_out.id
+      profile.first_name = "Locked"
+      profile.last_name = "Out"
+      profile.time_zone = "UTC"
+    end
+
+    sign_in locked_out
+
+    patch recording_studio_users.profile_path, params: profile_fields.merge(
+      profile_background_image: {
+        file: Rack::Test::UploadedFile.new(profile_photo_fixture_path, "image/png")
+      }
+    )
+
+    assert_response :forbidden
+    assert_nil RecordingStudioUser.profile_background_image_recording_for(locked_out)
+    assert_nil RecordingStudioUser.profile_background_image_recording_for(@user)
+  end
+
+  test "another signed-in member cannot write this profile's cover" do
+    sign_in @user
+    attach_profile_background!(@user)
+    sign_out @user
+
+    other = RecordingStudioUser.create_user!(
+      email: "other-cover-#{SecureRandom.hex(4)}@example.com",
+      password: "Password123!",
+      first_name: "Other",
+      last_name: "Member",
+      time_zone: "UTC",
+      confirm: true
+    )
+    accept_pending_live_terms!(other)
+    sign_in other
+
+    patch recording_studio_users.profile_path, params: profile_fields.merge(
+      profile_background_image: { remove: "1" }
+    )
+
+    assert_redirected_to recording_studio_users.profile_path
+    assert_equal "cover.png", RecordingStudioUser.profile_background_image_recording_for(@user).recordable.original_filename
+    assert_nil RecordingStudioUser.profile_background_image_recording_for(other)
+  end
+
   private
+
+  def profile_fields
+    { user: { first_name: "Profile", last_name: "User", time_zone: "UTC" } }
+  end
 
   def unescaped_page
     CGI.unescapeHTML(response.body)
@@ -578,6 +742,15 @@ class ProfileFlowTest < ActionDispatch::IntegrationTest
 
   def assert_profile_back_link(profile)
     assert_select %(nav.flat-pack-page-nav a[aria-label="My Profile"][href="#{profile}"]), count: 1
+  end
+
+  def assert_cover_ring_is_circular
+    child = css_select(".fp-cover__ring > *").first
+
+    assert child
+    assert_equal "span", child.name
+    assert_includes child["class"], "rounded-[var(--avatar-radius-circle)]"
+    assert_select ".fp-cover__ring [data-controller=?]", "flat-pack--tooltip", count: 0
   end
 
   def assert_avatar_visible!(image)

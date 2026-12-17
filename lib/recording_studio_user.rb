@@ -20,6 +20,7 @@ require "recording_studio_user/directory"
 require "recording_studio_user/profile_locales"
 require "recording_studio_user/profile_attributes"
 require "recording_studio_user/profile_image"
+require "recording_studio_user/profile_images"
 require "recording_studio_user/profile_access"
 require "recording_studio_user/otp_setup"
 require "recording_studio_user/otp_notifications"
@@ -45,6 +46,8 @@ locale_files = Dir[File.expand_path("../config/locales/**/*.{yml,rb}", __dir__)]
 I18n.load_path |= locale_files
 
 module RecordingStudioUser
+  extend ProfileImages
+
   RateLimited = Services::OtpRateLimiter::RateLimited
   OtpProof = Struct.new(:purpose, keyword_init: true)
 
@@ -88,18 +91,6 @@ module RecordingStudioUser
     def profile_recording_for(user)
       Directory.profile_recording_for(user)
     end
-
-    def profile_image_recording_for(user)
-      ProfileImage.recording_for(user)
-    end
-
-    def attach_profile_image!(...) = ProfileImage.attach!(...)
-
-    def replace_profile_image!(...) = ProfileImage.replace!(...)
-
-    def assign_profile_image!(...) = ProfileImage.assign_signed!(...)
-
-    def remove_profile_image!(...) = ProfileImage.remove!(...)
 
     def create_user!(...)
       Directory.create_user!(...)

@@ -1,5 +1,28 @@
 # Upgrading
 
+## 0.49.0
+
+Bump to `0.49.0`. No Users table migration. Sign-in, sessions, and stored accounts stay as they are.
+
+This version needs `recording_studio_attachable` >= 0.46.0 and `flat_pack` >= 0.5.7. Copy the Attachable slot migration and migrate before booting:
+
+```bash
+bin/rails recording_studio_attachable:install:migrations
+bin/rails db:migrate
+```
+
+That adds a nullable `slot` column on `recording_studio_attachable_attachments`. Rows saved before 0.46 stay `slot: nil`. The same task also copies any other Attachable migrations that are not in the app yet, including `rights_confirmed_at` and `rights_confirmed_by` when those columns are missing.
+
+Profile now has two image slots, `avatar` and `background`. Each holds one image (`image/*`). `attach_profile_image!`, `replace_profile_image!`, `assign_profile_image!`, and `remove_profile_image!` still manage the photo. The cover uses `attach_profile_background_image!`, `replace_profile_background_image!`, `assign_profile_background_image!`, `remove_profile_background_image!`, and `profile_background_image_recording_for`. A cover upload does not replace the photo.
+
+Reading the photo uses the `avatar` slot, then a legacy image whose slot is still blank. Replacing or removing that legacy image records it on the `avatar` slot and keeps the same attachment recording. The cover does not use that fallback.
+
+Edit Profile accepts `profile_background_image[signed_blob_id]`, `profile_background_image[file]`, and `profile_background_image[remove]` with the same owner check and blob checks as the photo. Direct upload URLs include `slot=avatar` or `slot=background`. A blob issued for one slot is rejected for the other.
+
+Profile show is a centered card. `card.cover` is the uploaded background, or Cover's neutral banner when none is set. The circular photo sits in the cover's overlap, centered, straddling the banner. The avatar is `rounded-full` with the tooltip off, so the cover ring is a circle. Name, email, time zone, and language are centered underneath and stay visible. Photo and cover URLs use a resized variant when libvips loads, and the original file when it does not. Boot does not require libvips.
+
+Auth screens still store a safe `return_to` in the session. They remove that parameter before the response, so FlatPack 0.5's redirect middleware does not copy it onto the next auth URL. The email step, the code page, and the final landing path stay the same.
+
 ## 0.48.0
 
 Bump to `0.48.0`. No Users migration. Sign-in, sessions, and stored accounts stay as they are. Nobody is signed out.

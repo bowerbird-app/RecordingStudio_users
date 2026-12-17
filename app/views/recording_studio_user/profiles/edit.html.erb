@@ -20,7 +20,8 @@
         <%= render FlatPack::ImageInput::Component.new(
               name: "profile_image[file]",
               id: "profile_image_file",
-              src: attachment_preview_url(@profile_recording, variant: :square_med),
+              label: t("recording_studio_user.profile.photo"),
+              src: profile_image_preview_path(profile_image),
               alt: profile_display_name(@user),
               shape: :circle,
               size: :"2xl",
@@ -39,6 +40,41 @@
                 data: { recording_studio_attachable__attachment_revision_upload_target: "signedBlobInput" } %>
         <% end %>
       </div>
+      <% background = profile_background_image_recording(@profile_recording) %>
+      <%= tag.div(
+            id: "profile-background",
+            class: "mb-8",
+            data: profile_image_upload_data(
+              @profile_recording,
+              slot: "background",
+              signed_blob_field_name: "profile_background_image[signed_blob_id]",
+              submit_from: :window
+            )
+          ) do %>
+        <%= render FlatPack::ImageInput::Component.new(
+              name: "profile_background_image[file]",
+              id: "profile_background_image_file",
+              label: t("recording_studio_user.profile.background"),
+              help_text: t("recording_studio_user.profile.background_hint"),
+              src: profile_image_preview_path(background, variant: :banner),
+              alt: t("recording_studio_user.profile.background"),
+              shape: :rounded,
+              size: :wide,
+              accept: profile_image_accept,
+              clearable: true,
+              remove_name: (background ? "profile_background_image[remove]" : nil),
+              input_attributes: {
+                data: {
+                  recording_studio_attachable__attachment_revision_upload_target: "fileInput",
+                  action: "change->recording-studio-attachable--attachment-revision-upload#fileSelected"
+                }
+              }
+            ) do %>
+          <%= hidden_field_tag "profile_background_image[signed_blob_id]", "",
+                id: nil,
+                data: { recording_studio_attachable__attachment_revision_upload_target: "signedBlobInput" } %>
+        <% end %>
+      <% end %>
       <% if @profile.errors.any? %>
         <%= render FlatPack::Alert::Component.new(
           title: t("recording_studio_user.profile.errors.prevented_save", count: @profile.errors.count),

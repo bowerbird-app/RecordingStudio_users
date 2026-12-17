@@ -65,6 +65,8 @@ class EngineTest < Minitest::Test
     assert_includes profile, 'allowed_content_types: ["image/*"]'
     assert_includes profile, "enabled_attachment_kinds: %i[image]"
     assert_includes profile, "max_file_count: 1"
+    assert_includes profile, "avatar: { cardinality: :one }"
+    assert_includes profile, "background: { cardinality: :one }"
     refute_includes people, "enable_capability(:accessible"
     refute_includes people, "Capabilities::Attachable"
     assert_includes controller, "RecordingStudioAccessible.authorized?"
