@@ -33,20 +33,41 @@ class EmailChangeFlowTest < ActionDispatch::IntegrationTest
   test "edit profile links to change email and a password account must confirm it" do
     sign_in @user
 
+    get recording_studio_users.profile_path
+
+    assert_response :success
+    assert_select %(a[href="#{recording_studio_users.edit_email_profile_path}"]), text: "Change email"
+
     get recording_studio_users.edit_profile_path
 
     assert_response :success
     assert_select %(input[name="current_email"][disabled][value="#{@user.email}"])
-    assert_select %(a[href="#{recording_studio_users.edit_email_profile_path}"]), text: "Change"
-    assert_select "form" do |forms|
-      forms.each { |form| assert_select form, %(input[name="current_email"]), count: 0 }
-    end
-    update_at = response.body.index(">#{I18n.t("recording_studio_user.profile.update")}<")
+    assert_select %(a[href="#{recording_studio_users.edit_email_profile_path}"]), text: "Change email"
+    refute_select %(a), text: "Change"
+    last_name_at = response.body.index('name="user[last_name]"')
     email_at = response.body.index('name="current_email"')
-    assert update_at
+    time_zone_at = response.body.index('name="user[time_zone]"')
+    assert last_name_at
     assert email_at
-    assert_operator update_at, :<, email_at
+    assert time_zone_at
+    assert_operator last_name_at, :<, email_at
+    assert_operator email_at, :<, time_zone_at
+    refute_includes response.body, "flat-pack-divider"
     assert_equal 1, response.body.scan("md:grid-cols-2").size
+
+    original_email = @user.email
+    patch recording_studio_users.profile_path, params: {
+      user: {
+        first_name: "Profile",
+        last_name: "User",
+        time_zone: "UTC",
+        email: "hijack-#{SecureRandom.hex(4)}@example.com"
+      },
+      current_email: "also-hijack@example.com"
+    }
+
+    assert_redirected_to recording_studio_users.profile_path
+    assert_equal original_email, @user.reload.email
 
     get recording_studio_users.edit_email_profile_path
 
@@ -58,6 +79,34 @@ class EmailChangeFlowTest < ActionDispatch::IntegrationTest
     assert_select %(input[name="current_password"])
     assert_select %(a[href="#{recording_studio_users.edit_profile_path}"])
     assert_equal 1, response.body.scan("md:grid-cols-2").size
+  end
+
+  test "a profile the actor can only view hides change email" do
+    recording = RecordingStudioUser.profile_recording_for(@user)
+    admin_access = RecordingStudio::Recording.find_by!(
+      parent_recording_id: recording.id,
+      recordable_type: "RecordingStudio::Access",
+      trashed_at: nil
+    )
+    RecordingStudioAccessible.grant_access(recording: recording, actor: @user, role: :view, manager_actor: @user)
+    RecordingStudioAccessible.revoke_access(
+      recording: recording,
+      access_recording: admin_access,
+      manager_actor: @user,
+      allow_last_admin_removal: true
+    )
+    refute RecordingStudioUser::ProfileAccess.authorized?(@user, recording, role: :edit)
+    assert RecordingStudioUser::ProfileAccess.authorized?(@user, recording, role: :view)
+
+    sign_in @user
+    get recording_studio_users.profile_path
+
+    assert_response :success
+    assert_select %(a[href="#{recording_studio_users.edit_email_profile_path}"]), count: 0
+
+    get recording_studio_users.edit_profile_path
+
+    assert_response :forbidden
   end
 
   test "guests and accounts without edit access are refused on every action" do

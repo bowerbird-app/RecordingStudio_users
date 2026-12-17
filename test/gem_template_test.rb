@@ -108,6 +108,12 @@ class RecordingStudioUserTest < Minitest::Test
     refute_includes show, "Just you."
     refute_includes show, "Your name, email, and photo."
     assert_includes show, "register_page_nav"
+    assert_includes show, "profile.change_email"
+    assert_includes show, "ProfileAccess.authorized?"
+    assert_includes edit, "register_page_nav"
+    assert_includes edit, "profile.change_email"
+    assert_includes edit, "ProfileAccess.authorized?"
+    refute_includes edit, "FlatPack::Divider"
     refute_includes show, "page_title.slot"
     assert_includes show, 'render "avatar"'
     assert_includes show, "FlatPack::Card::Component"

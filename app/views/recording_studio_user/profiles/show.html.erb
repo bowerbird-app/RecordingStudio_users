@@ -1,6 +1,9 @@
 <% content_for :title, t("recording_studio_user.profile.my_profile") %>
 
 <% register_page_nav t("recording_studio_user.profile.edit"), edit_profile_path, role: :primary %>
+<% if RecordingStudioUser::ProfileAccess.authorized?(current_user, @profile_recording, role: :edit) %>
+  <% register_page_nav t("recording_studio_user.profile.change_email"), edit_email_profile_path, role: :secondary %>
+<% end %>
 <% if RecordingStudioUser.config.omniauth_configured? %>
   <% register_page_nav(
     t("recording_studio_user.profile.sign_in_methods"),

@@ -30,7 +30,7 @@ fr:
       background: Couverture
       background_hint: Une image large derrière votre photo.
       email: E-mail
-      change_email: Modifier
+      change_email: Changer l'e-mail
       subtitle_with_language: Changez votre nom, e-mail, fuseau horaire, langue, photo ou couverture.
       subtitle: Changez votre nom, e-mail, fuseau horaire, photo ou couverture.
       email_change:

@@ -18,7 +18,7 @@ en:
       background: Cover
       background_hint: A wide picture behind your photo.
       email: Email
-      change_email: Change
+      change_email: Change email
       subtitle_with_language: Change your name, email, time zone, language, photo, or cover.
       subtitle: Change your name, email, time zone, photo, or cover.
       email_change:

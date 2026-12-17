@@ -408,8 +408,8 @@ class ProfileFlowTest < ActionDispatch::IntegrationTest
     assert_select %(input[type="file"][name="profile_image[file]"])
     assert_select %(input[type="hidden"][name="profile_image[remove]"][value="0"])
     assert_select %[div[data-controller="flat-pack--image-input"]]
-    assert_equal 1, response.body.scan(">Change<").size
-    assert_select %(a[href="#{recording_studio_users.edit_email_profile_path}"]), text: "Change"
+    refute_includes response.body, ">Change<"
+    assert_select %(a[href="#{recording_studio_users.edit_email_profile_path}"]), text: "Change email"
     refute_includes response.body, "parent-attachment-slot"
     refute_includes response.body, "attachment-chrome-image_slot"
     assert_includes response.body, "h-24 w-24"
