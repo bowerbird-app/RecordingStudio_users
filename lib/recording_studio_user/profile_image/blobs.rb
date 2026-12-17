@@ -9,10 +9,10 @@ module RecordingStudioUser
     module Blobs
       module_function
 
-      def issued!(recording, io:, filename:, content_type:, actor:)
+      def issued!(recording, io:, filename:, content_type:, actor:, slot:)
         authorize_upload!(recording, actor)
         bytes = io.read
-        blob = prepared!(recording, actor, filename, content_type, bytes)
+        blob = prepared!(recording, actor, filename, content_type, bytes, slot: slot)
         blob.upload(StringIO.new(bytes), identify: false)
         blob
       end
@@ -25,10 +25,10 @@ module RecordingStudioUser
         )
       end
 
-      def prepared!(recording, actor, filename, content_type, bytes)
+      def prepared!(recording, actor, filename, content_type, bytes, slot:)
         RecordingStudioAttachable::DirectUpload.prepare!(
           recording: recording, actor: actor, filename: filename, content_type: content_type,
-          byte_size: bytes.bytesize, checksum: Digest::MD5.base64digest(bytes)
+          byte_size: bytes.bytesize, checksum: Digest::MD5.base64digest(bytes), slot: slot
         )
       end
     end

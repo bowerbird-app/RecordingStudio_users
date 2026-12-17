@@ -26,8 +26,11 @@ fr:
       cancel: Annuler
       use_site_default: "Par défaut (%{language})"
       updated: Profil enregistré.
-      subtitle_with_language: Changez votre nom, fuseau horaire, langue ou photo.
-      subtitle: Changez votre nom, fuseau horaire ou photo.
+      photo: Photo
+      background: Couverture
+      background_hint: Une image large derrière votre photo.
+      subtitle_with_language: Changez votre nom, fuseau horaire, langue, photo ou couverture.
+      subtitle: Changez votre nom, fuseau horaire, photo ou couverture.
       document_title: "%{page} | Recording Studio User"
       errors:
         prevented_save:

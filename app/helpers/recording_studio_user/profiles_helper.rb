@@ -29,15 +29,19 @@ module RecordingStudioUser
     end
 
     def profile_image_recording(profile_recording)
-      return if profile_recording.blank?
+      ProfileImage.image_on(profile_recording, ProfileImage::AVATAR_SLOT)
+    end
 
-      profile_recording.images(per_page: 1).first
+    def profile_background_image_recording(profile_recording)
+      ProfileImage.image_on(profile_recording, ProfileImage::BACKGROUND_SLOT)
     end
 
     # The file-button partial calls this from a Users view. Attachable only
     # mixes the helper into its own controllers.
-    def recording_direct_uploads_path(recording)
-      recording_studio_attachable.recording_direct_uploads_path(recording)
+    def recording_direct_uploads_path(recording, slot: nil)
+      extras = {}
+      extras[:slot] = slot if slot.present?
+      recording_studio_attachable.recording_direct_uploads_path(recording, **extras)
     end
 
     def profile_image_accept
@@ -46,10 +50,15 @@ module RecordingStudioUser
       list.presence || "image/*"
     end
 
-    def profile_image_upload_data(recording)
+    def profile_image_upload_data(recording, slot: ProfileImage::AVATAR_SLOT,
+                                  signed_blob_field_name: "profile_image[signed_blob_id]",
+                                  submit_from: :element)
       prefix = PROFILE_IMAGE_UPLOAD_CONTROLLER.tr("-", "_")
-      values = profile_image_upload_values(recording)
-      base = { controller: PROFILE_IMAGE_UPLOAD_CONTROLLER, action: profile_image_upload_action }
+      values = profile_image_upload_values(recording, slot:, signed_blob_field_name:)
+      base = {
+        controller: PROFILE_IMAGE_UPLOAD_CONTROLLER,
+        action: profile_image_upload_action(submit_from)
+      }
       base.merge(values.compact.transform_keys { |key| :"#{prefix}_#{key}_value" })
     end
 
@@ -70,14 +79,15 @@ module RecordingStudioUser
       recording_studio_attachable
     end
 
-    def profile_image_upload_action
-      "submit->#{PROFILE_IMAGE_UPLOAD_CONTROLLER}#handleSubmit"
+    def profile_image_upload_action(submit_from)
+      event = submit_from.to_sym == :window ? "submit@window" : "submit"
+      "#{event}->#{PROFILE_IMAGE_UPLOAD_CONTROLLER}#handleSubmit"
     end
 
-    def profile_image_upload_values(recording)
+    def profile_image_upload_values(recording, slot:, signed_blob_field_name:)
       {
-        direct_upload_url: recording_direct_uploads_path(recording),
-        signed_blob_field_name: "profile_image[signed_blob_id]",
+        direct_upload_url: recording_direct_uploads_path(recording, slot: slot),
+        signed_blob_field_name: signed_blob_field_name,
         auto_submit: false,
         **profile_image_upload_options.except(:allowed_content_types)
       }

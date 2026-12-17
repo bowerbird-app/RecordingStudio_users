@@ -2,6 +2,8 @@
 
 module RecordingStudioUser
   class ProfilesController < ApplicationController
+    include ProfileImageUpdates
+
     before_action :authenticate_user!
     before_action :set_profile
     before_action :authorize_profile_access!
@@ -13,6 +15,7 @@ module RecordingStudioUser
     def update
       save_profile!
       apply_profile_image!
+      apply_profile_background_image!
       redirect_to profile_path, notice: updated_notice
     rescue ActiveRecord::RecordInvalid => e
       render_invalid_profile(e.record)
@@ -66,45 +69,6 @@ module RecordingStudioUser
 
     def save_profile!
       RecordingStudioUser.record_profile!(current_user, actor: current_user, **profile_write_attributes)
-    end
-
-    def apply_profile_image!
-      blob_id = profile_image_param(:signed_blob_id)
-      upload = profile_image_upload
-      return assign_signed_profile_image!(blob_id) if blob_id.present?
-      return replace_uploaded_profile_image!(upload) if upload
-      return unless profile_image_param(:remove) == "1"
-
-      RecordingStudioUser.remove_profile_image!(current_user, actor: current_user)
-    end
-
-    def assign_signed_profile_image!(blob_id)
-      RecordingStudioUser.assign_profile_image!(current_user, signed_blob_id: blob_id, actor: current_user)
-    end
-
-    def replace_uploaded_profile_image!(upload)
-      RecordingStudioUser.replace_profile_image!(
-        current_user,
-        io: upload,
-        filename: upload.original_filename,
-        content_type: upload.content_type,
-        actor: current_user
-      )
-    end
-
-    def profile_image_upload
-      file = params.dig(:profile_image, :file)
-      return unless file.respond_to?(:original_filename)
-      return if file.original_filename.blank?
-
-      file
-    end
-
-    def profile_image_param(key)
-      image = params[:profile_image]
-      return if image.blank?
-
-      image[key].to_s.strip.presence
     end
 
     def profile_write_attributes

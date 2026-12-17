@@ -15,6 +15,9 @@ module RecordingStudioUser
 
       def remember_auth_return_to
         RecordingStudioUser::ReturnTo.remember(session, params[:return_to], popup: params[:popup])
+        # FlatPack 0.5 copies a leftover return_to onto the next redirect.
+        # Auth already keeps the safe path in the session, so drop the param.
+        params.delete(:return_to)
       end
 
       def deny_auth_framing

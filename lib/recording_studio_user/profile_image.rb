@@ -3,55 +3,63 @@
 require "recording_studio_user/profile_image/blobs"
 
 module RecordingStudioUser
-  # Public helpers for the single Attachable image under a Profile recording.
+  # Public helpers for the avatar and cover images under a Profile recording.
   module ProfileImage
+    AVATAR_SLOT = "avatar"
+    BACKGROUND_SLOT = "background"
+
     module_function
 
-    def recording_for(user)
-      recording = Directory.profile_recording_for(user)
+    def recording_for(user, slot: AVATAR_SLOT)
+      image_on(Directory.profile_recording_for(user), slot)
+    end
+
+    def image_on(recording, slot)
       return if recording.blank?
 
-      recording.images(per_page: 1).first
+      found = recording.attachment(slot: slot)
+      return found if found
+      return unless slot.to_s == AVATAR_SLOT
+
+      legacy_avatar(recording)
     end
 
-    def attach!(user, io:, filename:, content_type:, actor: nil)
+    def attach!(user, io:, filename:, content_type:, actor: nil, slot: AVATAR_SLOT)
       recording = require_profile_recording!(user)
-      existing = recording_for(user)
+      existing = image_on(recording, slot)
       return existing if existing.present?
 
-      import!(recording, io:, filename:, content_type:, actor: actor || user)
+      import!(recording, io:, filename:, content_type:, actor: actor || user, slot: slot)
     end
 
-    def assign_signed!(user, signed_blob_id:, actor: nil)
+    def assign_signed!(user, signed_blob_id:, actor: nil, slot: AVATAR_SLOT)
       recording = require_profile_recording!(user)
       actor ||= user
-      existing = recording_for(user)
+      existing = image_on(recording, slot)
       result = if existing.present?
-                 replace_signed!(existing, signed_blob_id, actor)
+                 swap_signed!(existing, recording, signed_blob_id, actor, slot)
                else
-                 upload_signed!(recording, signed_blob_id, actor)
+                 upload_signed!(recording, signed_blob_id, actor, slot)
                end
       finish!(result)
     end
 
-    def remove!(user, actor: nil)
-      existing = recording_for(user)
+    def remove!(user, actor: nil, slot: AVATAR_SLOT)
+      existing = recording_for(user, slot: slot)
       return if existing.blank?
 
-      result = RecordingStudioAttachable::Services::RemoveAttachment.call(
-        attachment_recording: existing,
-        actor: actor || user
-      )
-      finish!(result)
+      actor ||= user
+      authorize_remove!(existing, actor)
+      finish!(remove_existing!(existing, actor, slot))
     end
 
-    def replace!(user, io:, filename:, content_type:, actor: nil)
+    def replace!(user, io:, filename:, content_type:, actor: nil, slot: AVATAR_SLOT)
       recording = require_profile_recording!(user)
-      existing = recording_for(user)
+      existing = image_on(recording, slot)
       actor ||= user
-      return import!(recording, io:, filename:, content_type:, actor: actor) if existing.blank?
+      return import!(recording, io:, filename:, content_type:, actor: actor, slot: slot) if existing.blank?
 
-      replace_existing!(existing, io:, filename:, content_type:, actor: actor)
+      replace_existing!(existing, io:, filename:, content_type:, actor: actor, slot: slot)
     end
 
     def require_profile_recording!(user)
@@ -61,31 +69,41 @@ module RecordingStudioUser
       recording
     end
 
-    def replace_existing!(existing, io:, filename:, content_type:, actor:)
+    def replace_existing!(existing, io:, filename:, content_type:, actor:, slot:)
       owner = existing.parent_recording
-      blob = Blobs.issued!(owner, io:, filename:, content_type:, actor:)
-      result = RecordingStudioAttachable::Services::ReplaceAttachmentFile.call(
-        attachment_recording: existing,
-        signed_blob_id: RecordingStudioAttachable::DirectUpload.sign(blob),
-        actor: actor
-      )
-      finish!(result)
+      blob = Blobs.issued!(owner, io:, filename:, content_type:, actor:, slot:)
+      signed_blob_id = RecordingStudioAttachable::DirectUpload.sign(blob)
+      finish!(swap_file!(existing, signed_blob_id, actor, slot))
     end
 
-    def replace_signed!(existing, signed_blob_id, actor)
+    def swap_file!(existing, signed_blob_id, actor, slot)
+      RecordingStudio::Recording.transaction do
+        claimed = claim_legacy_slot!(existing, slot, actor)
+        replace_signed!(claimed, signed_blob_id, actor, slot)
+      end
+    end
+
+    def swap_signed!(existing, recording, signed_blob_id, actor, slot)
+      accept_legacy_blob!(existing, recording, signed_blob_id, actor, slot)
+      swap_file!(existing, signed_blob_id, actor, slot)
+    end
+
+    def replace_signed!(existing, signed_blob_id, actor, slot)
       RecordingStudioAttachable::Services::ReplaceAttachmentFile.call(
         attachment_recording: existing,
         signed_blob_id: signed_blob_id,
-        actor: actor
+        actor: actor,
+        slot: slot
       )
     end
 
-    def upload_signed!(recording, signed_blob_id, actor)
+    def upload_signed!(recording, signed_blob_id, actor, slot)
       RecordingStudioAttachable::Services::RecordAttachmentUpload.call(
         parent_recording: recording,
         signed_blob_id: signed_blob_id,
         actor: actor,
-        name: "Profile"
+        name: slot_name(slot),
+        slot: slot
       )
     end
 
@@ -98,16 +116,19 @@ module RecordingStudioUser
       raise ArgumentError, error.to_s
     end
 
-    def import!(recording, io:, filename:, content_type:, actor:)
+    def import!(recording, io:, filename:, content_type:, actor:, slot:)
       result = RecordingStudioAttachable::Services::ImportAttachment.call(
         parent_recording: recording,
         io: io,
         filename: filename,
         content_type: content_type,
         actor: actor,
-        name: File.basename(filename.to_s, File.extname(filename.to_s))
+        name: slot_name(slot),
+        slot: slot
       )
       finish!(result)
     end
   end
 end
+
+require "recording_studio_user/profile_image/legacy"

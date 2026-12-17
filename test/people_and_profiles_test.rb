@@ -33,6 +33,8 @@ class PeopleAndProfilesEngineTest < ActiveSupport::TestCase
     assert_equal ["image/*"], RecordingStudioUser::Profile::ATTACHABLE_OPTIONS[:allowed_content_types]
     assert_equal %i[image], RecordingStudioUser::Profile::ATTACHABLE_OPTIONS[:enabled_attachment_kinds]
     assert_equal 1, RecordingStudioUser::Profile::ATTACHABLE_OPTIONS[:max_file_count]
+    assert_equal({ avatar: { cardinality: :one }, background: { cardinality: :one } },
+                 RecordingStudioUser::Profile::ATTACHABLE_OPTIONS[:slots])
   end
 
   test "directory bootstraps Profile first-owner and never People" do

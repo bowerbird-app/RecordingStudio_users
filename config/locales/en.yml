@@ -14,8 +14,11 @@ en:
       cancel: Cancel
       use_site_default: "Default %{language}"
       updated: Profile updated.
-      subtitle_with_language: Change your name, time zone, language, or photo.
-      subtitle: Change your name, time zone, or photo.
+      photo: Photo
+      background: Cover
+      background_hint: A wide picture behind your photo.
+      subtitle_with_language: Change your name, time zone, language, photo, or cover.
+      subtitle: Change your name, time zone, photo, or cover.
       document_title: "%{page} | Recording Studio User"
       errors:
         prevented_save:

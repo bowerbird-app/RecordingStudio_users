@@ -9,16 +9,27 @@
   ) %>
 <% end %>
 
+<% background = profile_background_image_recording(@profile_recording) %>
+<% details = [@user.email, @profile.time_zone, profile_language_name(@profile)].compact_blank.join(" · ") %>
+
 <%= render FlatPack::Grid::Component.new(cols: 2) do %>
-  <%= render FlatPack::Card::Component.new(shadow: :md) do %>
-    <%= render "avatar" %>
-    <%= render FlatPack::SectionTitle::Component.new(
-      title: profile_display_name(@user),
-      subtitle: [
-        @user.email,
-        @profile.time_zone,
-        profile_language_name(@profile)
-      ].compact_blank.join(" · ")
-    ) %>
+  <%= render FlatPack::Card::Component.new(shadow: :md, body_align: :center) do |card| %>
+    <% card.cover(
+         src: profile_image_preview_path(background, variant: :banner),
+         alt: t("recording_studio_user.profile.background"),
+         align: :center
+       ) do |cover| %>
+      <% cover.overlap do %>
+        <%= render "avatar" %>
+      <% end %>
+    <% end %>
+    <% card.body do %>
+      <%= render FlatPack::Heading::Component.new(
+            text: profile_display_name(@user),
+            level: :h2,
+            size: :xl
+          ) %>
+      <%= render FlatPack::Text::Component.new(text: details, size: :sm, style: :muted) %>
+    <% end %>
   <% end %>
 <% end %>

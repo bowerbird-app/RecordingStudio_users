@@ -153,4 +153,13 @@ Page chrome on the rebuilt default template:
 
 Register `RecordingStudioAttachable::Attachment`. Do not register Library or Placement. Attachable 0.22 dropped those recordables.
 
-Edit Profile uses `FlatPack::ImageInput::Component` (FlatPack >= 0.1.320). The file is direct-uploaded to the profile recording, and the profile form submits `profile_image[signed_blob_id]`. `assign_profile_image!` attaches or replaces it. `remove_profile_image!` clears a saved photo. Do not write attachment rows from the controller.
+Profile images need Attachable >= 0.46.0. Copy its slot migration and migrate before booting this version:
+
+```bash
+bin/rails recording_studio_attachable:install:migrations
+bin/rails db:migrate
+```
+
+That adds a nullable `slot` string on `recording_studio_attachable_attachments`. Existing avatar rows stay `slot: nil`. This gem does not ship its own migration for that column. There is no Users table change.
+
+Edit Profile uses two `FlatPack::ImageInput::Component` fields (FlatPack >= 0.5.7). The photo direct-uploads with `slot=avatar` and the form submits `profile_image[signed_blob_id]`, `profile_image[file]`, or `profile_image[remove]`. The cover does the same with `slot=background` and `profile_background_image`. `assign_profile_image!` / `assign_profile_background_image!` attach or replace. `remove_profile_image!` / `remove_profile_background_image!` clear a saved file. Reading the photo falls back to a legacy `slot: nil` image when the avatar slot is empty. Replacing or removing that row records it on the avatar slot and keeps the same attachment recording. Do not write attachment rows from the controller.

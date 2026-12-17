@@ -4,7 +4,7 @@ require "test_helper"
 
 class RecordingStudioUserTest < Minitest::Test
   def test_version_and_engine_exist
-    assert_equal "0.48.0", RecordingStudioUser::VERSION
+    assert_equal "0.49.0", RecordingStudioUser::VERSION
     assert_equal "recording_studio_user/code_sign_in", RecordingStudioUser::CodeSignInToken::PURPOSE
     assert_operator RecordingStudioUser::Services::OpenCodeSignIn, :<, RecordingStudio::Services::BaseService
     assert_kind_of Class, RecordingStudioUser::Engine
@@ -110,10 +110,13 @@ class RecordingStudioUserTest < Minitest::Test
     assert_includes show, 'render "avatar"'
     assert_includes show, "FlatPack::Card::Component"
     assert_includes show, "shadow: :md"
+    assert_includes show, "body_align: :center"
+    assert_includes show, "card.cover"
+    assert_includes show, "cover.overlap"
+    assert_includes show, "align: :center"
     refute_includes show, "style: :elevated"
     assert_equal 1, show.scan("FlatPack::Grid::Component").size
     assert_includes show, "FlatPack::Grid::Component.new(cols: 2)"
-    refute_includes show, "align: :center"
     refute_includes show, "inline-flex"
     refute_includes show, "Cluster"
     refute_includes show, "<dt"
@@ -133,11 +136,16 @@ class RecordingStudioUserTest < Minitest::Test
     refute_includes edit, "render_attachment_image_slot"
     assert_includes edit, 'id="profile-photo"'
     assert_includes edit, "FlatPack::ImageInput::Component"
-    assert_includes edit, "attachment_preview_url(@profile_recording, variant: :square_med)"
+    assert_includes edit, "profile_image_preview_path(profile_image)"
     assert_includes edit, "profile_image_upload_data(@profile_recording)"
     assert_includes edit, 'name: "profile_image[file]"'
     assert_includes edit, "shape: :circle"
     assert_includes edit, "size: :\"2xl\""
+    assert_includes edit, 'id: "profile-background"'
+    assert_includes edit, 'name: "profile_background_image[file]"'
+    assert_includes edit, "shape: :rounded"
+    assert_includes edit, "size: :wide"
+    assert_includes edit, "clearable: true"
     refute_includes edit, "render_attachment_file_button"
     refute_includes edit, "FlatPack::Avatar::Component"
     refute_includes edit, "FlatPack::Card::Component"
@@ -169,9 +177,10 @@ class RecordingStudioUserTest < Minitest::Test
       attachable = contents[/gem "recording_studio_attachable".*?tag: "v[\d.]+"/m]
 
       assert attachable, "expected an attachable GitHub pin"
-      assert_includes attachable, 'gem "recording_studio_attachable", "~> 0.34"'
+      assert_includes attachable, 'gem "recording_studio_attachable", "~> 0.46"'
       assert_includes attachable, 'github: "bowerbird-app/RecordingStudio_attachable"'
-      assert_includes attachable, 'tag: "v0.34.0"'
+      assert_includes attachable, 'tag: "v0.46.0"'
+      refute_includes attachable, 'tag: "v0.34.0"'
       refute_includes attachable, 'tag: "v0.15.0"'
       refute_includes attachable, 'tag: "v0.13.0"'
       refute_includes attachable, 'tag: "v0.31.0"'
@@ -179,15 +188,18 @@ class RecordingStudioUserTest < Minitest::Test
 
     [File.expand_path("../Gemfile.lock", __dir__), File.expand_path("dummy/Gemfile.lock", __dir__)].each do |lockfile|
       lock = File.read(lockfile)
-      assert_includes lock, "tag: v0.34.0"
-      assert_includes lock, "0286a1af890dbcbbf957c6342427b31abceb3d85"
-      assert_includes lock, "recording_studio_attachable (0.34.0)"
+      assert_includes lock, "tag: v0.46.0"
+      assert_includes lock, "055b5c1410dd42eae0f73fc764b1075d51aa49ca"
+      assert_includes lock, "recording_studio_attachable (0.46.0)"
+      refute_includes lock, "tag: v0.34.0"
+      refute_includes lock, "recording_studio_attachable (0.34.0)"
+      refute_includes lock, "0286a1af890dbcbbf957c6342427b31abceb3d85"
       refute_includes lock, "recording_studio_attachable (0.15.0)"
       refute_includes lock, "recording_studio_attachable (0.31.0)"
     end
 
     gemspec = File.read(File.expand_path("../recording_studio_user.gemspec", __dir__))
-    assert_includes gemspec, '"recording_studio_attachable", ">= 0.31.0", "< 1"'
+    assert_includes gemspec, '"recording_studio_attachable", ">= 0.46.0", "< 1"'
   end
 
   def test_gemfiles_pin_cache_for_suite_and_dummy
@@ -224,6 +236,7 @@ class RecordingStudioUserTest < Minitest::Test
     refute_includes dummy_lock, "rack (3.2.8)"
     assert_includes dummy_lock, "image_processing (2.2.2)"
     refute_includes dummy_lock, "image_processing (1.14.0)"
+    assert_includes dummy_lock, "ruby-vips (2.3.0)"
     assert_includes dummy_lock, "addressable (2.10.0)"
     refute_includes dummy_lock, "addressable (2.9.2)"
   end
@@ -320,7 +333,8 @@ class RecordingStudioUserTest < Minitest::Test
       assert_includes contents, 'gem "recording_studio_logs", "~> 0.9"'
       assert_includes contents, 'github: "bowerbird-app/RecordingStudio_logs"'
       assert_includes contents, 'tag: "v0.9.0"'
-      assert_includes contents, 'gem "flat_pack", "~> 0.2", github: "bowerbird-app/flatpack", tag: "v0.2.0"'
+      assert_includes contents, 'gem "flat_pack", "~> 0.5", github: "bowerbird-app/flatpack", tag: "v0.5.7"'
+      refute_includes contents, 'tag: "v0.2.0"'
       refute_includes contents, "d005941bf5a09a51582d5b7418fe5486738474eb"
       refute_includes contents, "d1206e7c515bff9c25c01a2f5c6399d208ba667e"
     end
@@ -334,16 +348,19 @@ class RecordingStudioUserTest < Minitest::Test
       assert_includes lock, "tag: v0.9.0"
       assert_includes lock, "bd39e2691f888af2d9a317553cd892a1b92428d1"
       assert_includes lock, "recording_studio_logs (0.9.0)"
-      assert_includes lock, "tag: v0.2.0"
-      assert_includes lock, "flat_pack (0.2.0)"
-      assert_includes lock, "2286d0f8c494a67f7a71370d2987cfc435b0c430"
+      assert_includes lock, "tag: v0.5.7"
+      assert_includes lock, "flat_pack (0.5.7)"
+      assert_includes lock, "28aa1546e58ea0d6e5384af381a79c8be574c8a1"
+      refute_includes lock, "tag: v0.2.0"
+      refute_includes lock, "flat_pack (0.2.0)"
+      refute_includes lock, "2286d0f8c494a67f7a71370d2987cfc435b0c430"
       refute_includes lock, "d005941bf5a09a51582d5b7418fe5486738474eb"
       refute_includes lock, "d1206e7c515bff9c25c01a2f5c6399d208ba667e"
       refute_includes lock, "flat_pack (0.1.377)"
     end
 
     gemspec = File.read(File.expand_path("../recording_studio_user.gemspec", __dir__))
-    assert_includes gemspec, '"flat_pack", ">= 0.1.328"'
+    assert_includes gemspec, '"flat_pack", ">= 0.5.7"'
     assert_includes gemspec, '"recording_studio_admin", ">= 2.16.0", "< 3"'
   end
 

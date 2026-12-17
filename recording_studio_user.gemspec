@@ -23,7 +23,7 @@ Gem::Specification.new do |spec|
   end
 
   spec.add_dependency "devise", "~> 5.0"
-  spec.add_dependency "flat_pack", ">= 0.1.328"
+  spec.add_dependency "flat_pack", ">= 0.5.7"
   spec.add_dependency "omniauth", "~> 2.1"
   spec.add_dependency "omniauth-apple", "~> 1.3"
   spec.add_dependency "omniauth-google-oauth2", "~> 1.2"
@@ -36,7 +36,7 @@ Gem::Specification.new do |spec|
   spec.add_dependency "recording_studio_accessible", ">= 0.64.0", "< 1"
   spec.add_dependency "recording_studio_admin", ">= 2.16.0", "< 3"
   spec.add_dependency "recording_studio_api", ">= 1.1", "< 2.0"
-  spec.add_dependency "recording_studio_attachable", ">= 0.31.0", "< 1"
+  spec.add_dependency "recording_studio_attachable", ">= 0.46.0", "< 1"
   spec.add_dependency "recording_studio_cache", ">= 0.5", "< 1"
   spec.add_dependency "recording_studio_metrics", ">= 0.3", "< 1.0"
   spec.add_dependency "view_component", ">= 4.14", "< 5"
