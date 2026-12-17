@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Change email from Edit Profile. A signed-in owner enters a new address, confirms the code sent there, and the account email updates.
+- Change email from Edit Profile. The current address and Change sit below Update profile. A signed-in owner enters a new address, confirms the code sent there, and the account email updates.
 - `email_change` one-time code purpose. The challenge stores `target_email`. `IssueOtp` and `resend_otp!` accept `target_email:`.
 - `email.changed.recording_studio_user` after the update commits, with `user_id`, `previous_email`, and `email`.
 - A notice to the previous address when the email changes.

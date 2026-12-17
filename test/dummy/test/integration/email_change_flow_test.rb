@@ -38,6 +38,14 @@ class EmailChangeFlowTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select %(input[name="current_email"][disabled][value="#{@user.email}"])
     assert_select %(a[href="#{recording_studio_users.edit_email_profile_path}"]), text: "Change"
+    assert_select "form" do |forms|
+      forms.each { |form| assert_select form, %(input[name="current_email"]), count: 0 }
+    end
+    update_at = response.body.index(">#{I18n.t("recording_studio_user.profile.update")}<")
+    email_at = response.body.index('name="current_email"')
+    assert update_at
+    assert email_at
+    assert_operator update_at, :<, email_at
     assert_equal 1, response.body.scan("md:grid-cols-2").size
 
     get recording_studio_users.edit_email_profile_path
