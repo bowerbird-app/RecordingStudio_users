@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.49.1] - 2026-12-17
+
+### Fixed
+
+- Auth screens sit in the upper part of the page. `auth/_shell` pads the column with `pt-[min(18vh,9rem)]` and `pb-12`, and keeps `flex w-full justify-center`. The logo stays on that top padding when a later step is taller or shorter. A host header above the shell leaves the page at the height of the header plus the form.
+
+### Upgrade notes
+
+- Bump to `0.49.1`. No host action is required.
+
 ## [0.49.0] - 2026-12-17
 
 ### Added

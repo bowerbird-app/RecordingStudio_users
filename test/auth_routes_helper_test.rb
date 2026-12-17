@@ -117,6 +117,8 @@ class AuthRoutesHelperTest < Minitest::Test
       assert_includes source, 'layout: "recording_studio_user/auth/shell"'
       refute_includes source, "FlatPack::PageTitle::Component"
       refute_includes source, "flat_pack_page_nav"
+      refute_includes source, "min-h-dvh"
+      refute_includes source, "items-center"
     end
 
     assert_includes chrome, "content_for :skip_page_nav"
@@ -125,7 +127,9 @@ class AuthRoutesHelperTest < Minitest::Test
     refute_includes chrome, "flat_pack_page_nav"
     assert_includes shell, 'render "recording_studio_user/auth/chrome"'
     assert_includes shell, "auth_site_logo"
-    assert_includes shell, "min-h-dvh"
+    assert_includes shell, "flex w-full justify-center pt-[min(18vh,9rem)] pb-12"
+    refute_includes shell, "min-h-dvh"
+    refute_includes shell, "items-center"
     assert_includes shell, "max-w-sm"
     assert_includes shell, "FlatPack::PageTitle::Component"
     refute File.exist?(

@@ -41,11 +41,13 @@ class LoginPageTest < ActionDispatch::IntegrationTest
     refute_includes source, "otp_session_otp_path"
     assert_includes source, 'layout: "recording_studio_user/auth/shell"'
     refute_includes source, "FlatPack::PageTitle::Component"
-    assert_includes shell, "min-h-dvh"
+    assert_includes shell, "flex w-full justify-center pt-[min(18vh,9rem)] pb-12"
+    refute_includes shell, "min-h-dvh"
+    refute_includes shell, "items-center"
     assert_includes shell, "max-w-sm"
     assert_includes shell, "auth_site_logo"
     refute_includes chrome, "flat_pack_page_nav("
-    assert_includes response.body, "min-h-dvh"
+    assert_top_weighted_auth_shell(response.body)
     assert_includes response.body, "max-w-sm"
     assert_includes Nokogiri::HTML(response.body).text, "Don't have an account?"
     assert_includes response.body, "text-center"
@@ -185,7 +187,7 @@ class LoginPageTest < ActionDispatch::IntegrationTest
     assert_select "input[name='user[email]']"
     assert_select "button[type='submit']", text: "Send code"
     assert_select %(body[data-recording-studio-default-layout="true"])
-    assert_includes response.body, "min-h-dvh"
+    assert_top_weighted_auth_shell(response.body)
     refute_includes response.body, "Continue with password"
   end
 
