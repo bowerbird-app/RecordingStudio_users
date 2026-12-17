@@ -17,8 +17,36 @@ en:
       photo: Photo
       background: Cover
       background_hint: A wide picture behind your photo.
-      subtitle_with_language: Change your name, time zone, language, photo, or cover.
-      subtitle: Change your name, time zone, photo, or cover.
+      email: Email
+      change_email: Change
+      subtitle_with_language: Change your name, email, time zone, language, photo, or cover.
+      subtitle: Change your name, email, time zone, photo, or cover.
+      email_change:
+        title: Change email
+        subtitle: We'll send a code to the new address.
+        current: Current email
+        new_email: New email
+        current_password: Current password
+        send_code: Send code
+        sent: Code sent. Check the new inbox.
+        updated: Email updated.
+        verify_title: Check your email
+        verify_subtitle: Enter the code we sent to %{email}
+        code: Verification code
+        verify: Verify email
+        resend: Resend code
+        start_over: Start again with the new address.
+        could_not_send: We couldn't send that code.
+        password: That password did not match.
+        errors:
+          blank: Enter an email address.
+          invalid: That email doesn't look right.
+          unchanged: That's already your email.
+          taken: That email is already in use.
+      email_changed:
+        heading: Your email was changed
+        intro: The email on your account is now %{email}.
+        unrequested: If you didn't do this, reset your password.
       document_title: "%{page} | Recording Studio User"
       errors:
         prevented_save:
@@ -128,6 +156,8 @@ en:
       greeting: "Hi,"
       registration_intro: Use the code below to confirm your email.
       login_intro: Use the code below to sign in.
+      email_change_heading: "Confirm your new email for %{app_name}"
+      email_change_intro: Use the code below to confirm this email address.
       expires_in_minutes: This code expires in %{minutes} minutes.
       unrequested: "If you didn't request this, you can ignore this email."
       use_this_code: Use this code to finish signing in.

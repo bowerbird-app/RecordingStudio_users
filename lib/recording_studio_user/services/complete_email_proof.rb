@@ -37,7 +37,7 @@ module RecordingStudioUser
         challenge.present? &&
           challenge.user_id.to_s == @user.id.to_s &&
           challenge.consumed? &&
-          OtpChallenge::PURPOSES.include?(challenge.purpose)
+          OtpChallenge::PROOF_PURPOSES.include?(challenge.purpose)
       end
 
       def challenge

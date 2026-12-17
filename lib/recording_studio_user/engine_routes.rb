@@ -3,6 +3,26 @@
 module RecordingStudioUser
   # Engine route groups kept in methods so Metrics/BlockLength can apply.
   module EngineRoutes
+    # Profile paths stay together so the route module stays within its length limit.
+    module ProfileRoutes
+      def draw_profile(mapper)
+        mapper.resource :profile, only: %i[show edit update], path: RecordingStudioUser.config.profile_route_path do
+          mapper.get "sign-in-methods", to: "sign_in_methods#show", as: :sign_in_methods
+          mapper.resources :identities, only: %i[destroy], param: :provider
+          draw_profile_email(mapper)
+        end
+      end
+
+      def draw_profile_email(mapper)
+        mapper.get "email", to: "email_changes#edit", as: :edit_email
+        mapper.post "email", to: "email_changes#create", as: :email
+        mapper.get "email/verify", to: "email_changes#verify", as: :verify_email
+        mapper.post "email/verify", to: "email_changes#submit_verify"
+        mapper.post "email/resend", to: "email_changes#resend", as: :resend_email
+      end
+    end
+    extend ProfileRoutes
+
     module_function
 
     def draw(mapper)
@@ -16,13 +36,6 @@ module RecordingStudioUser
       return unless RecordingStudioUser.config.otp_enabled?
 
       mapper.resources :otp_codes, only: :show
-    end
-
-    def draw_profile(mapper)
-      mapper.resource :profile, only: %i[show edit update], path: RecordingStudioUser.config.profile_route_path do
-        mapper.get "sign-in-methods", to: "sign_in_methods#show", as: :sign_in_methods
-        mapper.resources :identities, only: %i[destroy], param: :provider
-      end
     end
 
     def draw_admin(mapper)

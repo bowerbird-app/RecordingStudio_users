@@ -28,6 +28,10 @@ class EngineTest < Minitest::Test
     assert_includes routes, "profile"
     assert_includes routes, "edit_profile"
     assert_includes routes, "sign_in_methods_profile"
+    assert_includes routes, "edit_email_profile"
+    assert_includes routes, "email_profile"
+    assert_includes routes, "verify_email_profile"
+    assert_includes routes, "resend_email_profile"
     assert_includes routes, "profile_identity"
     refute_includes routes, "photo_profile"
     assert_includes routes, "admin"
@@ -100,6 +104,10 @@ class EngineTest < Minitest::Test
     refute_includes access, "ensure_owner_access!"
     refute_includes directory, "bootstrap_owner_access!(recording: people_root"
     refute_includes owner, "bootstrap_owner_access!(recording: people_root"
+  end
+
+  def test_email_changed_event_name
+    assert_equal "email.changed.recording_studio_user", RecordingStudioUser::EmailChanged::EVENT
   end
 
   def test_engine_keeps_public_boot_helpers

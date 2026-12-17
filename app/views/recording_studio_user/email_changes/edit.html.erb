@@ -1,0 +1,53 @@
+<%# content_for escapes into a safe buffer, then the layout strips that flag and escapes again. %>
+<% content_for :title, t("recording_studio_user.profile.email_change.title").html_safe %>
+<% content_for :subtitle, t("recording_studio_user.profile.email_change.subtitle").html_safe %>
+
+<% flat_pack_page_nav(round: true, style: :default) do |nav| %>
+  <% nav.with_back(href: edit_profile_path, tooltip: t("recording_studio_user.profile.edit_profile")) %>
+<% end %>
+
+<%= render FlatPack::Grid::Component.new(cols: 2) do %>
+  <div>
+    <div class="mb-8">
+      <%= render FlatPack::TextInput::Component.new(
+            name: "current_email",
+            id: "current_email",
+            label: t("recording_studio_user.profile.email_change.current"),
+            value: @current_email,
+            disabled: true,
+            autocomplete: "email"
+          ) %>
+    </div>
+
+    <%= form_with url: email_profile_path, method: :post do %>
+      <div class="space-y-4">
+        <%= render FlatPack::TextInput::Component.new(
+              name: "email",
+              id: "email",
+              label: t("recording_studio_user.profile.email_change.new_email"),
+              value: @email_value,
+              required: true,
+              autocomplete: "email",
+              error: @email_error
+            ) %>
+
+        <% if @password_required %>
+          <%= render FlatPack::PasswordInput::Component.new(
+                name: "current_password",
+                id: "current_password",
+                label: t("recording_studio_user.profile.email_change.current_password"),
+                required: true,
+                autocomplete: "current-password",
+                error: @password_error
+              ) %>
+        <% end %>
+
+        <%= render FlatPack::Button::Component.new(
+              text: t("recording_studio_user.profile.email_change.send_code"),
+              type: "submit",
+              style: :primary
+            ) %>
+      </div>
+    <% end %>
+  </div>
+<% end %>

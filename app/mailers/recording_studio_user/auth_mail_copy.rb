@@ -17,5 +17,15 @@ module RecordingStudioUser
     def text(lines, middle)
       [lines[:heading], lines[:greeting], lines[:intro], middle, lines[:expiry], lines[:unrequested]].join("\n\n")
     end
+
+    def email_changed(email)
+      lines = {
+        heading: I18n.t("recording_studio_user.profile.email_changed.heading"),
+        greeting: I18n.t("recording_studio_user.otp.greeting"),
+        intro: I18n.t("recording_studio_user.profile.email_changed.intro", email: email),
+        unrequested: I18n.t("recording_studio_user.profile.email_changed.unrequested")
+      }
+      lines.merge(body: [lines[:heading], lines[:greeting], lines[:intro], lines[:unrequested]].join("\n\n"))
+    end
   end
 end

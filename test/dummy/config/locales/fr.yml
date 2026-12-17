@@ -29,8 +29,36 @@ fr:
       photo: Photo
       background: Couverture
       background_hint: Une image large derrière votre photo.
-      subtitle_with_language: Changez votre nom, fuseau horaire, langue, photo ou couverture.
-      subtitle: Changez votre nom, fuseau horaire, photo ou couverture.
+      email: E-mail
+      change_email: Modifier
+      subtitle_with_language: Changez votre nom, e-mail, fuseau horaire, langue, photo ou couverture.
+      subtitle: Changez votre nom, e-mail, fuseau horaire, photo ou couverture.
+      email_change:
+        title: Changer l'e-mail
+        subtitle: Nous enverrons un code à la nouvelle adresse.
+        current: E-mail actuel
+        new_email: Nouvel e-mail
+        current_password: Mot de passe actuel
+        send_code: Envoyer le code
+        sent: Code envoyé. Regardez la nouvelle boîte de réception.
+        updated: E-mail mis à jour.
+        verify_title: Vérifiez vos e-mails
+        verify_subtitle: Entrez le code envoyé à %{email}
+        code: Code de vérification
+        verify: Vérifier l'e-mail
+        resend: Renvoyer le code
+        start_over: Recommencez avec la nouvelle adresse.
+        could_not_send: Nous n'avons pas pu envoyer ce code.
+        password: Ce mot de passe ne correspond pas.
+        errors:
+          blank: Entrez une adresse e-mail.
+          invalid: Cet e-mail ne semble pas correct.
+          unchanged: C'est déjà votre e-mail.
+          taken: Cet e-mail est déjà utilisé.
+      email_changed:
+        heading: Votre e-mail a été modifié
+        intro: L'e-mail de votre compte est maintenant %{email}.
+        unrequested: Si vous n'êtes pas à l'origine de ce changement, réinitialisez votre mot de passe.
       document_title: "%{page} | Recording Studio User"
       errors:
         prevented_save:
@@ -140,6 +168,8 @@ fr:
       greeting: "Bonjour,"
       registration_intro: Utilisez le code ci-dessous pour confirmer votre e-mail.
       login_intro: Utilisez le code ci-dessous pour vous connecter.
+      email_change_heading: "Confirmez votre nouvel e-mail pour %{app_name}"
+      email_change_intro: Utilisez le code ci-dessous pour confirmer cette adresse e-mail.
       expires_in_minutes: Ce code expire dans %{minutes} minutes.
       unrequested: "Si vous n'avez rien demandé, vous pouvez ignorer cet e-mail."
       use_this_code: Utilisez ce code pour terminer la connexion.

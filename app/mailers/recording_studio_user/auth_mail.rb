@@ -43,6 +43,32 @@ module RecordingStudioUser
       Rails.application.class.module_parent_name.to_s
     end
 
+    module EmailChange
+      def email_changed_sendable?(user, previous_email)
+        return false if user.blank?
+
+        previous = Services::OtpRateLimiter.normalize_email(previous_email)
+        current = Services::OtpRateLimiter.normalize_email(user.email)
+        previous.present? && previous != current
+      end
+
+      def email_changed_copy(email)
+        AuthMailCopy.email_changed(email)
+      end
+
+      def email_change_recipient?(user, challenge)
+        challenge.target_email.present? && user.confirmed? && user.active_for_authentication?
+      end
+
+      def code_line_keys(challenge)
+        return %w[otp.email_change_heading otp.email_change_intro otp.expires_in_minutes] if challenge.email_change?
+        return %w[otp.confirm_heading otp.registration_intro otp.expires_in_minutes] if proof?(challenge)
+
+        %w[otp.sign_in_heading otp.login_intro otp.expires_in_minutes]
+      end
+    end
+    include EmailChange
+
     def code_copy(challenge)
       code = challenge.decrypt_delivery_code!
       return if code.blank?
@@ -89,6 +115,7 @@ module RecordingStudioUser
       when "confirmation" then PasswordConfirmation.pending?(user)
       when "registration" then !user.confirmed?
       when "login" then user.confirmed? && user.active_for_authentication?
+      when "email_change" then email_change_recipient?(user, challenge)
       else false
       end
     end
@@ -102,11 +129,8 @@ module RecordingStudioUser
     end
 
     def code_lines(challenge)
-      if proof?(challenge)
-        copy_lines("otp.confirm_heading", "otp.registration_intro", "otp.expires_in_minutes")
-      else
-        copy_lines("otp.sign_in_heading", "otp.login_intro", "otp.expires_in_minutes")
-      end
+      keys = code_line_keys(challenge)
+      copy_lines(keys[0], keys[1], keys[2])
     end
 
     def sign_in_lines

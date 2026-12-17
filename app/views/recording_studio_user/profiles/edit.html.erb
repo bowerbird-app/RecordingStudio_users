@@ -11,6 +11,25 @@
 
 <%= render FlatPack::Grid::Component.new(cols: 2) do %>
   <div>
+    <div class="mb-8">
+      <%= render FlatPack::TextInput::Component.new(
+            name: "current_email",
+            id: "current_email",
+            label: t("recording_studio_user.profile.email"),
+            value: @user.email,
+            disabled: true,
+            autocomplete: "email"
+          ) %>
+      <div class="pt-3">
+        <%= render FlatPack::Button::Component.new(
+              text: t("recording_studio_user.profile.change_email"),
+              href: edit_email_profile_path,
+              style: :secondary,
+              size: :sm
+            ) %>
+      </div>
+    </div>
+
     <% profile_image = profile_image_recording(@profile_recording) %>
     <%= form_with url: profile_path,
           method: :patch,

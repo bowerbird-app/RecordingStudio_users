@@ -58,6 +58,17 @@ class OtpChallengeTest < ActiveSupport::TestCase
     refute challenge.deliverable?
   end
 
+  test "email change requires the new address and other purposes do not" do
+    challenge = RecordingStudioUser::OtpChallenge.issue_for!(user: @user, purpose: "login", code: "123456")
+    assert_nil challenge.target_email
+    refute_includes RecordingStudioUser::OtpChallenge::PROOF_PURPOSES, "email_change"
+
+    error = assert_raises(ActiveRecord::RecordInvalid) do
+      RecordingStudioUser::OtpChallenge.issue_for!(user: @user, purpose: "email_change", code: "123456")
+    end
+    assert error.record.errors.of_kind?(:target_email, :blank)
+  end
+
   test "consumed challenge is not deliverable" do
     challenge = RecordingStudioUser::OtpChallenge.issue_for!(user: @user, purpose: "registration", code: "123456")
     challenge.consume!

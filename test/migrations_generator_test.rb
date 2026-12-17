@@ -113,10 +113,25 @@ class MigrationsGeneratorTest < Minitest::Test
 
     assert_includes template, "create_table :recording_studio_user_otp_challenges"
     assert_includes template, "code_digest"
+    assert_includes template, "target_email"
     assert_includes template, "delivery_code_ciphertext"
     assert_includes template, "expires_at"
     assert_includes template, "index_rs_user_otp_challenges_open_purpose"
     assert_includes template, "consumed_at IS NULL AND revoked_at IS NULL"
+  end
+
+  def test_target_email_migration_is_idempotent
+    template = File.read(
+      File.expand_path(
+        "../lib/generators/recording_studio_user/migrations/templates/" \
+        "add_target_email_to_recording_studio_user_otp_challenges.rb.tt",
+        __dir__
+      )
+    )
+
+    assert_includes template, "column_exists?(:recording_studio_user_otp_challenges, :target_email)"
+    assert_includes template, "add_column :recording_studio_user_otp_challenges, :target_email, :string"
+    assert_includes template, "if_exists: true"
   end
 
   def test_open_otp_challenge_index_migration_is_idempotent
