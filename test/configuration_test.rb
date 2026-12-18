@@ -16,6 +16,8 @@ class ConfigurationTest < Minitest::Test
     assert_equal %i[locale], @configuration.additional_profile_attributes
     refute @configuration.require_password_confirmation
     refute_predicate @configuration, :require_password_confirmation?
+    assert @configuration.remember_me_on_sign_in
+    assert_predicate @configuration, :remember_me_on_sign_in?
     assert_equal "Welcome back", @configuration.login_title
     assert_equal :email, @configuration.primary_login_type
     assert_predicate @configuration, :primary_login_type_email?
@@ -132,6 +134,7 @@ class ConfigurationTest < Minitest::Test
     assert_raises(ArgumentError) { @configuration.profile_route_path = "../profile" }
     assert_raises(ArgumentError) { @configuration.admin_route_path = "admin//users" }
     assert_raises(ArgumentError) { @configuration.additional_profile_attributes = [:email] }
+    assert_raises(ArgumentError) { @configuration.additional_profile_attributes = [:remember_token] }
   end
 
   def test_allows_safe_additional_attributes

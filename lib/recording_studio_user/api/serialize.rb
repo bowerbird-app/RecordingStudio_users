@@ -10,6 +10,7 @@ module RecordingStudioUser
         reset_password_token
         reset_password_sent_at
         remember_created_at
+        remember_token
         confirmation_token
         confirmation_sent_at
         unlock_token

@@ -57,7 +57,7 @@ class PasswordSignupConfirmationTest < ActionDispatch::IntegrationTest
     planter = open_session
     planter.post user_registration_path, params: signup_params(email)
     user = User.find_by!(email: email)
-    user.update_column(:remember_created_at, Time.current)
+    user.update_columns(remember_created_at: Time.current, remember_token: "planted-token")
     planted_salt = user.authenticatable_salt
     planter.session["warden.user.user.key"] = [[user.id], planted_salt]
 
@@ -72,7 +72,9 @@ class PasswordSignupConfirmationTest < ActionDispatch::IntegrationTest
     assert user.confirmed?
     refute user.valid_password?(PASSWORD)
     assert_equal "", user.encrypted_password
-    assert_nil user.remember_created_at
+    refute_equal "planted-token", user.remember_token
+    assert user.remember_token.present?
+    assert user.remember_created_at.present?
     refute_equal planted_salt, user.authenticatable_salt
 
     owner.get recording_studio_users.profile_path

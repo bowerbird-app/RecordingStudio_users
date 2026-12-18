@@ -9,6 +9,14 @@ class DirectoryTest < Minitest::Test
     assert_equal "ada@example.com", RecordingStudioUser.display_name_for(user)
   end
 
+  def test_remember_token_is_not_stored_as_a_profile_extra
+    extras = RecordingStudioUser::Directory.filtered_additional_profile_attributes(
+      { locale: "en", remember_token: "secret-token" }
+    )
+
+    assert_equal({ "locale" => "en" }, extras)
+  end
+
   def test_default_allowlist_keeps_locale_and_drops_protected_keys
     extras = RecordingStudioUser::Directory.filtered_additional_profile_attributes(
       { locale: "en", email: "secret@example.com" }

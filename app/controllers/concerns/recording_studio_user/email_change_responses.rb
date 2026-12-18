@@ -5,6 +5,10 @@ module RecordingStudioUser
   module EmailChangeResponses
     extend ActiveSupport::Concern
 
+    included do
+      include RecordingStudioUser::Auth::PersistentSignIn
+    end
+
     private
 
     def render_issue(result)
@@ -58,6 +62,7 @@ module RecordingStudioUser
     end
 
     def finish_verified
+      refresh_persistent_sign_in!(current_user)
       clear_otp_session!
       redirect_to profile_path, notice: copy("updated")
     end

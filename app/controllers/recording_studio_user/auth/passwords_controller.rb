@@ -8,6 +8,7 @@ module RecordingStudioUser
       include RecordingStudioUser::AuthRoutesHelper
       include RecordingStudioUser::Auth::ReturnPath
       include RecordingStudioUser::Auth::PasswordRateLimit
+      include RecordingStudioUser::Auth::PersistentSignIn
 
       recording_studio_layout { RecordingStudioUser.configuration.layout }
 
@@ -26,6 +27,11 @@ module RecordingStudioUser
           next unless resource.errors.empty? && resource.persisted?
 
           Services::AccountLockout.reset_password!(resource)
+          # Devise yields before it checks sign-in-after-reset and
+          # active_for_authentication?. Always drop other browsers. A new
+          # cookie is only for an account this request will sign in.
+          RememberSignIn.invalidate!(resource)
+          refresh_persistent_sign_in!(resource) if remember_after_password_reset?(resource)
         end
       end
 
@@ -42,6 +48,10 @@ module RecordingStudioUser
 
       def resource_class
         RecordingStudioUser.config.user_class
+      end
+
+      def remember_after_password_reset?(resource)
+        resource_class.sign_in_after_reset_password && resource.active_for_authentication?
       end
 
       def password_reset_allowed?(user)

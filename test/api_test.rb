@@ -296,8 +296,17 @@ class ApiTest < Minitest::Test
     refute payload.key?(:encrypted_password)
     refute payload.key?(:password)
     refute payload.key?(:reset_password_token)
+    refute payload.key?(:remember_token)
     refute payload.key?(:confirmation_token)
     refute payload.key?(:otp_secret)
+  end
+
+  def test_serialize_refuses_a_remember_token
+    error = assert_raises(RuntimeError) do
+      RecordingStudioUser::Api::Serialize.assert_no_secrets!(id: "user-1", remember_token: "secret")
+    end
+
+    assert_includes error.message, "remember_token"
   end
 
   def test_serialize_profile_returns_name_email_and_nil_avatar

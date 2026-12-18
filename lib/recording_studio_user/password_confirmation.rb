@@ -85,6 +85,7 @@ module RecordingStudioUser
       def clear_password!(user)
         user.encrypted_password = ""
         user.remember_created_at = nil if user.respond_to?(:remember_created_at=)
+        user.remember_token = nil if user.respond_to?(:remember_token=)
         user.instance_variable_set(:@password, nil)
       end
     end

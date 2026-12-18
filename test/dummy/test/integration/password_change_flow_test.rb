@@ -253,7 +253,7 @@ class PasswordChangeFlowTest < ActionDispatch::IntegrationTest
     sign_out user
     post "/users/sign_in/password", params: { user: { email: user.email, password: NEW_PASSWORD } }
     assert_response :redirect
-    sign_out user
+    delete destroy_user_session_path
     ActionMailer::Base.deliveries.clear
     post "/users/password", params: { user: { email: user.email } }
     assert ActionMailer::Base.deliveries.any? { |mail| mail.to == [user.email] }
