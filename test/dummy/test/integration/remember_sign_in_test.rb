@@ -118,6 +118,64 @@ class RememberSignInTest < ActionDispatch::IntegrationTest
     refute_remembered_session old_cookie
   end
 
+  test "password reset without automatic sign-in clears the token and skips the cookie" do
+    user = password_user("reset-no-sign-in")
+    user.update_columns(remember_token: "planted-reset", remember_created_at: 1.day.ago)
+    previous = User.sign_in_after_reset_password
+    User.sign_in_after_reset_password = false
+
+    reset_password(user)
+
+    assert_nil user.reload.remember_token
+    assert_nil user.remember_created_at
+    assert_predicate cookies[REMEMBER_COOKIE], :blank?
+  ensure
+    User.sign_in_after_reset_password = previous
+  end
+
+  test "password reset of an unconfirmed account clears the token and skips the cookie" do
+    user = RecordingStudioUser.create_user!(
+      email: "remember-unconfirmed-#{SecureRandom.hex(4)}@example.com",
+      password: "Password123!",
+      first_name: "Remember",
+      last_name: "User",
+      time_zone: "UTC",
+      confirm: false
+    )
+    refute_predicate user, :active_for_authentication?
+    user.update_columns(remember_token: "planted-unconfirmed", remember_created_at: 1.day.ago)
+
+    reset_password(user)
+
+    assert_nil user.reload.remember_token
+    assert_nil user.remember_created_at
+    assert_predicate cookies[REMEMBER_COOKIE], :blank?
+  end
+
+  test "email change invalidates the old remember token and refreshes this browser" do
+    user = password_user("email")
+    post user_session_path, params: { user: { email: user.email, password: "Password123!" } }
+    old_token = user.reload.remember_token
+    old_cookie = cookies[REMEMBER_COOKIE]
+    target = "next-#{SecureRandom.hex(4)}@example.com"
+
+    post recording_studio_users.email_profile_path, params: { email: target, current_password: "Password123!" }
+    assert_redirected_to recording_studio_users.verify_email_profile_path
+    code = email_change_code(user)
+    post recording_studio_users.verify_email_profile_path, params: { code: code }
+
+    assert_redirected_to recording_studio_users.profile_path
+    follow_redirect!
+    assert_response :success
+    user.reload
+    assert_equal target, user.email
+    refute_equal old_token, user.remember_token
+    assert user.remember_token.present?
+    refute_equal old_cookie, cookies[REMEMBER_COOKIE]
+    assert_remembered_session cookies[REMEMBER_COOKIE], user
+    refute_remembered_session old_cookie
+  end
+
   test "password reset invalidates the old remember token and signs this browser in" do
     user = password_user("reset")
     post user_session_path, params: { user: { email: user.email, password: "Password123!" } }
@@ -206,6 +264,25 @@ class RememberSignInTest < ActionDispatch::IntegrationTest
 
   def login_code(user)
     RecordingStudioUser::OtpChallenge.where(user: user, purpose: "login", consumed_at: nil, revoked_at: nil)
+                                     .order(created_at: :desc)
+                                     .first!
+                                     .decrypt_delivery_code!
+  end
+
+  def reset_password(user)
+    raw, encrypted = Devise.token_generator.generate(User, :reset_password_token)
+    user.update_columns(reset_password_token: encrypted, reset_password_sent_at: Time.current)
+    put user_password_path, params: {
+      user: {
+        reset_password_token: raw,
+        password: NEW_PASSWORD,
+        password_confirmation: NEW_PASSWORD
+      }
+    }
+  end
+
+  def email_change_code(user)
+    RecordingStudioUser::OtpChallenge.where(user: user, purpose: "email_change", consumed_at: nil, revoked_at: nil)
                                      .order(created_at: :desc)
                                      .first!
                                      .decrypt_delivery_code!

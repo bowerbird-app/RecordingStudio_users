@@ -24,6 +24,8 @@ RecordingStudioUser.configure do |config|
   # Hosts add users.remember_token (unique) so passwordless accounts can be
   # remembered. Until that column exists, password accounts still use the
   # password salt, and passwordless sign-in skips the cookie.
+  # Production hosts set config.force_ssl = true, or secure: true in Devise
+  # rememberable_options, so the remember cookie is sent only over HTTPS.
   # config.remember_me_on_sign_in = true
   # Password sign-in allows 5 per email and 10 per IP in 3 minutes.
   # Password reset allows 3 per email and 10 per IP in 15 minutes.

@@ -13,7 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Persistent sign-in on password, email code, sign-in link, and OAuth. `config.remember_me_on_sign_in` defaults to true and sets Devise `remember_me` before `sign_in`. The cookie lifetime stays on the host Devise config (`remember_for`, `extend_remember_period`, `expire_all_remember_me_on_sign_out`, `rememberable_options`).
 - A `remember_token` string column on `users`, with a unique index, so passwordless accounts can be remembered. The migration does nothing when the column or index is already there.
-- Sign-out clears `remember_token`. Changing or resetting a password clears it, so other remembered browsers stop. This browser gets a new cookie when the flag is on.
+- Sign-out clears `remember_token`. A password change, a password reset, and a completed email change clear it, so other remembered browsers stop. This browser gets a new cookie when the flag is on and the account stays signed in. A password reset sets that cookie only when Devise signs the account back in.
+- Production hosts should set `config.force_ssl = true`, or `secure: true` in Devise `rememberable_options`, so the remember cookie is sent only over HTTPS.
 - `remember_token` is filtered from logs, blocked from profile extras, and refused by API serialization.
 
 ### Upgrade notes

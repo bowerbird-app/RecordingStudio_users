@@ -18,6 +18,7 @@ class InstallGeneratorTest < Minitest::Test
     refute_includes initializer, "config.additional_profile_attributes = []"
     assert_includes initializer, "require_password_confirmation"
     assert_includes initializer, "remember_me_on_sign_in"
+    assert_includes initializer, "config.force_ssl = true"
     assert_includes initializer, "config.login_title"
     assert_includes initializer, "config.sign_up_variants"
     assert_includes initializer, "primary_login_type"

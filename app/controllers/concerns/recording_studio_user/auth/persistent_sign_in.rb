@@ -2,8 +2,10 @@
 
 module RecordingStudioUser
   module Auth
-    # After a password change or reset, drop the stored remember token and
-    # write a fresh cookie for this browser when persistent sign-in is on.
+    # Drop the stored remember token and write a fresh cookie for this
+    # browser when persistent sign-in is on. Used after a password change,
+    # a password reset that signs the account back in, and a completed
+    # email change.
     module PersistentSignIn
       extend ActiveSupport::Concern
 
