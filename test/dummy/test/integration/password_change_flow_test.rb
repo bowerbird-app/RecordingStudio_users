@@ -163,8 +163,14 @@ class PasswordChangeFlowTest < ActionDispatch::IntegrationTest
     assert_select %(input[name="code"][id="password_change_code"])
     assert_select %(input[name="password"]), count: 0
     assert_select %(button), text: "Continue"
-    assert_select %(button), text: "Resend code"
-    assert_select %(a[href="#{recording_studio_users.edit_password_profile_path}"]), text: "Start over"
+    assert_select %(form#resend-password-code-form[action="#{recording_studio_users.resend_password_profile_path}"])
+    assert_select %(button[type="submit"][form="resend-password-code-form"]), text: "Resend code"
+    refute_includes page, "Start over"
+    code_at = response.body.index('id="password_change_code"')
+    resend_at = response.body.index("Resend code")
+    continue_at = response.body.index(">Continue<")
+    assert code_at < resend_at
+    assert resend_at < continue_at
 
     submit_code(code)
 

@@ -67,7 +67,6 @@ en:
         save: Save password
         resend: Resend code
         start_over: Start again to get a new code.
-        start_over_link: Start over
         could_not_send: We couldn't send that code.
         errors:
           blank: Enter a password.
