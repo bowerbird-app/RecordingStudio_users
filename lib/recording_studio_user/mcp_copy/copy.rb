@@ -13,12 +13,15 @@ module RecordingStudioUser
       PROFILE_SHOW =
         "Name, avatar, and email for a person in the People directory. " \
         "Use this when you need how they appear to others, not account settings like time zone or sign-in method. " \
-        "Avatar is the profile photo payload when a photo exists, otherwise null."
+        "Avatar is the profile photo payload when a photo exists, otherwise null. " \
+        "When profile phone numbers are enabled, show_phone_number is included. " \
+        "phone_number is included only when that person shows it."
       PROFILE_UPDATE =
         "Changes given and family name on that People-directory profile. " \
         "The person must already exist (create them with users_create first). " \
         "Email is shown but not writable — sending email returns 422. " \
-        "Does not change the photo, time zone, or extra profile fields."
+        "Does not change the photo, time zone, or extra profile fields. " \
+        "When profile phone numbers are enabled, phone_country, phone_number, and show_phone_number can be saved."
 
       PAGE = "Offset page. Defaults to 1."
       PER_PAGE = "Rows per page. Defaults to 50, max 100."
@@ -86,7 +89,7 @@ module RecordingStudioUser
         "users_create" => "The new user.",
         "users_show" => "The user.",
         "users_update" => "The user after the change.",
-        "profile_show" => "first_name, last_name, email, and avatar.",
+        "profile_show" => "first_name, last_name, email, and avatar. When phone numbers are enabled, show_phone_number, and phone_number only when it is shown.",
         "profile_update" => "The profile after the name change."
       }.freeze
     end

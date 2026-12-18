@@ -20,6 +20,9 @@ en:
       background: Cover
       background_hint: A wide picture behind your photo.
       email: Email
+      phone_number: Phone number
+      show_phone_number: Show my phone number on my profile
+      phone_hidden: Hidden
       change_email: Change email
       change_password: Change password
       set_password: Set password
@@ -88,6 +91,8 @@ en:
         prevented_save:
           one: "%{count} error prevented your profile from being saved"
           other: "%{count} errors prevented your profile from being saved"
+        phone_number: is not a valid phone number
+        phone_country: must be a known country
     auth:
       login_title: Welcome back
       signed_in_title: You're in

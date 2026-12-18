@@ -44,9 +44,13 @@ module RecordingStudioUser
       def profile_show_description(api = USERS_API)
         if api.to_sym == PUBLIC_API
           "Name, avatar, and email for the caller's own People-directory profile. " \
-            "This is how they appear to others, not account settings like time zone."
+            "This is how they appear to others, not account settings like time zone. " \
+            "When profile phone numbers are enabled, show_phone_number is included. " \
+            "phone_number is included only when they show it."
         else
-          "Name, avatar, and email for a person in the People directory. Requires view access to the admin area."
+          "Name, avatar, and email for a person in the People directory. Requires view access to the admin area. " \
+            "When profile phone numbers are enabled, show_phone_number is included. " \
+            "phone_number is included only when that person shows it."
         end
       end
 
@@ -54,9 +58,11 @@ module RecordingStudioUser
         if api.to_sym == PUBLIC_API
           "Changes given and family name on the caller's own People-directory profile. " \
             "The profile must already exist. Email is shown but not writable — sending email returns 422. " \
-            "Does not change the photo."
+            "Does not change the photo. When profile phone numbers are enabled, " \
+            "phone_country, phone_number, and show_phone_number can be saved."
         else
-          "Updates given and family name. Email cannot be changed. Requires edit access to the admin area."
+          "Updates given and family name. Email cannot be changed. Requires edit access to the admin area. " \
+            "When profile phone numbers are enabled, phone_country, phone_number, and show_phone_number can be saved."
         end
       end
     end

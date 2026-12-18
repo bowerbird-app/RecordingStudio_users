@@ -10,7 +10,10 @@ module RecordingStudioUser
   module Directory
     extend UnconfirmedUser
 
-    PROFILE_ATTRIBUTE_KEYS = %i[first_name last_name description time_zone additional_profile_attributes].freeze
+    PHONE_ATTRIBUTE_KEYS = %i[phone_country phone_number show_phone_number].freeze
+    PROFILE_ATTRIBUTE_KEYS = (
+      %i[first_name last_name description time_zone additional_profile_attributes] + PHONE_ATTRIBUTE_KEYS
+    ).freeze
 
     module_function
 
@@ -122,7 +125,16 @@ module RecordingStudioUser
         profile.description = attrs[:description] if attrs.key?(:description)
         profile.time_zone = attrs.key?(:time_zone) ? attrs[:time_zone] : "UTC"
         profile.additional_profile_attributes = attrs[:additional_profile_attributes] || {}
+        assign_phone!(profile, attrs)
       end
+    end
+
+    def assign_phone!(profile, attrs)
+      profile.phone_country = attrs[:phone_country] if attrs.key?(:phone_country)
+      profile.phone_number = attrs[:phone_number] if attrs.key?(:phone_number)
+      return unless attrs.key?(:show_phone_number)
+
+      profile.show_phone_number = Phone.cast_flag(attrs[:show_phone_number])
     end
   end
 end

@@ -61,16 +61,16 @@ Mount prefix is the host’s API engine path. Dummy uses `/recording_studio_api`
 | --- | --- | --- | --- |
 | `GET` | `/recording_studio_api/apis/operations/v1/users` | AdminRoot `:view` | Offset list (`page`, `per_page`; default 50, max 100). Same order as Admin users. |
 | `GET` | `/recording_studio_api/apis/operations/v1/users/:id` | AdminRoot `:view` | One user |
-| `GET` | `/recording_studio_api/apis/operations/v1/users/:id/profile` | AdminRoot `:view` | Name, email, avatar |
+| `GET` | `/recording_studio_api/apis/operations/v1/users/:id/profile` | AdminRoot `:view` | Name, email, avatar. Phone when `profile_phone_enabled` and the number is shown. |
 | `POST` | `/recording_studio_api/apis/operations/v1/users` | AdminRoot `:edit` | Password: `create_user!`. No password and one-time codes on: `create_unconfirmed_user!`. No password and one-time codes off: `422` |
 | `PATCH` | `/recording_studio_api/apis/operations/v1/users/:id` | AdminRoot `:edit` | Profile fields only (`record_profile!`) |
-| `PATCH` | `/recording_studio_api/apis/operations/v1/users/:id/profile` | AdminRoot `:edit` | Given and family name only (`record_profile!`) |
-| `GET` | `/recording_studio_api/api/v1/users/:id/profile` | Own profile (`AccessGrant#owner`) | Same payload. Other people's ids return `403`. |
+| `PATCH` | `/recording_studio_api/apis/operations/v1/users/:id/profile` | AdminRoot `:edit` | Given and family name. Phone fields when `profile_phone_enabled`. |
+| `GET` | `/recording_studio_api/api/v1/users/:id/profile` | Own profile (`AccessGrant#owner`) | Same profile payload. Other people's ids return `403`. |
 | `PATCH` | `/recording_studio_api/api/v1/users/:id/profile` | Own profile, grant `:edit` | Same writes as operations profile. |
 
 Send writable fields at the JSON root. Do not wrap them in `attributes`.
 
-`users` (index), `users_create`, `users_update`, and `profile_update` pass `input_contract` on `RecordingStudioApi.register_endpoint`. Index declares `page` and `per_page` (offset paging; default 50, max 100). OpenAPI and MCP 0.17 copy `input_contract` fields into the operation schema. Index sets `reject_unknown` to `false`, so extra query keys are ignored and a non-integer `page` still falls back to page 1. `users_create`, `users_update`, and `profile_update` set `reject_unknown` to `true`, so extra keys return `422` with `Unknown parameters` naming the field. Those write tool schemas set `additionalProperties` to `false`. `email` is required on create. Update and profile update declare `id` (path) and `email` so `PATCH` can still return the explicit email error. Update does not declare `password`. Sending `email` on update or profile update returns `422`. Profile update declares only `first_name` and `last_name` besides `id` and `email`.
+`users` (index), `users_create`, `users_update`, and `profile_update` pass `input_contract` on `RecordingStudioApi.register_endpoint`. Index declares `page` and `per_page` (offset paging; default 50, max 100). OpenAPI and MCP 0.17 copy `input_contract` fields into the operation schema. Index sets `reject_unknown` to `false`, so extra query keys are ignored and a non-integer `page` still falls back to page 1. `users_create`, `users_update`, and `profile_update` set `reject_unknown` to `true`, so extra keys return `422` with `Unknown parameters` naming the field. Those write tool schemas set `additionalProperties` to `false`. `email` is required on create. Update and profile update declare `id` (path) and `email` so `PATCH` can still return the explicit email error. Update does not declare `password`. Sending `email` on update or profile update returns `422`. Profile update declares `first_name` and `last_name` besides `id` and `email`. When `config.profile_phone_enabled` is true it also declares `phone_country`, `phone_number`, and `show_phone_number`. The API schema is built at boot, so change the flag in an initializer and restart.
 
 ## Metric tools
 
@@ -84,9 +84,9 @@ A client that fails `can_view?` does not see the tools. `RecordingStudioMcp::Dis
 
 ## Fields
 
-Serialized keys on users endpoints: `id`, `email`, `first_name`, `last_name`, `time_zone`, `confirmed_at`, `created_at`, `updated_at`, `registered_with`, `identity_providers` (provider names), `additional_profile_attributes` (allowlisted extras only, default `locale`).
+Serialized keys on users endpoints: `id`, `email`, `first_name`, `last_name`, `time_zone`, `confirmed_at`, `created_at`, `updated_at`, `registered_with`, `identity_providers` (provider names), `additional_profile_attributes` (allowlisted extras only, default `locale`). When `config.profile_phone_enabled` is true, each user also includes `phone_country`, `phone_number`, and `show_phone_number`. Site admins see `phone_number` here even when `show_phone_number` is false.
 
-Serialized keys on profile endpoints: `first_name`, `last_name`, `email`, `avatar`. `avatar` is `RecordingStudioAttachable.attachment_payload` for the profile image recording (`{id, kind, name, urls}`), or `null` when there is no photo. There is no location field.
+Serialized keys on profile endpoints: `first_name`, `last_name`, `email`, `avatar`. `avatar` is `RecordingStudioAttachable.attachment_payload` for the profile image recording (`{id, kind, name, urls}`), or `null` when there is no photo. There is no location field. This payload is how the person appears to others. When `config.profile_phone_enabled` is true it includes `show_phone_number`. It includes `phone_country` and `phone_number` only when `show_phone_number` is true and a number is saved. A hidden number stays on the operations user payload and off this profile payload.
 
 Never returned: password digests, password params, reset/confirmation/unlock tokens, OTP secrets, or other credentials.
 
@@ -94,7 +94,7 @@ Writable on create: `email` (required), `password`, `password_confirmation`, `fi
 
 Writable on update (`users_update`): `first_name`, `last_name`, `time_zone`, allowlisted extra profile keys. `password` and `password_confirmation` are unknown fields and return `422`. Sending `email` returns `422` with `email cannot be changed through the operations users API`. People change their own email on the signed-in Change email screen when `config.email_change_enabled` is true. That setting defaults to `false`. This API stays read-only for email. People change or set their own password on the signed-in password screen when `config.password_change_enabled` is true. That screen sends a code, checks the code, then asks for the new password. That setting defaults to `false`. This API stays read-only for password.
 
-Writable on profile update (`profile_update`): `first_name`, `last_name`. Sending `email` returns the same `422`. Time zone, extras, password, and avatar writes are unknown fields and return `422`.
+Writable on profile update (`profile_update`): `first_name`, `last_name`. When `config.profile_phone_enabled` is true, also `phone_country`, `phone_number`, and `show_phone_number`. A blank `phone_number` clears the number and the country. Omitting those keys leaves the saved number alone. Sending `email` returns the same `422`. Time zone, extras, password, and avatar writes are unknown fields and return `422`. While the flag is false, the phone keys are unknown and return `422`.
 
 ## Create
 

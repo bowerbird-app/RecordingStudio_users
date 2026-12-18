@@ -425,6 +425,94 @@ class ApiTest < Minitest::Test
     refute names.key?(:additional_profile_attributes)
   end
 
+  def test_profile_phone_fields_follow_the_config_gate
+    fields = RecordingStudioUser::Api::Params.profile_update_input_fields
+    refute fields.key?(:phone_number)
+    refute fields.key?(:phone_country)
+    refute fields.key?(:show_phone_number)
+
+    names = RecordingStudioUser::Api::Params.profile_update_attributes(
+      FakeContext.new(actor: :staff, params: { first_name: "Ada", phone_number: "+61412345678", phone_country: "AU" })
+    )
+    refute names.key?(:phone_number)
+
+    with_profile_phone(true) do
+      enabled = RecordingStudioUser::Api::Params.profile_update_input_fields
+      assert_equal :string, enabled.fetch(:phone_country).fetch(:type)
+      assert_equal :string, enabled.fetch(:phone_number).fetch(:type)
+      assert_equal :boolean, enabled.fetch(:show_phone_number).fetch(:type)
+      refute enabled.fetch(:phone_number)[:required]
+
+      sliced = RecordingStudioUser::Api::Params.profile_update_attributes(
+        FakeContext.new(
+          actor: :staff,
+          params: {
+            first_name: "Ada",
+            phone_country: "AU",
+            phone_number: "",
+            show_phone_number: false,
+            time_zone: "UTC"
+          }
+        )
+      )
+      assert_equal "AU", sliced[:phone_country]
+      assert_equal "", sliced[:phone_number]
+      assert_equal false, sliced[:show_phone_number]
+      refute sliced.key?(:time_zone)
+    end
+  end
+
+  def test_serialize_hides_a_private_number_on_the_profile_and_shows_it_to_operations
+    profile = Struct.new(
+      :first_name, :last_name, :time_zone, :additional_profile_attributes,
+      :phone_country, :phone_number, :show_phone_number,
+      keyword_init: true
+    ) do
+      def show_phone_number?
+        show_phone_number
+      end
+    end.new(
+      first_name: "Ada",
+      last_name: "Lovelace",
+      time_zone: "UTC",
+      additional_profile_attributes: {},
+      phone_country: "AU",
+      phone_number: "+61412345678",
+      show_phone_number: false
+    )
+    user = Struct.new(:id, :email, :registered_with, :identities, keyword_init: true).new(
+      id: "user-1",
+      email: "ada@example.com",
+      registered_with: "otp",
+      identities: []
+    )
+
+    hidden = with_profile_lookup(profile) do
+      with_singleton_method(RecordingStudioUser.singleton_class, :profile_image_recording_for, proc {}) do
+        RecordingStudioUser::Api::Serialize.profile(user, actor: :staff)
+      end
+    end
+    assert_equal false, hidden.fetch(:show_phone_number)
+    refute hidden.key?(:phone_number)
+    refute hidden.key?(:phone_country)
+
+    operations = with_profile_lookup(profile) do
+      RecordingStudioUser::Api::Serialize.user(user)
+    end
+    assert_equal "+61412345678", operations.fetch(:phone_number)
+    assert_equal "AU", operations.fetch(:phone_country)
+    assert_equal false, operations.fetch(:show_phone_number)
+
+    profile.show_phone_number = true
+    shown = with_profile_lookup(profile) do
+      with_singleton_method(RecordingStudioUser.singleton_class, :profile_image_recording_for, proc {}) do
+        RecordingStudioUser::Api::Serialize.profile(user, actor: :staff)
+      end
+    end
+    assert_equal "+61412345678", shown.fetch(:phone_number)
+    assert_equal true, shown.fetch(:show_phone_number)
+  end
+
   def test_update_attributes_reject_email
     context = FakeContext.new(
       actor: :staff,
@@ -705,6 +793,29 @@ class ApiTest < Minitest::Test
   end
 
   private
+
+  def with_profile_phone(enabled)
+    previous = RecordingStudioUser.config.profile_phone_enabled
+    RecordingStudioUser.config.profile_phone_enabled = enabled
+    yield
+  ensure
+    RecordingStudioUser.config.profile_phone_enabled = previous
+  end
+
+  def with_profile_lookup(profile)
+    with_profile_phone(true) do
+      singleton = RecordingStudioUser::Directory.singleton_class
+      original = singleton.instance_method(:profile_for)
+      verbose = $VERBOSE
+      $VERBOSE = nil
+      singleton.define_method(:profile_for) { |_record| profile }
+      yield
+    ensure
+      $VERBOSE = nil
+      singleton.define_method(:profile_for, original) if defined?(singleton) && defined?(original)
+      $VERBOSE = verbose
+    end
+  end
 
   def without_profile_lookup
     singleton = RecordingStudioUser::Directory.singleton_class

@@ -228,6 +228,28 @@ class MigrationsGeneratorTest < Minitest::Test
     )
   end
 
+  def test_phone_migration_is_idempotent
+    template = File.read(
+      File.expand_path(
+        "../lib/generators/recording_studio_user/migrations/templates/" \
+        "add_phone_to_recording_studio_user_profiles.rb.tt",
+        __dir__
+      )
+    )
+
+    assert_includes template, "class AddPhoneToRecordingStudioUserProfiles"
+    assert_includes template, "column_exists?(:recording_studio_user_profiles, :phone_country)"
+    assert_includes template, "column_exists?(:recording_studio_user_profiles, :phone_number)"
+    assert_includes template, "column_exists?(:recording_studio_user_profiles, :show_phone_number)"
+    assert_includes template, "add_column :recording_studio_user_profiles, :phone_country, :string, limit: 2"
+    assert_includes template, "add_column :recording_studio_user_profiles, :phone_number, :string"
+    assert_includes template, "add_column :recording_studio_user_profiles, :show_phone_number, :boolean, null: false, default: false"
+    assert_includes(
+      RecordingStudioUser::Generators::MigrationsGenerator::MIGRATIONS,
+      "add_phone_to_recording_studio_user_profiles"
+    )
+  end
+
   def test_remember_token_migration_is_idempotent
     template = File.read(
       File.expand_path(

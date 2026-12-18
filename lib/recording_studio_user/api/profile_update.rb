@@ -21,6 +21,8 @@ module RecordingStudioUser
                  update.apply!(attributes)
                end
         Serialize.profile(user, actor: Access.actor_for(context))
+      rescue ActiveRecord::RecordInvalid => e
+        Errors.from_record_invalid(e)
       end
 
       private

@@ -1,5 +1,24 @@
 # Upgrading
 
+## 0.55.0
+
+Bump to `0.55.0`. Require FlatPack `0.5.13` or newer (`flat_pack` >= 0.5.13). Run the Users migrations and migrate:
+
+```bash
+bin/rails generate recording_studio_user:migrations
+bin/rails db:migrate
+```
+
+That adds `phone_country` (string, limit 2), `phone_number` (string), and `show_phone_number` (boolean, default false, null false) on `recording_studio_user_profiles`. The migration does nothing when a column is already there.
+
+`config.profile_phone_enabled` defaults to `false`. Set it to `true` to show the phone field and the visibility switch on Edit Profile. My Profile shows the stored number to the owner. **Hidden** appears when `show_phone_number` is false. `RecordingStudioUser.public_phone_for(profile)` returns the number only when the flag is on and the switch is on.
+
+The profile API payload is how the person appears to others. With the flag on it includes `show_phone_number`, and it includes `phone_number` only when the switch is on. The operations users payload includes `phone_country`, `phone_number`, and `show_phone_number` for site admins even when the switch is off. Profile update accepts those three keys when the flag is on. A blank `phone_number` clears the number and the country. The API schema is built at boot.
+
+`record_profile!(user, first_name:, last_name:)` does not clear a saved number. Pass `phone_number:` (including `""`) to set or clear it. Country codes and dial codes come from `FlatPack::PhoneCountries`. A national leading 0 is dropped, except dial code 39 (Italy and Vatican), which keeps it. A pasted `+` number is matched to the selected country's dial code.
+
+Translate `recording_studio_user.profile.phone_number`, `recording_studio_user.profile.show_phone_number`, `recording_studio_user.profile.phone_hidden`, `recording_studio_user.profile.errors.phone_number`, and `recording_studio_user.profile.errors.phone_country`.
+
 ## 0.54.0
 
 Bump to `0.54.0`. Run the Users migrations and migrate:

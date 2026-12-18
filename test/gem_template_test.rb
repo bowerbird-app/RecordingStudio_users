@@ -4,7 +4,7 @@ require "test_helper"
 
 class RecordingStudioUserTest < Minitest::Test
   def test_version_and_engine_exist
-    assert_equal "0.54.0", RecordingStudioUser::VERSION
+    assert_equal "0.55.0", RecordingStudioUser::VERSION
     assert_equal "recording_studio_user/code_sign_in", RecordingStudioUser::CodeSignInToken::PURPOSE
     assert_operator RecordingStudioUser::Services::OpenCodeSignIn, :<, RecordingStudio::Services::BaseService
     assert_kind_of Class, RecordingStudioUser::Engine
@@ -353,7 +353,7 @@ class RecordingStudioUserTest < Minitest::Test
       assert_includes contents, 'gem "recording_studio_logs", "~> 0.9"'
       assert_includes contents, 'github: "bowerbird-app/RecordingStudio_logs"'
       assert_includes contents, 'tag: "v0.9.0"'
-      assert_includes contents, 'gem "flat_pack", "~> 0.5", github: "bowerbird-app/flatpack", tag: "v0.5.7"'
+      assert_includes contents, 'gem "flat_pack", "~> 0.5", github: "bowerbird-app/flatpack", tag: "v0.5.13"'
       refute_includes contents, 'tag: "v0.2.0"'
       refute_includes contents, "d005941bf5a09a51582d5b7418fe5486738474eb"
       refute_includes contents, "d1206e7c515bff9c25c01a2f5c6399d208ba667e"
@@ -368,9 +368,10 @@ class RecordingStudioUserTest < Minitest::Test
       assert_includes lock, "tag: v0.9.0"
       assert_includes lock, "bd39e2691f888af2d9a317553cd892a1b92428d1"
       assert_includes lock, "recording_studio_logs (0.9.0)"
-      assert_includes lock, "tag: v0.5.7"
-      assert_includes lock, "flat_pack (0.5.7)"
-      assert_includes lock, "28aa1546e58ea0d6e5384af381a79c8be574c8a1"
+      assert_includes lock, "tag: v0.5.13"
+      assert_includes lock, "flat_pack (0.5.13)"
+      assert_includes lock, "7136e0c12352c22d28e84404acf1dc7f3013da0d"
+      refute_includes lock, "28aa1546e58ea0d6e5384af381a79c8be574c8a1"
       refute_includes lock, "tag: v0.2.0"
       refute_includes lock, "flat_pack (0.2.0)"
       refute_includes lock, "2286d0f8c494a67f7a71370d2987cfc435b0c430"
@@ -380,7 +381,7 @@ class RecordingStudioUserTest < Minitest::Test
     end
 
     gemspec = File.read(File.expand_path("../recording_studio_user.gemspec", __dir__))
-    assert_includes gemspec, '"flat_pack", ">= 0.5.7"'
+    assert_includes gemspec, '"flat_pack", ">= 0.5.13"'
     assert_includes gemspec, '"recording_studio_admin", ">= 2.16.0", "< 3"'
   end
 

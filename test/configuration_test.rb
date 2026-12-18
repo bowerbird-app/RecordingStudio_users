@@ -47,6 +47,16 @@ class ConfigurationTest < Minitest::Test
     assert_equal 10, @configuration.password_reset_ip_limit
     assert_equal 15.minutes, @configuration.password_reset_period
     assert_equal 12, @configuration.minimum_password_length
+    refute @configuration.profile_phone_enabled
+    refute_predicate @configuration, :profile_phone_enabled?
+  end
+
+  def test_profile_phone_enabled_casts_booleans
+    @configuration.profile_phone_enabled = "true"
+    assert_predicate @configuration, :profile_phone_enabled?
+
+    @configuration.profile_phone_enabled = "0"
+    refute_predicate @configuration, :profile_phone_enabled?
   end
 
   def test_after_registration_accepts_callable_and_string_and_allows_multiple
