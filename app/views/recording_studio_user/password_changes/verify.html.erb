@@ -1,0 +1,59 @@
+<%# content_for escapes into a safe buffer, then the layout strips that flag and escapes again. %>
+<% content_for :title, t("recording_studio_user.profile.password_change.verify_title").html_safe %>
+<% if @masked_email.present? %>
+  <% content_for :subtitle, t("recording_studio_user.profile.password_change.verify_subtitle", email: @masked_email).html_safe %>
+<% end %>
+
+<% flat_pack_page_nav(round: true, style: :default) do |nav| %>
+  <% nav.with_back(href: edit_password_profile_path, tooltip: t("recording_studio_user.profile.password_change.#{@password_mode}_title")) %>
+<% end %>
+
+<%= render FlatPack::Grid::Component.new(cols: 2) do %>
+  <div class="space-y-4">
+    <%= form_with url: verify_password_profile_path, method: :post do %>
+      <div class="space-y-4">
+        <%= render FlatPack::TextInput::Component.new(
+              name: "code",
+              id: "password_change_code",
+              label: t("recording_studio_user.profile.password_change.code"),
+              required: true,
+              inputmode: "numeric",
+              autocomplete: "one-time-code",
+              maxlength: 6
+            ) %>
+        <%= render FlatPack::PasswordInput::Component.new(
+              name: "password",
+              id: "password",
+              label: t("recording_studio_user.profile.password_change.new_password"),
+              required: true,
+              autocomplete: "new-password",
+              help_text: t("recording_studio_user.auth.password_minimum", count: RecordingStudioUser.config.minimum_password_length),
+              error: @password_error
+            ) %>
+        <% if RecordingStudioUser.config.require_password_confirmation? %>
+          <%= render FlatPack::PasswordInput::Component.new(
+                name: "password_confirmation",
+                id: "password_confirmation",
+                label: t("recording_studio_user.profile.password_change.confirm_new_password"),
+                required: true,
+                autocomplete: "new-password",
+                error: @confirmation_error
+              ) %>
+        <% end %>
+        <%= render FlatPack::Button::Component.new(
+              text: t("recording_studio_user.profile.password_change.save"),
+              type: "submit",
+              style: :primary
+            ) %>
+      </div>
+    <% end %>
+
+    <%= form_with url: resend_password_profile_path, method: :post do %>
+      <%= render FlatPack::Button::Component.new(
+            text: t("recording_studio_user.profile.password_change.resend"),
+            type: "submit",
+            style: :secondary
+          ) %>
+    <% end %>
+  </div>
+<% end %>

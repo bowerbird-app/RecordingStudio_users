@@ -1,0 +1,30 @@
+<%# content_for escapes into a safe buffer, then the layout strips that flag and escapes again. %>
+<% content_for :title, t("recording_studio_user.profile.password_change.#{@password_mode}_title").html_safe %>
+<% content_for :subtitle, t("recording_studio_user.profile.password_change.subtitle").html_safe %>
+
+<% flat_pack_page_nav(round: true, style: :default) do |nav| %>
+  <% nav.with_back(href: edit_profile_path, tooltip: t("recording_studio_user.profile.edit_profile")) %>
+<% end %>
+
+<%= render FlatPack::Grid::Component.new(cols: 2) do %>
+  <div>
+    <div class="mb-8">
+      <%= render FlatPack::TextInput::Component.new(
+            name: "current_email",
+            id: "current_email",
+            label: t("recording_studio_user.profile.email"),
+            value: @current_email,
+            disabled: true,
+            autocomplete: "email"
+          ) %>
+    </div>
+
+    <%= form_with url: password_profile_path, method: :post do %>
+      <%= render FlatPack::Button::Component.new(
+            text: t("recording_studio_user.profile.password_change.send_code"),
+            type: "submit",
+            style: :primary
+          ) %>
+    <% end %>
+  </div>
+<% end %>

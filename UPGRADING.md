@@ -1,5 +1,21 @@
 # Upgrading
 
+## 0.51.0
+
+Bump to `0.51.0`. There is no migration. Sign-in, stored accounts, and the challenges table stay as they are.
+
+`config.password_change_enabled` defaults to `false`, the same way `email_change_enabled` and `otp_enabled` do. Set `config.password_change_enabled = true` to opt in. While it is false, **Change password** and **Set password** are not in the page nav. `GET` and `POST` `/profile/password`, `/profile/password/verify`, and `/profile/password/resend` respond with 404 before sign-in, a one-time code, or a password write.
+
+When it is true, the profile page nav includes **Change password** for an account that already has `encrypted_password`, and **Set password** when that column is blank. The actor must be able to edit the profile. The item opens `/profile/password`, then `/profile/password/verify`. **Send code** emails a six-digit code to the current address. The code is a `password_change` challenge. The plaintext code is not stored. The new password is checked against `minimum_password_length`, Devise's maximum length, and `require_password_confirmation` before the code is spent. A blank, short, long, or mismatched password leaves the challenge unused.
+
+Verifying the code writes the password in the same transaction that consumes the challenge. `AccountLockout.reset_password!` clears a password pause. `password.changed.recording_studio_user` is published after commit with `user_id` and `action` (`:changed` or `:set`). The account email gets a notice. This session stays signed in. Other sessions stop working because the password salt changed.
+
+An account created with OTP keeps `registered_with` as `otp`. After a password is set, password sign-in and password reset accept that password. An OTP account with a blank password still cannot sign in or reset with a password.
+
+The screen works with OAuth on or off, and with `otp_enabled` on or off. It still needs the challenges table.
+
+Translate `recording_studio_user.profile.change_password`, `recording_studio_user.profile.set_password`, the `recording_studio_user.profile.password_change` keys, `recording_studio_user.profile.password_changed`, `recording_studio_user.otp.password_change_heading`, and `recording_studio_user.otp.password_change_intro`.
+
 ## 0.50.0
 
 Bump to `0.50.0`. Run the Users migrations and migrate:

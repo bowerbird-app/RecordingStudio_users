@@ -31,6 +31,8 @@ fr:
       background_hint: Une image large derrière votre photo.
       email: E-mail
       change_email: Changer l'e-mail
+      change_password: Changer le mot de passe
+      set_password: Définir le mot de passe
       subtitle_with_language: Changez votre nom, e-mail, fuseau horaire, langue, photo ou couverture.
       subtitle: Changez votre nom, e-mail, fuseau horaire, photo ou couverture.
       email_change:
@@ -58,6 +60,36 @@ fr:
       email_changed:
         heading: Votre e-mail a été modifié
         intro: L'e-mail de votre compte est maintenant %{email}.
+        unrequested: Si vous n'êtes pas à l'origine de ce changement, réinitialisez votre mot de passe.
+      password_change:
+        change_title: Changer le mot de passe
+        set_title: Définir le mot de passe
+        subtitle: Nous enverrons un code à cette adresse.
+        send_code: Envoyer le code
+        sent: Code envoyé. Regardez votre boîte de réception.
+        changed: Mot de passe mis à jour.
+        set: Mot de passe enregistré.
+        verify_title: Vérifiez vos e-mails
+        verify_subtitle: Entrez le code envoyé à %{email}
+        code: Code de vérification
+        new_password: Nouveau mot de passe
+        confirm_new_password: Confirmez le nouveau mot de passe
+        save: Enregistrer le mot de passe
+        resend: Renvoyer le code
+        start_over: Recommencez pour obtenir un nouveau code.
+        could_not_send: Nous n'avons pas pu envoyer ce code.
+        errors:
+          blank: Entrez un mot de passe.
+          too_short:
+            one: Utilisez au moins %{count} caractère.
+            other: Utilisez au moins %{count} caractères.
+          too_long: Ce mot de passe est trop long.
+          confirmation: Ces mots de passe ne correspondent pas.
+      password_changed:
+        changed_heading: Votre mot de passe a été modifié
+        set_heading: Un mot de passe a été ajouté
+        changed_intro: Le mot de passe de votre compte vient d'être modifié.
+        set_intro: Un mot de passe vient d'être ajouté à votre compte.
         unrequested: Si vous n'êtes pas à l'origine de ce changement, réinitialisez votre mot de passe.
       document_title: "%{page} | Recording Studio User"
       errors:
@@ -170,6 +202,8 @@ fr:
       login_intro: Utilisez le code ci-dessous pour vous connecter.
       email_change_heading: "Confirmez votre nouvel e-mail pour %{app_name}"
       email_change_intro: Utilisez le code ci-dessous pour confirmer cette adresse e-mail.
+      password_change_heading: "Votre code de mot de passe pour %{app_name}"
+      password_change_intro: Utilisez le code ci-dessous pour changer votre mot de passe.
       expires_in_minutes: Ce code expire dans %{minutes} minutes.
       unrequested: "Si vous n'avez rien demandé, vous pouvez ignorer cet e-mail."
       use_this_code: Utilisez ce code pour terminer la connexion.

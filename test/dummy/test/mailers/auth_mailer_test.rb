@@ -251,6 +251,47 @@ class AuthMailerTest < ActiveSupport::TestCase
     refute_includes result.challenge.attributes.except("delivery_code_ciphertext").to_json, code
   end
 
+  test "password change code is mailed to the current address" do
+    user = password_user("password-change-mail")
+    result = RecordingStudioUser::Services::IssueOtp.call(user: user, purpose: "password_change")
+    code = result.challenge.decrypt_delivery_code!
+    mail = ActionMailer::Base.deliveries.last
+
+    assert result.issued?
+    assert_nil result.challenge.target_email
+    assert_equal [user.email], mail.to
+    assert_equal I18n.t("recording_studio_user.otp.password_change_heading", app_name: app_name), mail.subject
+    assert_code_mail(mail, code, "recording_studio_user.otp.password_change_intro")
+    refute_includes result.challenge.attributes.except("delivery_code_ciphertext").to_json, code
+  end
+
+  test "the account is told when a password is changed or set and gets no code" do
+    user = password_user("password-notice")
+
+    RecordingStudioUser::AuthMailer.deliver(RecordingStudioUser::AuthMailer.password_changed(user.id, :changed))
+    changed = ActionMailer::Base.deliveries.last
+    changed_text = changed.text_part.body.to_s
+
+    assert_equal [user.email], changed.to
+    assert_equal I18n.t("recording_studio_user.profile.password_changed.changed_heading"), changed.subject
+    assert_includes changed_text, I18n.t("recording_studio_user.profile.password_changed.changed_intro")
+    assert_includes changed_text, I18n.t("recording_studio_user.profile.password_changed.unrequested")
+    refute_includes changed_text, "This code expires"
+    refute_match(/\b\d{6}\b/, changed_text)
+
+    ActionMailer::Base.deliveries.clear
+    RecordingStudioUser::AuthMailer.deliver(RecordingStudioUser::AuthMailer.password_changed(user.id, :set))
+    set_mail = ActionMailer::Base.deliveries.last
+
+    assert_equal I18n.t("recording_studio_user.profile.password_changed.set_heading"), set_mail.subject
+    assert_includes set_mail.text_part.body.to_s, I18n.t("recording_studio_user.profile.password_changed.set_intro")
+
+    ActionMailer::Base.deliveries.clear
+    delivery = RecordingStudioUser::AuthMailer.password_changed(nil, :changed)
+    assert_kind_of ActionMailer::Base::NullMail, delivery.message
+    assert_empty ActionMailer::Base.deliveries
+  end
+
   test "the previous address is told the email changed and gets no code" do
     user = password_user("changed-notice")
     previous = user.email

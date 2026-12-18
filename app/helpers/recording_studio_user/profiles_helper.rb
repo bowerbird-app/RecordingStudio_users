@@ -16,6 +16,11 @@ module RecordingStudioUser
       RecordingStudioUser.display_name_for(user)
     end
 
+    def profile_password_label(user)
+      key = user.encrypted_password.present? ? "change_password" : "set_password"
+      t("recording_studio_user.profile.#{key}")
+    end
+
     def profile_locale_allowlisted?
       ProfileLocales.allowlisted?
     end

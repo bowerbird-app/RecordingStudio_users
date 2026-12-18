@@ -116,6 +116,10 @@ RecordingStudioUser.configure do |config|
   # Profile email change. Leave false until add_target_email has been migrated.
   # Set true to add Change email to the profile page nav.
   config.email_change_enabled = false
+  # Profile password change. Leave false until you want Change password / Set
+  # password on the profile page nav. No extra migration. It uses the OTP
+  # challenges table. It works with otp_enabled on or off.
+  config.password_change_enabled = false
   # Account lockout. Failures in the window pause that sign-in method for the
   # duration. A correct code or password during the pause looks like a normal
   # miss. Code and password pauses are separate. One email is sent when a

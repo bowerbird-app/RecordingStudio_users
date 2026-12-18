@@ -92,6 +92,18 @@ end
 
 While it is false, Change email stays off the profile page nav. Edit Profile still shows the current address in a disabled field. `GET` and `POST` `/profile/email`, `/profile/email/verify`, and `/profile/email/resend` respond with 404 and do not issue a code or change `users.email`.
 
+### Change or set a password
+
+`0.51.0` adds no migration. `config.password_change_enabled` defaults to `false`. Opt in when the challenges table is already present:
+
+```ruby
+RecordingStudioUser.configure do |config|
+  config.password_change_enabled = true
+end
+```
+
+While it is false, Change password and Set password stay off the profile page nav. `GET` and `POST` `/profile/password`, `/profile/password/verify`, and `/profile/password/resend` respond with 404 and do not issue a code or change `encrypted_password`. The label is **Change password** when a password is already stored, and **Set password** when it is blank. The code purpose is `password_change`. After an OTP account sets a password, that password works for sign-in and reset. `registered_with` does not change.
+
 ### Route mapping
 
 Mount password and OTP auth with the host helper (dummy and new installs use this):

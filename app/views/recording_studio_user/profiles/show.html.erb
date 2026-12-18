@@ -5,6 +5,10 @@
       RecordingStudioUser::ProfileAccess.authorized?(current_user, @profile_recording, role: :edit) %>
   <% register_page_nav t("recording_studio_user.profile.change_email"), edit_email_profile_path, role: :secondary %>
 <% end %>
+<% if RecordingStudioUser.config.password_change_enabled? &&
+      RecordingStudioUser::ProfileAccess.authorized?(current_user, @profile_recording, role: :edit) %>
+  <% register_page_nav profile_password_label(current_user), edit_password_profile_path, role: :secondary %>
+<% end %>
 <% if RecordingStudioUser.config.omniauth_configured? %>
   <% register_page_nav(
     t("recording_studio_user.profile.sign_in_methods"),

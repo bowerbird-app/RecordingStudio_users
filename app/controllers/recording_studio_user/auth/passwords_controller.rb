@@ -15,7 +15,7 @@ module RecordingStudioUser
         email = resource_params[:email]
         if password_attempt_allowed?(:reset, email)
           user = resource_class.find_for_database_authentication(email: email)
-          user.send_reset_password_instructions if user && !user.registered_with_otp?
+          user.send_reset_password_instructions if user && password_reset_allowed?(user)
         end
 
         neutral_reset_response
@@ -42,6 +42,12 @@ module RecordingStudioUser
 
       def resource_class
         RecordingStudioUser.config.user_class
+      end
+
+      def password_reset_allowed?(user)
+        return true unless user.registered_with_otp?
+
+        user.encrypted_password.present?
       end
 
       # Same notice for a known address, an unknown address, an OTP-only

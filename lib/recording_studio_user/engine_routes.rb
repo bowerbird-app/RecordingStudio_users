@@ -10,7 +10,16 @@ module RecordingStudioUser
           mapper.get "sign-in-methods", to: "sign_in_methods#show", as: :sign_in_methods
           mapper.resources :identities, only: %i[destroy], param: :provider
           draw_profile_email(mapper)
+          draw_profile_password(mapper)
         end
+      end
+
+      def draw_profile_password(mapper)
+        mapper.get "password", to: "password_changes#edit", as: :edit_password
+        mapper.post "password", to: "password_changes#create", as: :password
+        mapper.get "password/verify", to: "password_changes#verify", as: :verify_password
+        mapper.post "password/verify", to: "password_changes#submit_verify"
+        mapper.post "password/resend", to: "password_changes#resend", as: :resend_password
       end
 
       def draw_profile_email(mapper)
