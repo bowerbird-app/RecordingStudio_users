@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "pending_profile"
+require_relative "profile_assignment"
 require_relative "profile_memo"
 require_relative "profile_owner"
 require_relative "unconfirmed_user"
@@ -118,23 +119,7 @@ module RecordingStudioUser
     end
 
     def profile_assignment(user, attrs)
-      lambda do |profile|
-        profile.user_id = user.id
-        profile.first_name = attrs[:first_name]
-        profile.last_name = attrs[:last_name]
-        profile.description = attrs[:description] if attrs.key?(:description)
-        profile.time_zone = attrs.key?(:time_zone) ? attrs[:time_zone] : "UTC"
-        profile.additional_profile_attributes = attrs[:additional_profile_attributes] || {}
-        assign_phone!(profile, attrs)
-      end
-    end
-
-    def assign_phone!(profile, attrs)
-      profile.phone_country = attrs[:phone_country] if attrs.key?(:phone_country)
-      profile.phone_number = attrs[:phone_number] if attrs.key?(:phone_number)
-      return unless attrs.key?(:show_phone_number)
-
-      profile.show_phone_number = Phone.cast_flag(attrs[:show_phone_number])
+      ProfileAssignment.for(user, attrs)
     end
   end
 end

@@ -243,7 +243,8 @@ class MigrationsGeneratorTest < Minitest::Test
     assert_includes template, "column_exists?(:recording_studio_user_profiles, :show_phone_number)"
     assert_includes template, "add_column :recording_studio_user_profiles, :phone_country, :string, limit: 2"
     assert_includes template, "add_column :recording_studio_user_profiles, :phone_number, :string"
-    assert_includes template, "add_column :recording_studio_user_profiles, :show_phone_number, :boolean, null: false, default: false"
+    show_phone = "add_column :recording_studio_user_profiles, :show_phone_number, :boolean, null: false, default: false"
+    assert_includes template, show_phone
     assert_includes(
       RecordingStudioUser::Generators::MigrationsGenerator::MIGRATIONS,
       "add_phone_to_recording_studio_user_profiles"

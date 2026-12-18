@@ -56,12 +56,14 @@ require "recording_studio_user/after_registration"
 require "recording_studio_user/signup_source"
 require "recording_studio_user/registration_completed"
 require "recording_studio_user/omniauth"
+require "recording_studio_user/public_phone"
 
 locale_files = Dir[File.expand_path("../config/locales/**/*.{yml,rb}", __dir__)]
 I18n.load_path |= locale_files
 
 module RecordingStudioUser
   extend ProfileImages
+  extend PublicPhone
 
   RateLimited = Services::OtpRateLimiter::RateLimited
   OtpProof = Struct.new(:purpose, keyword_init: true)
@@ -99,21 +101,6 @@ module RecordingStudioUser
 
     def profile_for(user)
       Directory.profile_for(user)
-    end
-
-    # The number other people may see. Nil unless phone numbers are enabled
-    # and this profile shows the number.
-    def public_phone_for(record)
-      return unless config.profile_phone_enabled?
-
-      profile = if record.respond_to?(:phone_number) && record.respond_to?(:show_phone_number?)
-                  record
-                else
-                  profile_for(record)
-                end
-      return unless profile&.show_phone_number?
-
-      profile.phone_number.presence
     end
 
     def access_eligible?(actor) = AccessEligibility.eligible?(actor)

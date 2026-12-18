@@ -57,14 +57,23 @@ module RecordingStudioUser
     private
 
     def normalize_phone
+      strip_phone_fields
+      return clear_phone if phone_number.blank?
+
+      apply_normalized_phone
+    end
+
+    def strip_phone_fields
       self.phone_country = phone_country.to_s.strip.upcase.presence
       self.phone_number = phone_number.to_s.strip.presence
-      if phone_number.blank?
-        self.phone_number = nil
-        self.phone_country = nil
-        return
-      end
+    end
 
+    def clear_phone
+      self.phone_number = nil
+      self.phone_country = nil
+    end
+
+    def apply_normalized_phone
       normalized = Phone.normalize(phone_country, phone_number)
       return unless normalized
 
@@ -78,10 +87,18 @@ module RecordingStudioUser
       self.phone_country = nil if phone_country.blank?
       return if Phone.normalize(phone_country, phone_number)
 
-      if Phone.find_country(phone_country).nil?
-        errors.add(:phone_country, I18n.t("recording_studio_user.profile.errors.phone_country"))
-      end
+      add_phone_errors
+    end
+
+    def add_phone_errors
+      add_phone_country_error
       errors.add(:phone_number, I18n.t("recording_studio_user.profile.errors.phone_number"))
+    end
+
+    def add_phone_country_error
+      return if Phone.find_country(phone_country)
+
+      errors.add(:phone_country, I18n.t("recording_studio_user.profile.errors.phone_country"))
     end
   end
 end

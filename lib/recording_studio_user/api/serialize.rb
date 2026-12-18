@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative "phone_payload"
+
 module RecordingStudioUser
   module Api
     module Serialize
@@ -48,7 +50,7 @@ module RecordingStudioUser
           last_name: fields[:last_name],
           email: identity[:email],
           avatar: avatar_payload(record, actor: actor)
-        }.merge(profile_phone_fields(Directory.profile_for(record)))
+        }.merge(PhonePayload.profile_fields(Directory.profile_for(record)))
       end
 
       def avatar_payload(record, actor:)
@@ -77,32 +79,7 @@ module RecordingStudioUser
           last_name: profile&.last_name,
           time_zone: profile&.time_zone,
           additional_profile_attributes: extras
-        }.merge(user_phone_fields(profile))
-      end
-
-      # Site admins read this on the operations users payload, including a
-      # number the person has chosen to hide.
-      def user_phone_fields(profile)
-        return {} unless RecordingStudioUser.config.profile_phone_enabled?
-
-        {
-          phone_country: profile&.phone_country,
-          phone_number: profile&.phone_number,
-          show_phone_number: profile&.show_phone_number? || false
-        }
-      end
-
-      # Public profile payload is how the person appears to others.
-      # The number is included only when they show it. The switch is included
-      # so the owner can read it back.
-      def profile_phone_fields(profile)
-        return {} unless RecordingStudioUser.config.profile_phone_enabled?
-
-        visible = profile&.show_phone_number? || false
-        fields = { show_phone_number: visible }
-        return fields unless visible && profile&.phone_number.present?
-
-        fields.merge(phone_country: profile.phone_country, phone_number: profile.phone_number)
+        }.merge(PhonePayload.user_fields(profile))
       end
 
       def timestamps(record)

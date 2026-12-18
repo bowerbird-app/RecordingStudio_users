@@ -12,32 +12,36 @@ module RecordingStudioUser
     module_function
 
     def normalize(country_code, raw)
-      kind, digits = split_digits(raw)
-      return if digits.blank?
-
-      if kind == :international
-        dial = longest_dial(digits)
-        return if dial.blank?
-
-        country = country_for_dial(country_code, dial)
-        return if country.nil?
-
-        national = strip_trunk(digits[dial.length..], dial)
-        dial_code = dial
-      else
-        country = find_country(country_code)
-        return if country.nil?
-
-        national = strip_trunk(digits, country.dial)
-        dial_code = country.dial
-      end
-
+      country, dial, national = parts_for(country_code, raw)
       return if national.blank?
 
-      e164 = "+#{dial_code}#{national}"
+      e164 = "+#{dial}#{national}"
       return unless e164.match?(E164)
 
       Normalized.new(country: country.code, e164: e164)
+    end
+
+    def parts_for(country_code, raw)
+      kind, digits = split_digits(raw)
+      return if digits.blank?
+      return international_parts(country_code, digits) if kind == :international
+
+      national_parts(country_code, digits)
+    end
+
+    def international_parts(country_code, digits)
+      dial = longest_dial(digits)
+      country = dial.present? ? country_for_dial(country_code, dial) : nil
+      return if country.nil?
+
+      [country, dial, strip_trunk(digits[dial.length..], dial).presence]
+    end
+
+    def national_parts(country_code, digits)
+      country = find_country(country_code)
+      return if country.nil?
+
+      [country, country.dial, strip_trunk(digits, country.dial).presence]
     end
 
     # National digits for the phone field. Submitting them again with the

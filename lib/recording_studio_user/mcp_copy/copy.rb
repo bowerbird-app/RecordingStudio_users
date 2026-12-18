@@ -89,7 +89,7 @@ module RecordingStudioUser
         "users_create" => "The new user.",
         "users_show" => "The user.",
         "users_update" => "The user after the change.",
-        "profile_show" => "first_name, last_name, email, and avatar. When phone numbers are enabled, show_phone_number, and phone_number only when it is shown.",
+        "profile_show" => "first_name, last_name, email, and avatar. phone_number only when it is shown.",
         "profile_update" => "The profile after the name change."
       }.freeze
     end

@@ -61,7 +61,7 @@ class PhoneTest < Minitest::Test
   def test_cast_flag_uses_the_last_checkbox_value
     assert_equal false, RecordingStudioUser::Phone.cast_flag("0")
     assert_equal true, RecordingStudioUser::Phone.cast_flag("1")
-    assert_equal true, RecordingStudioUser::Phone.cast_flag(["0", "1"])
+    assert_equal true, RecordingStudioUser::Phone.cast_flag(%w[0 1])
     assert_equal false, RecordingStudioUser::Phone.cast_flag(false)
   end
 
