@@ -1,5 +1,20 @@
 # Upgrading
 
+## 0.54.0
+
+Bump to `0.54.0`. Run the Users migrations and migrate:
+
+```bash
+bin/rails generate recording_studio_user:migrations
+bin/rails db:migrate
+```
+
+That adds a nullable `invited_at` datetime on `users`. The migration does nothing when the column is already there.
+
+A site admin sees **Invite user** on the Users screen. The form needs `otp_enabled` and `otp_login_enabled`. It does not need public OTP registration. The email links to sign-in with the address filled in. The account stays unconfirmed until that person enters a one-time code. `cleanup_otp` keeps a resent invite for `unconfirmed_user_retention` from `invited_at`.
+
+Translate `recording_studio_user.admin.invites` and `recording_studio_user.invite`.
+
 ## 0.52.0
 
 Bump to `0.52.0`. Run the Users migrations and migrate:

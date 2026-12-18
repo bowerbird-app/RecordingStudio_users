@@ -73,11 +73,17 @@ module RecordingStudioUser
       def purpose_for_existing(user)
         if PasswordConfirmation.pending?(user)
           :confirmation
+        elsif invited_registration?(user)
+          :registration
         elsif registration_pending?(user)
           registration_purpose
         elsif RecordingStudioUser.config.otp_login_enabled?
           :login
         end
+      end
+
+      def invited_registration?(user)
+        Invite.otp_sign_in_enabled? && Invite.unconfirmed?(user)
       end
 
       def registration_purpose

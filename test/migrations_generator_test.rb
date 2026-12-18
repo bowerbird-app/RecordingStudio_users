@@ -247,4 +247,21 @@ class MigrationsGeneratorTest < Minitest::Test
       "add_remember_token_to_users"
     )
   end
+
+  def test_invited_at_migration_template
+    template = File.read(
+      File.expand_path(
+        "../lib/generators/recording_studio_user/migrations/templates/add_invited_at_to_users.rb.tt",
+        __dir__
+      )
+    )
+
+    assert_includes template, "class AddInvitedAtToUsers"
+    assert_includes template, "column_exists?(:users, :invited_at)"
+    assert_includes template, "add_column :users, :invited_at, :datetime"
+    assert_includes(
+      RecordingStudioUser::Generators::MigrationsGenerator::MIGRATIONS,
+      "add_invited_at_to_users"
+    )
+  end
 end

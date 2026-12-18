@@ -10,9 +10,13 @@ module RecordingStudioUser
       before_action :require_otp_login_enabled!,
                     only: %i[otp create_otp verify submit_verify resend sign_in_link submit_sign_in_link]
 
-      def new; end
+      def new
+        @email = RecordingStudioUser::AuthEmailPrefill.safe_email(params[:email])
+      end
 
-      def email; end
+      def email
+        @email = RecordingStudioUser::AuthEmailPrefill.safe_email(params[:email])
+      end
 
       def continue
         email = submitted_email_from_params
@@ -65,18 +69,14 @@ module RecordingStudioUser
         result = verify_session_code
         return render_verify_failure(result) unless result.success?
         return finish_password_confirmation!(result.user) if result.challenge.confirmation?
+        return finish_invited_sign_in!(result) if RecordingStudioUser::Invite.unconfirmed?(result.user)
         return render_verify_failure(nil) unless eligible_for_sign_in?(result.user)
 
         finish_sign_in!(result.user)
       end
 
       def resend
-        user = user_for_otp_resend
-        if confirmation_resend?(user)
-          RecordingStudioUser.resend_otp!(user: user, purpose: :confirmation, request: request, session: session)
-        elsif eligible_for_sign_in?(user)
-          RecordingStudioUser.resend_otp!(user: user, purpose: :login, request: request, session: session)
-        end
+        resend_sign_in_code!(user_for_otp_resend)
         redirect_to otp_session_verify_path, notice: generic_login_notice
       end
 

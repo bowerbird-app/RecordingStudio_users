@@ -1,0 +1,3 @@
+<%= render layout: "frame" do %>
+  <%= render FlatPack::EmailButton::Component.new(href: @url, text: @button, style: :primary, full_width: true) %>
+<% end %>

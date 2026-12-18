@@ -28,6 +28,17 @@ module RecordingStudioUser
       lines.merge(body: [lines[:heading], lines[:greeting], lines[:intro], lines[:unrequested]].join("\n\n"))
     end
 
+    def invite(url, app_name:)
+      lines = {
+        heading: I18n.t("recording_studio_user.invite.heading", app_name: app_name),
+        greeting: I18n.t("recording_studio_user.otp.greeting"),
+        intro: I18n.t("recording_studio_user.invite.intro"),
+        unrequested: I18n.t("recording_studio_user.invite.unrequested")
+      }
+      body = [lines[:heading], lines[:greeting], lines[:intro], url, lines[:unrequested]].join("\n\n")
+      lines.merge(url: url, body: body)
+    end
+
     def password_changed(action)
       key = action.to_sym == :set ? "set" : "changed"
       lines = {

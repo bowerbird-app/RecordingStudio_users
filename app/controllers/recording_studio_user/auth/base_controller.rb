@@ -92,6 +92,19 @@ module RecordingStudioUser
         confirmed = confirm_password_signup!(user)
         sign_up ? finish_sign_up!(confirmed) : finish_sign_in!(confirmed)
       end
+
+      def finish_invited_sign_in!(result, sign_up: false)
+        user = invited_user!(result)
+        sign_up ? finish_sign_up!(user) : finish_sign_in!(user)
+      end
+
+      def invited_user!(result)
+        RecordingStudioUser.complete_invite!(
+          user: result.user,
+          challenge: result.challenge,
+          session: session
+        )
+      end
     end
   end
 end

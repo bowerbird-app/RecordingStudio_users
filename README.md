@@ -7,7 +7,7 @@
 - **Profile** is the only child under People. One current profile per user, with `user_id` on the snapshot. User is not in the tree.
 - Two profile images sit under the Profile recording as Attachable children: an `avatar` slot and a `background` slot. Each slot holds one image. Not a gallery. Not a parallel table.
 
-Accessible grants live on **Profile** recordings so the owner can show and edit. Profile screens do not invite other actors. This gem still ships the mounted profile routes and the read-only RecordingStudioAdmin users report.
+Accessible grants live on **Profile** recordings so the owner can show and edit. Profile screens do not invite other actors. This gem still ships the mounted profile routes and the RecordingStudioAdmin users report. Site admins can invite someone from that report. The account stays unconfirmed until the person signs in with a one-time code.
 
 ## Installation
 
@@ -713,7 +713,11 @@ Show sets `content_for :title` to **My Profile**. The default layout draws that 
 
 ## Users administration
 
-The engine still registers a reusable `users` section, a site-level `recording_studio_users` screen, and a compact total-users widget with `RecordingStudioAdmin`. The read-only screen lists name, email, and created-at. The gem does not add user editing, deletion, impersonation, password operations, or admin/role columns.
+The engine still registers a reusable `users` section, a site-level `recording_studio_users` screen, and a compact total-users widget with `RecordingStudioAdmin`. The screen lists name, email, and created-at. It does not add user editing, deletion, impersonation, password operations, or admin/role columns.
+
+A site admin (`:admin` on the admin root, blast radius `:site`) sees **Invite user** in the page nav. That opens `/recording_studio_users/admin/invites/new`. The form asks for an email and, optionally, a first and last name. Sending it creates an unconfirmed `registered_with: otp` user with a blank password, stores the names in `pending_profile_attributes`, sets `invited_at`, and emails a link to the normal sign-in page. The link fills the email field when the address is a plain single address. It does not submit the form and it does not carry a token. `RecordingStudioUser.access_eligible?` stays false until the person confirms. An address that already has a confirmed account is rejected with "already has an account" and is not emailed or changed. An existing unconfirmed address is reused: `invited_at` moves forward and the invite is sent again. Names on that resend replace the pending profile. A resend with no names leaves the pending profile alone. The write is audited as `recording_studio_user_invites` / `create`.
+
+The invite works while `otp_registration_enabled` is false and while `:otp` is left out of `registration_authentication_methods`. It needs `otp_enabled` and `otp_login_enabled`. When either is off, the form says so and does not create a user. A person with `invited_at` set can request a sign-in code and confirm the account on that path. A brand-new address still gets the generic notice and no account when public OTP registration is off. Confirming the code applies the pending profile (or the usual name defaults), grants Profile owner access, runs `after_registration`, and signs the person in with the remember-me cookie. `cleanup_otp` drops unconfirmed users from `COALESCE(invited_at, created_at)`, so resending an invite keeps that account for `unconfirmed_user_retention`.
 
 When Recording Studio API is present, the engine registers users endpoints on the host's named `:operations` API. Hosts that already define `config.api :operations` (for example featured_in) do not need a second named-API block in this gem. The gemspec depends on `recording_studio_api` `>= 1.1`, `< 2.0`. There is no `users/count` endpoint; read the user total from the `users.total` metric (see below).
 

@@ -15,6 +15,9 @@ require "recording_studio_user/api"
 require "recording_studio_user/mcp_copy"
 require "recording_studio_user/metrics"
 require "recording_studio_user/pending_profile"
+require "recording_studio_user/auth_email_prefill"
+require "recording_studio_user/invite"
+require "recording_studio_user/invite_mail"
 require "recording_studio_user/profile_memo"
 require "recording_studio_user/directory"
 require "recording_studio_user/profile_locales"
@@ -43,6 +46,8 @@ require "recording_studio_user/password_change_grant"
 require "recording_studio_user/password_confirmation"
 require "recording_studio_user/remember_sign_in"
 require "recording_studio_user/services/complete_registration"
+require "recording_studio_user/services/complete_invite"
+require "recording_studio_user/services/invite_user"
 require "recording_studio_user/services/complete_email_proof"
 require "recording_studio_user/services/confirm_password_signup"
 require "recording_studio_user/services/open_code_sign_in"
@@ -148,6 +153,10 @@ module RecordingStudioUser
     def complete_registration!(...)
       Services::CompleteRegistration.call(...)
     end
+
+    def complete_invite!(...) = Services::CompleteInvite.call(...)
+
+    def invite_user!(...) = Services::InviteUser.call(...)
 
     def complete_email_proof!(...)
       Services::CompleteEmailProof.call(...)

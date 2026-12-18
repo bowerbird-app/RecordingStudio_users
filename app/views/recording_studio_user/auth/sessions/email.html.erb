@@ -1,6 +1,6 @@
 <%= render layout: "recording_studio_user/auth/shell",
            locals: { title: RecordingStudioUser.config.login_title } do %>
-  <%= render "recording_studio_user/auth/email_form",
-             url: auth_sign_in_path,
-             **auth_switch_link(:sign_in) %>
+  <% email_form = { url: auth_sign_in_path, **auth_switch_link(:sign_in) } %>
+  <% email_form[:email_value] = @email if @email.present? %>
+  <%= render "recording_studio_user/auth/email_form", **email_form %>
 <% end %>

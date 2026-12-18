@@ -222,3 +222,21 @@ en:
       creation_disabled: Account creation from this provider is disabled
       email_required: Email is required from the provider
       email_not_verified: Email was not verified by the provider
+    admin:
+      invites:
+        title: Invite user
+        subtitle: They'll confirm with a one-time code on the sign-in page.
+        email: Email
+        first_name: First name
+        last_name: Last name
+        submit: Send invite
+        sent: Invite sent.
+        back: Users
+        already_has_an_account: That email already has an account.
+        otp_required: Turn on one-time code sign-in before inviting someone.
+        email_invalid: Enter a valid email address.
+    invite:
+      heading: "You're invited to %{app_name}"
+      intro: You've been invited. Open the sign-in page and confirm your account with a one-time code.
+      button: Sign in
+      unrequested: If you weren't expecting this invitation, you can ignore this email.

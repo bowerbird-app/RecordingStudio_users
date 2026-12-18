@@ -16,12 +16,23 @@ module RecordingStudioUser
 
     def auth_email_step_path(screen)
       sign_up = screen.to_sym == :sign_up
-      RecordingStudioUser::ReturnTo.with_query(
+      path = RecordingStudioUser::ReturnTo.with_query(
         sign_up ? auth_sign_up_email_path : auth_sign_in_email_path,
         return_to: auth_carried_return_to,
         popup: auth_carried_popup?,
         variant: sign_up ? params[:variant] : nil
       )
+      return path if sign_up
+
+      append_email_query(path)
+    end
+
+    def append_email_query(path)
+      email = RecordingStudioUser::AuthEmailPrefill.safe_email(params[:email])
+      return path if email.blank?
+
+      joiner = path.include?("?") ? "&" : "?"
+      "#{path}#{joiner}#{Rack::Utils.build_query(email: email)}"
     end
 
     def auth_switch_link(screen)

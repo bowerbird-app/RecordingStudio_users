@@ -8,6 +8,7 @@ module RecordingStudioUser
       id email password password_confirmation encrypted_password reset_password_token
       reset_password_sent_at remember_created_at remember_token admin role roles root_id root_recording_id
       recording_id recordable_id recordable_type membership memberships registered_with
+      invited_at
     ].freeze
 
     AUTHENTICATION_METHODS = %i[password otp].freeze

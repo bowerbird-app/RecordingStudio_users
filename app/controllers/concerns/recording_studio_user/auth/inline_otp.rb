@@ -88,14 +88,20 @@ module RecordingStudioUser
       end
 
       def inline_registration_destination!(result)
-        user = RecordingStudioUser.complete_registration!(
+        user = inline_registered_user!(result)
+        clear_pending_auth_email!
+        sign_in_user!(user)
+        after_auth_path_for(user)
+      end
+
+      def inline_registered_user!(result)
+        return invited_user!(result) if RecordingStudioUser::Invite.unconfirmed?(result.user)
+
+        RecordingStudioUser.complete_registration!(
           user: result.user,
           challenge: result.challenge,
           session: session
         )
-        clear_pending_auth_email!
-        sign_in_user!(user)
-        after_auth_path_for(user)
       end
 
       def inline_form(signed_in_return_to: nil, csrf_param: nil, csrf_token: nil)
