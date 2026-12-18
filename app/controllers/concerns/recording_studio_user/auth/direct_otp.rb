@@ -34,6 +34,8 @@ module RecordingStudioUser
       end
 
       def finish_registration!(result)
+        return finish_invited_sign_in!(result, sign_up: true) if RecordingStudioUser::Invite.unconfirmed?(result.user)
+
         user = RecordingStudioUser.complete_registration!(
           user: result.user,
           challenge: result.challenge,

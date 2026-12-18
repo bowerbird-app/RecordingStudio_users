@@ -53,10 +53,18 @@ module RecordingStudioUser
       def sign_in_code_purpose(email)
         user = resource_class.find_for_database_authentication(email: email.to_s.strip.downcase)
         return :confirmation if RecordingStudioUser::PasswordConfirmation.pending?(user)
-        return :registration if unconfirmed_otp_registration?(user)
+        return :registration if registration_code?(user)
         return :login if RecordingStudioUser.config.otp_enabled? && RecordingStudioUser.config.otp_login_enabled?
 
         nil
+      end
+
+      def registration_code?(user)
+        unconfirmed_otp_registration?(user) || invited_registration?(user)
+      end
+
+      def invited_registration?(user)
+        RecordingStudioUser::Invite.otp_sign_in_enabled? && RecordingStudioUser::Invite.unconfirmed?(user)
       end
 
       def unconfirmed_otp_registration?(user)
@@ -88,6 +96,16 @@ module RecordingStudioUser
           { alert: I18n.t("recording_studio_user.auth.wait_for_code") }
         else
           { notice: generic_login_notice }
+        end
+      end
+
+      def resend_sign_in_code!(user)
+        if confirmation_resend?(user)
+          RecordingStudioUser.resend_otp!(user: user, purpose: :confirmation, request: request, session: session)
+        elsif RecordingStudioUser::Invite.unconfirmed?(user)
+          RecordingStudioUser.resend_otp!(user: user, purpose: :registration, request: request, session: session)
+        elsif eligible_for_sign_in?(user)
+          RecordingStudioUser.resend_otp!(user: user, purpose: :login, request: request, session: session)
         end
       end
 

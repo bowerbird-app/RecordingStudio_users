@@ -14,9 +14,13 @@ namespace :recording_studio_user do
 
     retention = RecordingStudioUser.config.unconfirmed_user_retention.ago
     user_class = RecordingStudioUser.config.user_class
-    user_class.where(registered_with: %w[otp password], confirmed_at: nil)
-              .where("created_at < ?", retention)
-              .find_each do |user|
+    abandoned = user_class.where(registered_with: %w[otp password], confirmed_at: nil)
+    abandoned = if user_class.column_names.include?("invited_at")
+                  abandoned.where("COALESCE(invited_at, created_at) < ?", retention)
+                else
+                  abandoned.where("created_at < ?", retention)
+                end
+    abandoned.find_each do |user|
       if defined?(RecordingStudioNotifications)
         RecordingStudioNotifications::Notification.where(recipient: user).destroy_all
       end

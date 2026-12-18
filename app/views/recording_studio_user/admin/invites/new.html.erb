@@ -1,0 +1,51 @@
+<% content_for :title, t("recording_studio_user.admin.invites.title").html_safe %>
+<% content_for :subtitle, t("recording_studio_user.admin.invites.subtitle").html_safe %>
+
+<% flat_pack_page_nav(round: true, style: :default) do |nav| %>
+  <% nav.with_back(href: @users_screen_path, tooltip: t("recording_studio_user.admin.invites.back")) %>
+<% end %>
+
+<%= render FlatPack::Grid::Component.new(cols: 2) do %>
+  <div>
+    <% if @invite.errors[:base].any? %>
+      <p class="mb-4 text-sm text-(--danger-content-color)"><%= @invite.errors[:base].to_sentence %></p>
+    <% end %>
+
+    <% if @otp_sign_in_enabled %>
+      <%= form_with url: admin_invites_path, scope: :invite, method: :post do %>
+        <div class="space-y-4">
+          <%= render FlatPack::TextInput::Component.new(
+                name: "invite[email]",
+                id: "invite_email",
+                label: t("recording_studio_user.admin.invites.email"),
+                value: @invite.email,
+                required: true,
+                autocomplete: "email",
+                error: @invite.errors[:email].to_sentence.presence
+              ) %>
+          <%= render FlatPack::TextInput::Component.new(
+                name: "invite[first_name]",
+                id: "invite_first_name",
+                label: t("recording_studio_user.admin.invites.first_name"),
+                value: @invite.first_name,
+                autocomplete: "given-name"
+              ) %>
+          <%= render FlatPack::TextInput::Component.new(
+                name: "invite[last_name]",
+                id: "invite_last_name",
+                label: t("recording_studio_user.admin.invites.last_name"),
+                value: @invite.last_name,
+                autocomplete: "family-name"
+              ) %>
+          <%= render FlatPack::Button::Component.new(
+                text: t("recording_studio_user.admin.invites.submit"),
+                style: :primary,
+                type: "submit"
+              ) %>
+        </div>
+      <% end %>
+    <% else %>
+      <p><%= t("recording_studio_user.admin.invites.otp_required") %></p>
+    <% end %>
+  </div>
+<% end %>

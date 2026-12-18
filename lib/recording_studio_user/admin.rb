@@ -57,6 +57,26 @@ module RecordingStudioUser
         column :created_at, title: "Created at"
       end
       widget "widgets.users.total"
+
+      button :invite_user,
+             text: "Invite user",
+             style: :primary,
+             url: ->(context) { RecordingStudioUser::Admin.invite_path(context) },
+             visible_if: ->(context) { RecordingStudioUser::Admin.invite_button_visible?(context) }
+    end
+
+    class InvitesResource < RecordingStudioAdmin::Resource
+      key "recording_studio_user_invites"
+      title "User invites"
+      section "users"
+      blast_radius :site
+
+      action :create,
+             text: "Invite user",
+             url: -> { RecordingStudioUser::Admin.invite_create_path },
+             method: :post,
+             required_role: :admin,
+             blast_radius: :site
     end
 
     TotalUsersWidget = RecordingStudioAdmin::Widget.new("widgets.users.total", blast_radius: :site) do
@@ -73,6 +93,23 @@ module RecordingStudioUser
         RecordingStudioAdmin.register_section(UsersSection)
         RecordingStudioAdmin.register_screen(UsersScreen)
         RecordingStudioAdmin.register_widget(TotalUsersWidget)
+        RecordingStudioAdmin.register_resource(InvitesResource)
+      end
+
+      def invite_path(context = nil)
+        engine_route(context, :new_admin_invite_path) ||
+          "#{RecordingStudioUser.config.mount_path}/#{RecordingStudioUser.config.admin_route_path}/invites/new"
+      end
+
+      def invite_create_path
+        "#{RecordingStudioUser.config.mount_path}/#{RecordingStudioUser.config.admin_route_path}/invites"
+      end
+
+      def invite_button_visible?(context)
+        RecordingStudioAdmin::BlastRadius.authorize!(UsersScreen, context: context)
+        RecordingStudioAccessible.admin?(actor: context.current_actor, role: :admin, context: context)
+      rescue RecordingStudioAdmin::AuthorizationFailed
+        false
       end
 
       def user_creation_series(users)
@@ -82,6 +119,14 @@ module RecordingStudioUser
              .count
              .map { |date, count| { x: date.to_s, y: count } }
       end
+
+      def engine_route(context, name)
+        controller = context.controller if context.respond_to?(:controller)
+        routes = controller.main_app if controller.respond_to?(:main_app)
+        proxy = routes.recording_studio_users if routes.respond_to?(:recording_studio_users)
+        proxy.public_send(name) if proxy.respond_to?(name)
+      end
+      private :engine_route
     end
   end
 end

@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.54.0] - 2026-12-18
+
+### Added
+
+- Site admins can invite a user from the Users screen. The email links to the normal sign-in page and fills in the address. There is no invite token.
+- The account stays unconfirmed, with `registered_with: otp` and `invited_at` set, until the person enters a one-time code. That sign-in works when public OTP registration is off. A new address still gets the generic notice and no account.
+- An address that already has an account is rejected and not emailed. An unconfirmed address is reused and the invite is sent again. Resending moves `invited_at`, which is what `cleanup_otp` uses for the retention window.
+
+### Upgrade notes
+
+- Bump to `0.54.0`. Run `bin/rails generate recording_studio_user:migrations` and `bin/rails db:migrate`.
+- That adds a nullable `invited_at` datetime on `users`. The migration does nothing when the column is already there.
+- Invites need `otp_enabled` and `otp_login_enabled`. They do not need `otp_registration_enabled`.
+- Translate the `recording_studio_user.admin.invites` and `recording_studio_user.invite` keys.
+
 ## [0.53.0] - 2026-12-18
 
 ### Added

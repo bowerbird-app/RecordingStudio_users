@@ -37,6 +37,13 @@ module RecordingStudioUser
       self.class.in_locale(user) { changed_notice(user, previous_email) }
     end
 
+    def invite(user_id)
+      user = find_user(user_id)
+      return unless InviteMail.sendable?(user)
+
+      self.class.in_locale(user) { InviteMail.fill(self, user) }
+    end
+
     def sign_in_link(user_id, raw_token, link_id)
       user = find_user(user_id)
       link = SignInLink.find_by(id: link_id)

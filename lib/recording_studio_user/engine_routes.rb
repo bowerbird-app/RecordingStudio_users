@@ -50,7 +50,10 @@ module RecordingStudioUser
     end
 
     def draw_admin(mapper)
-      mapper.get RecordingStudioUser.config.admin_route_path, to: "admin/users#index", as: :admin
+      path = RecordingStudioUser.config.admin_route_path
+      mapper.get path, to: "admin/users#index", as: :admin
+      mapper.get "#{path}/invites/new", to: "admin/invites#new", as: :new_admin_invite
+      mapper.post "#{path}/invites", to: "admin/invites#create", as: :admin_invites
     end
 
     def draw_auth(mapper)

@@ -81,11 +81,13 @@ module RecordingStudioUser
       end
 
       def timestamps(record)
-        {
+        fields = {
           confirmed_at: timestamp(record, :confirmed_at),
           created_at: timestamp(record, :created_at),
           updated_at: timestamp(record, :updated_at)
         }
+        fields[:invited_at] = record.invited_at if record.respond_to?(:invited_at)
+        fields
       end
 
       def collection(records, meta:)

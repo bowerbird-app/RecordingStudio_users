@@ -234,3 +234,21 @@ fr:
       creation_disabled: La création de compte depuis ce fournisseur est désactivée
       email_required: L'e-mail est obligatoire de la part du fournisseur
       email_not_verified: L'e-mail n'a pas été vérifié par le fournisseur
+    admin:
+      invites:
+        title: Inviter un utilisateur
+        subtitle: La personne confirme son compte avec un code à usage unique sur la page de connexion.
+        email: Adresse e-mail
+        first_name: Prénom
+        last_name: Nom
+        submit: Envoyer l'invitation
+        sent: Invitation envoyée.
+        back: Utilisateurs
+        already_has_an_account: Cette adresse a déjà un compte.
+        otp_required: Activez la connexion par code à usage unique avant d'inviter quelqu'un.
+        email_invalid: Entrez une adresse e-mail valide.
+    invite:
+      heading: "Vous êtes invité sur %{app_name}"
+      intro: Vous avez été invité. Ouvrez la page de connexion et confirmez votre compte avec un code à usage unique.
+      button: Se connecter
+      unrequested: Si vous n'attendiez pas cette invitation, vous pouvez ignorer cet e-mail.
