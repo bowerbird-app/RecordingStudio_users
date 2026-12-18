@@ -8,6 +8,7 @@ module RecordingStudioUser
       include RecordingStudioUser::AuthRoutesHelper
       include RecordingStudioUser::Auth::ReturnPath
       include RecordingStudioUser::Auth::PasswordRateLimit
+      include RecordingStudioUser::Auth::PersistentSignIn
 
       recording_studio_layout { RecordingStudioUser.configuration.layout }
 
@@ -26,6 +27,7 @@ module RecordingStudioUser
           next unless resource.errors.empty? && resource.persisted?
 
           Services::AccountLockout.reset_password!(resource)
+          refresh_persistent_sign_in!(resource)
         end
       end
 

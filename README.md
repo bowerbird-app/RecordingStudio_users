@@ -134,6 +134,7 @@ RecordingStudioUser.configure do |config|
   config.additional_profile_attributes = [:locale]
   # config.additional_profile_attributes |= [:nickname]
   config.require_password_confirmation = false
+  # config.remember_me_on_sign_in = true
   # config.login_title = "Welcome back"
   # config.primary_login_type = :email # or :otp when OTP is enabled
   # config.auth_logo = :square # or :wide
@@ -142,6 +143,8 @@ RecordingStudioUser.configure do |config|
   # config.after_auth_path = ->(controller:, user:) { "/welcome" }
 end
 ```
+
+`remember_me_on_sign_in` defaults to true. A successful password, email-code, sign-in-link, or OAuth sign-in sets Devise `remember_me`, and Devise writes the remember cookie. The gem does not choose a duration. `remember_for`, `extend_remember_period`, `expire_all_remember_me_on_sign_out`, and `rememberable_options` stay on the host Devise config. Set the flag to false to leave the cookie unset. The sign-in form has no Remember me field. Run the users `remember_token` migration so a passwordless account can be remembered. Until that column exists, a password account still uses the password salt, and a passwordless sign-in skips the cookie instead of raising. Sign-out clears the token. Changing or resetting a password clears it too, so other browsers stop. This browser gets a new cookie when the flag is on.
 
 `primary_login_type` nominates what happens after the email step on both login and registration:
 

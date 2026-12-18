@@ -6,7 +6,7 @@ module RecordingStudioUser
   class Configuration
     PROTECTED_PROFILE_ATTRIBUTES = %w[
       id email password password_confirmation encrypted_password reset_password_token
-      reset_password_sent_at remember_created_at admin role roles root_id root_recording_id
+      reset_password_sent_at remember_created_at remember_token admin role roles root_id root_recording_id
       recording_id recordable_id recordable_type membership memberships registered_with
     ].freeze
 
@@ -22,7 +22,7 @@ module RecordingStudioUser
     # the registration methods.
     BOOLEAN_SETTINGS = %i[
       require_password_confirmation otp_enabled otp_registration_enabled
-      email_change_enabled password_change_enabled
+      email_change_enabled password_change_enabled remember_me_on_sign_in
     ].freeze
     DURATION_SETTINGS = %i[
       otp_expires_in otp_resend_cooldown unconfirmed_user_retention
@@ -44,6 +44,7 @@ module RecordingStudioUser
       layout: nil,
       additional_profile_attributes: [:locale],
       require_password_confirmation: false,
+      remember_me_on_sign_in: true,
       primary_login_type: :email,
       auth_logo: :square,
       otp_enabled: false,

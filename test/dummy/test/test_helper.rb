@@ -133,3 +133,16 @@ class ActionDispatch::IntegrationTest
   include PushTestHelper
   include SignupTermsTestHelper
 end
+
+# Warden's test logout clears the session and leaves Devise's remember cookie.
+# The next request would sign that browser back in.
+require "devise/test/integration_helpers"
+
+module RememberCookieSignOut
+  def sign_out(resource_or_scope)
+    super
+    cookies.delete("remember_user_token")
+  end
+end
+
+Devise::Test::IntegrationHelpers.prepend(RememberCookieSignOut)

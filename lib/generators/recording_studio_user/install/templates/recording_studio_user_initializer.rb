@@ -17,6 +17,14 @@ RecordingStudioUser.configure do |config|
   # so you do not drop locale:
   # config.additional_profile_attributes |= [:nickname]
   config.require_password_confirmation = false
+  # Persistent sign-in. Default true. Password, email code, sign-in link, and
+  # OAuth set Devise remember_me. The cookie lifetime stays on Devise
+  # (remember_for, extend_remember_period, expire_all_remember_me_on_sign_out,
+  # rememberable_options). Set false to skip the cookie. There is no checkbox.
+  # Hosts add users.remember_token (unique) so passwordless accounts can be
+  # remembered. Until that column exists, password accounts still use the
+  # password salt, and passwordless sign-in skips the cookie.
+  # config.remember_me_on_sign_in = true
   # Password sign-in allows 5 per email and 10 per IP in 3 minutes.
   # Password reset allows 3 per email and 10 per IP in 15 minutes.
   # The email key is an HMAC of the normalized address. Passwords must be at

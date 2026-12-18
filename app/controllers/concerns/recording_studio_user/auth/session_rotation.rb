@@ -15,6 +15,7 @@ module RecordingStudioUser
         return_to = safe_return_location
         popup = RecordingStudioUser::ReturnTo.popup?(session)
         rotate_session!
+        RecordingStudioUser::RememberSignIn.apply!(user)
         sign_in(:user, user, **sign_in_options)
         session[RecordingStudioUser::ReturnTo::SESSION_KEY] = return_to if return_to
         session[RecordingStudioUser::ReturnTo::POPUP_KEY] = true if popup

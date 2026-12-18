@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.53.0] - 2026-12-18
+
+### Added
+
+- Persistent sign-in on password, email code, sign-in link, and OAuth. `config.remember_me_on_sign_in` defaults to true and sets Devise `remember_me` before `sign_in`. The cookie lifetime stays on the host Devise config (`remember_for`, `extend_remember_period`, `expire_all_remember_me_on_sign_out`, `rememberable_options`).
+- A `remember_token` string column on `users`, with a unique index, so passwordless accounts can be remembered. The migration does nothing when the column or index is already there.
+- Sign-out clears `remember_token`. Changing or resetting a password clears it, so other remembered browsers stop. This browser gets a new cookie when the flag is on.
+- `remember_token` is filtered from logs, blocked from profile extras, and refused by API serialization.
+
+### Upgrade notes
+
+- Bump to `0.53.0`. Run `bin/rails generate recording_studio_user:migrations` and `bin/rails db:migrate`.
+- That adds a nullable unique `remember_token` on `users`.
+- Set `config.remember_me_on_sign_in = false` to skip the cookie. The sign-in form still has no Remember me field.
+- A host that signs in before the migration still remembers password accounts through the password salt. Passwordless sign-in waits for the column and does not raise.
+- `remember_created_at` was already part of Devise rememberable. This release adds the token column beside it.
+
 ## [0.52.0] - 2026-12-18
 
 ### Added

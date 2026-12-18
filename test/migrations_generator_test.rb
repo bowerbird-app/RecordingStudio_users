@@ -227,4 +227,24 @@ class MigrationsGeneratorTest < Minitest::Test
       "add_description_to_recording_studio_user_profiles"
     )
   end
+
+  def test_remember_token_migration_is_idempotent
+    template = File.read(
+      File.expand_path(
+        "../lib/generators/recording_studio_user/migrations/templates/" \
+        "add_remember_token_to_users.rb.tt",
+        __dir__
+      )
+    )
+
+    assert_includes template, "class AddRememberTokenToUsers"
+    assert_includes template, "unless column_exists?(:users, :remember_token)"
+    assert_includes template, "add_column :users, :remember_token, :string"
+    assert_includes template, "return if index_exists?(:users, :remember_token)"
+    assert_includes template, "add_index :users, :remember_token, unique: true"
+    assert_includes(
+      RecordingStudioUser::Generators::MigrationsGenerator::MIGRATIONS,
+      "add_remember_token_to_users"
+    )
+  end
 end
