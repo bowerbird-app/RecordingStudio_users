@@ -25,9 +25,15 @@ module RecordingStudioUser
       redirect_to verify_password_profile_path, notice: copy("sent")
     end
 
+    def open_password_step(challenge)
+      remember_password_grant!(challenge)
+      clear_otp_session!
+      redirect_to new_password_profile_path
+    end
+
     def render_password_rejected(error)
       assign_password_error(error)
-      render :verify, status: :unprocessable_entity
+      render :new, status: :unprocessable_entity
     end
 
     def assign_password_error(error)
@@ -68,12 +74,16 @@ module RecordingStudioUser
 
     def finish_verified
       bypass_sign_in(current_user)
-      clear_otp_session!
       redirect_to profile_path, notice: copy(@password_action == :set ? "set" : "changed")
     end
 
     def start_over
       redirect_to edit_password_profile_path, alert: copy("start_over")
+    end
+
+    def missing_password_grant
+      clear_password_grant!
+      start_over
     end
 
     def verify_alert(result)

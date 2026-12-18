@@ -60,11 +60,14 @@ en:
         verify_title: Check your email
         verify_subtitle: Enter the code we sent to %{email}
         code: Verification code
+        continue: Continue
+        choose_subtitle: Choose a new password.
         new_password: New password
         confirm_new_password: Confirm new password
         save: Save password
         resend: Resend code
         start_over: Start again to get a new code.
+        start_over_link: Start over
         could_not_send: We couldn't send that code.
         errors:
           blank: Enter a password.

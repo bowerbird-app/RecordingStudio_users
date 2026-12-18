@@ -36,6 +36,7 @@ class EngineTest < Minitest::Test
     assert_includes routes, "password_profile"
     assert_includes routes, "verify_password_profile"
     assert_includes routes, "resend_password_profile"
+    assert_includes routes, "new_password_profile"
     assert_includes routes, "profile_identity"
     refute_includes routes, "photo_profile"
     assert_includes routes, "admin"

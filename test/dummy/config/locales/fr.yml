@@ -72,11 +72,14 @@ fr:
         verify_title: Vérifiez vos e-mails
         verify_subtitle: Entrez le code envoyé à %{email}
         code: Code de vérification
+        continue: Continuer
+        choose_subtitle: Choisissez un nouveau mot de passe.
         new_password: Nouveau mot de passe
         confirm_new_password: Confirmez le nouveau mot de passe
         save: Enregistrer le mot de passe
         resend: Renvoyer le code
         start_over: Recommencez pour obtenir un nouveau code.
+        start_over_link: Recommencer
         could_not_send: Nous n'avons pas pu envoyer ce code.
         errors:
           blank: Entrez un mot de passe.

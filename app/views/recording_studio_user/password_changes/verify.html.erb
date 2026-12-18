@@ -21,27 +21,8 @@
               autocomplete: "one-time-code",
               maxlength: 6
             ) %>
-        <%= render FlatPack::PasswordInput::Component.new(
-              name: "password",
-              id: "password",
-              label: t("recording_studio_user.profile.password_change.new_password"),
-              required: true,
-              autocomplete: "new-password",
-              help_text: t("recording_studio_user.auth.password_minimum", count: RecordingStudioUser.config.minimum_password_length),
-              error: @password_error
-            ) %>
-        <% if RecordingStudioUser.config.require_password_confirmation? %>
-          <%= render FlatPack::PasswordInput::Component.new(
-                name: "password_confirmation",
-                id: "password_confirmation",
-                label: t("recording_studio_user.profile.password_change.confirm_new_password"),
-                required: true,
-                autocomplete: "new-password",
-                error: @confirmation_error
-              ) %>
-        <% end %>
         <%= render FlatPack::Button::Component.new(
-              text: t("recording_studio_user.profile.password_change.save"),
+              text: t("recording_studio_user.profile.password_change.continue"),
               type: "submit",
               style: :primary
             ) %>
@@ -55,5 +36,11 @@
             style: :secondary
           ) %>
     <% end %>
+
+    <%= render FlatPack::Button::Component.new(
+          text: t("recording_studio_user.profile.password_change.start_over_link"),
+          href: edit_password_profile_path,
+          style: :secondary
+        ) %>
   </div>
 <% end %>

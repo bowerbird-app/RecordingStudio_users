@@ -12,16 +12,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Change or set a password from the profile page nav when `config.password_change_enabled` is true. The default is `false`. The label is **Change password** when the account already has a password, and **Set password** when `encrypted_password` is blank.
-- `password_change` one-time code purpose on the existing challenges table. No new migration.
+- Three screens: send a code to the current address (`/profile/password`), enter that code (`/profile/password/verify`), then choose the new password (`/profile/password/new`).
+- `password_change` one-time code purpose on the existing challenges table. No new migration. Verifying the code consumes the challenge and opens a 10-minute session grant for that user and challenge. Saving the password sets `verified_at` on that row so the grant cannot be replayed. The row stays.
 - `password.changed.recording_studio_user` after the update commits, with `user_id` and `action` (`:set` or `:changed`). A notice goes to the account email.
 - An OTP account that has set a password can sign in with it and can request a password reset. `registered_with` stays as it was.
 
 ### Upgrade notes
 
 - Bump to `0.51.0`. There is no migration.
-- Set `config.password_change_enabled = true` to opt in. While it is false, Change password and Set password are absent from the page nav and `/profile/password`, `/profile/password/verify`, and `/profile/password/resend` respond with 404 before sign-in, a code, or a password write.
-- The screen needs the existing `recording_studio_user_otp_challenges` table. It works with `otp_enabled` and OAuth on or off.
-- A short, blank, or mismatched new password is rejected before the code is spent.
+- Set `config.password_change_enabled = true` to opt in. While it is false, Change password and Set password are absent from the page nav and `/profile/password`, `/profile/password/verify`, `/profile/password/resend`, and `/profile/password/new` respond with 404 before sign-in, a code, or a password write.
+- The screen needs the existing `recording_studio_user_otp_challenges` table, including `verified_at`. It works with `otp_enabled` and OAuth on or off.
+- A direct visit to `/profile/password/new` without a current grant returns to the send-code screen. A short, blank, or mismatched new password re-renders that screen and keeps the grant.
+- Saving the password clears the grant. `verified_at` on the consumed challenge makes a replayed session cookie fail. `OtpRateLimiter` counts cache keys, not challenge rows, so the row is not deleted.
 - This session stays signed in. Other sessions stop working because the password salt changed.
 - Translate `recording_studio_user.profile.change_password`, `recording_studio_user.profile.set_password`, the `recording_studio_user.profile.password_change` keys, `recording_studio_user.profile.password_changed`, `recording_studio_user.otp.password_change_heading`, and `recording_studio_user.otp.password_change_intro`.
 

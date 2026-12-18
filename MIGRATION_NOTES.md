@@ -102,7 +102,7 @@ RecordingStudioUser.configure do |config|
 end
 ```
 
-While it is false, Change password and Set password stay off the profile page nav. `GET` and `POST` `/profile/password`, `/profile/password/verify`, and `/profile/password/resend` respond with 404 and do not issue a code or change `encrypted_password`. The label is **Change password** when a password is already stored, and **Set password** when it is blank. The code purpose is `password_change`. After an OTP account sets a password, that password works for sign-in and reset. `registered_with` does not change.
+While it is false, Change password and Set password stay off the profile page nav. `GET` and `POST` `/profile/password`, `/profile/password/verify`, and `/profile/password/resend`, and `GET`, `POST`, and `PATCH` `/profile/password/new`, respond with 404 and do not issue a code or change `encrypted_password`. The label is **Change password** when a password is already stored, and **Set password** when it is blank. The code purpose is `password_change`. Entering the code consumes that challenge and opens a 10-minute grant. `/profile/password/new` saves the password and sets `verified_at` on the existing challenge row. That column was already on `recording_studio_user_otp_challenges`. There is no new column. After an OTP account sets a password, that password works for sign-in and reset. `registered_with` does not change.
 
 ### Route mapping
 

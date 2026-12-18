@@ -20,6 +20,8 @@ module RecordingStudioUser
         mapper.get "password/verify", to: "password_changes#verify", as: :verify_password
         mapper.post "password/verify", to: "password_changes#submit_verify"
         mapper.post "password/resend", to: "password_changes#resend", as: :resend_password
+        mapper.get "password/new", to: "password_changes#new", as: :new_password
+        mapper.match "password/new", to: "password_changes#update", via: %i[post patch]
       end
 
       def draw_profile_email(mapper)

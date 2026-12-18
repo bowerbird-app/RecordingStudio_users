@@ -10,6 +10,7 @@ module RecordingStudioUser
     before_action :set_profile
     before_action :authorize_profile_edit!
     before_action :prepare_screen
+    before_action :require_password_grant!, only: %i[new update]
 
     def edit; end
 
@@ -26,11 +27,8 @@ module RecordingStudioUser
     def submit_verify
       return render_session_mismatch unless session_user_matches?
 
-      rejection = password_rejection
-      return render_password_rejected(rejection) if rejection
-
       result = verify_submitted_code
-      return finish_verified if result.success?
+      return open_password_step(result.challenge) if result.success?
 
       render_verify_failure(result)
     rescue PasswordChangeSupport::Mismatch
@@ -42,6 +40,16 @@ module RecordingStudioUser
       return start_over unless challenge
 
       render_resend(issue_resend(challenge))
+    end
+
+    def new; end
+
+    def update
+      rejection = password_rejection
+      return render_password_rejected(rejection) if rejection
+      return finish_verified if commit_granted_password!
+
+      missing_password_grant
     end
 
     private
@@ -68,6 +76,12 @@ module RecordingStudioUser
         @profile_recording,
         role: :edit
       )
+    end
+
+    def require_password_grant!
+      return if granted_challenge
+
+      missing_password_grant
     end
   end
 end
