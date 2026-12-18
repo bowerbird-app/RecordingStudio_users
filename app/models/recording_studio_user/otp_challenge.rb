@@ -4,7 +4,7 @@ module RecordingStudioUser
   class OtpChallenge < ApplicationRecord
     self.table_name = "recording_studio_user_otp_challenges"
 
-    PURPOSES = %w[registration login confirmation email_change].freeze
+    PURPOSES = %w[registration login confirmation email_change password_change].freeze
     PROOF_PURPOSES = %w[registration login confirmation].freeze
 
     belongs_to :user, class_name: RecordingStudioUser.config.user_class_name
@@ -33,6 +33,10 @@ module RecordingStudioUser
 
       def email_change?
         purpose == "email_change"
+      end
+
+      def password_change?
+        purpose == "password_change"
       end
     end
     include Purpose

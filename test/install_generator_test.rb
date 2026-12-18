@@ -31,6 +31,7 @@ class InstallGeneratorTest < Minitest::Test
     assert_includes initializer, "omniauth:"
     assert_includes initializer, "otp_enabled"
     assert_includes initializer, "config.email_change_enabled = false"
+    assert_includes initializer, "config.password_change_enabled = false"
     assert_includes initializer, "after_registration"
     assert_includes initializer, "config.after_auth_path"
     assert_includes initializer, "google_oauth2:"

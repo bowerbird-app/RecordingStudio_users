@@ -19,6 +19,8 @@ en:
       background_hint: A wide picture behind your photo.
       email: Email
       change_email: Change email
+      change_password: Change password
+      set_password: Set password
       subtitle_with_language: Change your name, email, time zone, language, photo, or cover.
       subtitle: Change your name, email, time zone, photo, or cover.
       email_change:
@@ -46,6 +48,38 @@ en:
       email_changed:
         heading: Your email was changed
         intro: The email on your account is now %{email}.
+        unrequested: If you didn't do this, reset your password.
+      password_change:
+        change_title: Change password
+        set_title: Set password
+        subtitle: We'll email a code to this address.
+        send_code: Send code
+        sent: Code sent. Check your inbox.
+        changed: Password updated.
+        set: Password saved.
+        verify_title: Check your email
+        verify_subtitle: Enter the code we sent to %{email}
+        code: Verification code
+        continue: Continue
+        choose_subtitle: Choose a new password.
+        new_password: New password
+        confirm_new_password: Confirm new password
+        save: Save password
+        resend: Resend code
+        start_over: Start again to get a new code.
+        could_not_send: We couldn't send that code.
+        errors:
+          blank: Enter a password.
+          too_short:
+            one: Use at least %{count} character.
+            other: Use at least %{count} characters.
+          too_long: That password is too long.
+          confirmation: Those passwords don't match.
+      password_changed:
+        changed_heading: Your password was changed
+        set_heading: A password was added
+        changed_intro: The password on your account was just changed.
+        set_intro: A password was just added to your account.
         unrequested: If you didn't do this, reset your password.
       document_title: "%{page} | Recording Studio User"
       errors:
@@ -158,6 +192,8 @@ en:
       login_intro: Use the code below to sign in.
       email_change_heading: "Confirm your new email for %{app_name}"
       email_change_intro: Use the code below to confirm this email address.
+      password_change_heading: "Your password code for %{app_name}"
+      password_change_intro: Use the code below to change your password.
       expires_in_minutes: This code expires in %{minutes} minutes.
       unrequested: "If you didn't request this, you can ignore this email."
       use_this_code: Use this code to finish signing in.

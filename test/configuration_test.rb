@@ -140,6 +140,20 @@ class ConfigurationTest < Minitest::Test
     assert_equal %i[locale preferred_name], @configuration.additional_profile_attributes
   end
 
+  def test_password_change_is_off_until_the_host_enables_it
+    fresh = RecordingStudioUser::Configuration.new
+
+    assert_equal false, fresh.password_change_enabled
+    refute_predicate fresh, :password_change_enabled?
+
+    fresh.password_change_enabled = true
+    assert_predicate fresh, :password_change_enabled?
+    assert_equal true, fresh.password_change_enabled
+
+    fresh.password_change_enabled = "false"
+    refute_predicate fresh, :password_change_enabled?
+  end
+
   def test_email_change_is_off_until_the_host_enables_it
     fresh = RecordingStudioUser::Configuration.new
 

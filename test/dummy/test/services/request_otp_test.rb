@@ -97,6 +97,16 @@ class RequestOtpTest < ActiveSupport::TestCase
     assert_nil Rails.cache.read("recording_studio_user:otp:rl:issue:#{digest}")
   end
 
+  test "a password change cannot be started anonymously" do
+    email = unique_email("password-change")
+
+    assert_no_difference -> { User.count } do
+      error = assert_raises(ArgumentError) { request_otp(email, :password_change) }
+      assert_equal "unknown purpose", error.message
+    end
+    assert_empty ActionMailer::Base.deliveries
+  end
+
   test "an email change cannot be started anonymously" do
     email = unique_email("email-change")
 

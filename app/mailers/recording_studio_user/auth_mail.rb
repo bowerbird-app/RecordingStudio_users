@@ -61,10 +61,27 @@ module RecordingStudioUser
       end
 
       def code_line_keys(challenge)
+        return password_change_line_keys if challenge.password_change?
         return %w[otp.email_change_heading otp.email_change_intro otp.expires_in_minutes] if challenge.email_change?
         return %w[otp.confirm_heading otp.registration_intro otp.expires_in_minutes] if proof?(challenge)
 
         %w[otp.sign_in_heading otp.login_intro otp.expires_in_minutes]
+      end
+
+      def password_change_line_keys
+        %w[otp.password_change_heading otp.password_change_intro otp.expires_in_minutes]
+      end
+
+      def password_changed_sendable?(user)
+        user.present? && user.email.present?
+      end
+
+      def password_changed_copy(action)
+        AuthMailCopy.password_changed(action)
+      end
+
+      def password_change_recipient?(user)
+        user.email.present? && user.confirmed? && user.active_for_authentication?
       end
     end
     include EmailChange
@@ -111,11 +128,16 @@ module RecordingStudioUser
       user = challenge.user
       return false if user.blank?
 
+      recipient_allowed?(user, challenge)
+    end
+
+    def recipient_allowed?(user, challenge)
       case challenge.purpose
       when "confirmation" then PasswordConfirmation.pending?(user)
       when "registration" then !user.confirmed?
       when "login" then user.confirmed? && user.active_for_authentication?
       when "email_change" then email_change_recipient?(user, challenge)
+      when "password_change" then password_change_recipient?(user)
       else false
       end
     end

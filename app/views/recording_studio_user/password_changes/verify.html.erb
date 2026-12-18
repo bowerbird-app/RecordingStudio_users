@@ -1,0 +1,42 @@
+<%# content_for escapes into a safe buffer, then the layout strips that flag and escapes again. %>
+<% content_for :title, t("recording_studio_user.profile.password_change.verify_title").html_safe %>
+<% if @masked_email.present? %>
+  <% content_for :subtitle, t("recording_studio_user.profile.password_change.verify_subtitle", email: @masked_email).html_safe %>
+<% end %>
+
+<% flat_pack_page_nav(round: true, style: :default) do |nav| %>
+  <% nav.with_back(href: edit_password_profile_path, tooltip: t("recording_studio_user.profile.password_change.#{@password_mode}_title")) %>
+<% end %>
+
+<%= form_with url: resend_password_profile_path, method: :post, id: "resend-password-code-form" do %>
+<% end %>
+
+<%= render FlatPack::Grid::Component.new(cols: 2) do %>
+  <div class="space-y-4">
+    <%= form_with url: verify_password_profile_path, method: :post do %>
+      <div class="space-y-4">
+        <%= render FlatPack::TextInput::Component.new(
+              name: "code",
+              id: "password_change_code",
+              label: t("recording_studio_user.profile.password_change.code"),
+              required: true,
+              inputmode: "numeric",
+              autocomplete: "one-time-code",
+              maxlength: 6
+            ) %>
+        <div>
+          <%= button_tag type: "submit",
+                form: "resend-password-code-form",
+                class: "flat-pack-link cursor-pointer underline underline-offset-[0.15em] text-[var(--color-primary)]" do %>
+            <%= t("recording_studio_user.profile.password_change.resend") %>
+          <% end %>
+        </div>
+        <%= render FlatPack::Button::Component.new(
+              text: t("recording_studio_user.profile.password_change.continue"),
+              type: "submit",
+              style: :primary
+            ) %>
+      </div>
+    <% end %>
+  </div>
+<% end %>

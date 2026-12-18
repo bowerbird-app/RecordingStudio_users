@@ -24,7 +24,10 @@ module RecordingStudioUser
       end
 
       def confirmed_password_user(user)
-        user if user&.confirmed? && !user.registered_with_otp?
+        return unless user&.confirmed?
+        return if user.registered_with_otp? && user.encrypted_password.blank?
+
+        user
       end
 
       def password_matches?(candidate)

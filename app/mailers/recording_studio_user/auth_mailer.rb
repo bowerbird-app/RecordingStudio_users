@@ -19,6 +19,17 @@ module RecordingStudioUser
       code_mail(challenge_id, %w[email_change])
     end
 
+    def password_change_otp(challenge_id)
+      code_mail(challenge_id, %w[password_change])
+    end
+
+    def password_changed(user_id, action)
+      user = find_user(user_id)
+      return unless self.class.password_changed_sendable?(user)
+
+      self.class.in_locale(user) { password_notice(user, action) }
+    end
+
     def email_changed(user_id, previous_email)
       user = find_user(user_id)
       return unless self.class.email_changed_sendable?(user, previous_email)
@@ -55,6 +66,12 @@ module RecordingStudioUser
       copy = self.class.email_changed_copy(user.email)
       assign_copy(copy)
       mail(to: previous_email, subject: copy.fetch(:heading))
+    end
+
+    def password_notice(user, action)
+      copy = self.class.password_changed_copy(action)
+      assign_copy(copy)
+      mail(to: user.email, subject: copy.fetch(:heading))
     end
 
     def code_recipient(challenge)

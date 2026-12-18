@@ -1,5 +1,23 @@
 # Upgrading
 
+## 0.51.0
+
+Bump to `0.51.0`. There is no migration. Sign-in, stored accounts, and the challenges table stay as they are.
+
+`config.password_change_enabled` defaults to `false`, the same way `email_change_enabled` and `otp_enabled` do. Set `config.password_change_enabled = true` to opt in. While it is false, **Change password** and **Set password** are not in the page nav. `GET` and `POST` `/profile/password`, `/profile/password/verify`, and `/profile/password/resend`, plus `GET`, `POST`, and `PATCH` `/profile/password/new`, respond with 404 before sign-in, a one-time code, or a password write.
+
+When it is true, the profile page nav includes **Change password** for an account that already has `encrypted_password`, and **Set password** when that column is blank. The actor must be able to edit the profile. The item opens `/profile/password`. **Send code** emails a six-digit code to the current address and opens `/profile/password/verify`. The code is a `password_change` challenge. The plaintext code is not stored. That screen asks for the code only. **Continue** verifies it. **Resend code** is a text link under the code field and still posts to `/profile/password/resend`.
+
+A verified code is consumed and opens a 10-minute session grant bound to that user and that challenge. `/profile/password/new` requires the grant, profile edit access, and a `password_change` challenge for that user that was consumed in the last 10 minutes and has no `verified_at`. A missing, expired, or other-user grant returns to `/profile/password`. The password screen asks for the new password, and for confirmation when `require_password_confirmation` is on. A blank, short, long, or mismatched password re-renders the screen and keeps the grant.
+
+Saving the password runs in `current_user.with_lock`, sets `verified_at` on that challenge, and clears the grant before the response. A replayed session cookie with the same challenge cannot save again. The challenge row stays. `OtpRateLimiter` counts cache keys (`recording_studio_user:otp:rl`), not challenge rows. `AccountLockout.reset_password!` clears a password pause. `password.changed.recording_studio_user` is published after commit with `user_id` and `action` (`:changed` or `:set`). The account email gets a notice. This session stays signed in. Other sessions stop working because the password salt changed.
+
+An account created with OTP keeps `registered_with` as `otp`. After a password is set, password sign-in and password reset accept that password. An OTP account with a blank password still cannot sign in or reset with a password.
+
+The screen works with OAuth on or off, and with `otp_enabled` on or off. It still needs the challenges table.
+
+Translate `recording_studio_user.profile.change_password`, `recording_studio_user.profile.set_password`, the `recording_studio_user.profile.password_change` keys, `recording_studio_user.profile.password_changed`, `recording_studio_user.otp.password_change_heading`, and `recording_studio_user.otp.password_change_intro`.
+
 ## 0.50.0
 
 Bump to `0.50.0`. Run the Users migrations and migrate:

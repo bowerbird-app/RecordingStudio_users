@@ -32,6 +32,11 @@ class EngineTest < Minitest::Test
     assert_includes routes, "email_profile"
     assert_includes routes, "verify_email_profile"
     assert_includes routes, "resend_email_profile"
+    assert_includes routes, "edit_password_profile"
+    assert_includes routes, "password_profile"
+    assert_includes routes, "verify_password_profile"
+    assert_includes routes, "resend_password_profile"
+    assert_includes routes, "new_password_profile"
     assert_includes routes, "profile_identity"
     refute_includes routes, "photo_profile"
     assert_includes routes, "admin"
@@ -108,6 +113,10 @@ class EngineTest < Minitest::Test
 
   def test_email_changed_event_name
     assert_equal "email.changed.recording_studio_user", RecordingStudioUser::EmailChanged::EVENT
+  end
+
+  def test_password_changed_event_name
+    assert_equal "password.changed.recording_studio_user", RecordingStudioUser::PasswordChanged::EVENT
   end
 
   def test_engine_keeps_public_boot_helpers

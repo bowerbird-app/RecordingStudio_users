@@ -27,5 +27,16 @@ module RecordingStudioUser
       }
       lines.merge(body: [lines[:heading], lines[:greeting], lines[:intro], lines[:unrequested]].join("\n\n"))
     end
+
+    def password_changed(action)
+      key = action.to_sym == :set ? "set" : "changed"
+      lines = {
+        heading: I18n.t("recording_studio_user.profile.password_changed.#{key}_heading"),
+        greeting: I18n.t("recording_studio_user.otp.greeting"),
+        intro: I18n.t("recording_studio_user.profile.password_changed.#{key}_intro"),
+        unrequested: I18n.t("recording_studio_user.profile.password_changed.unrequested")
+      }
+      lines.merge(body: [lines[:heading], lines[:greeting], lines[:intro], lines[:unrequested]].join("\n\n"))
+    end
   end
 end

@@ -62,6 +62,12 @@ class OtpChallengeTest < ActiveSupport::TestCase
     challenge = RecordingStudioUser::OtpChallenge.issue_for!(user: @user, purpose: "login", code: "123456")
     assert_nil challenge.target_email
     refute_includes RecordingStudioUser::OtpChallenge::PROOF_PURPOSES, "email_change"
+    refute_includes RecordingStudioUser::OtpChallenge::PROOF_PURPOSES, "password_change"
+    password_change = RecordingStudioUser::OtpChallenge.issue_for!(
+      user: @user, purpose: "password_change", code: "123456"
+    )
+    assert_nil password_change.target_email
+    assert_predicate password_change, :password_change?
 
     error = assert_raises(ActiveRecord::RecordInvalid) do
       RecordingStudioUser::OtpChallenge.issue_for!(user: @user, purpose: "email_change", code: "123456")

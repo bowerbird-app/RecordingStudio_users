@@ -143,6 +143,7 @@ module RecordingStudioUser
         def mail_action
           return :login_otp if @purpose == "login"
           return :email_change_otp if @purpose == "email_change"
+          return :password_change_otp if @purpose == "password_change"
 
           :registration_otp
         end
