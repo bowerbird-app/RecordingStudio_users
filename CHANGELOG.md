@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.52.0] - 2026-12-18
+
+### Added
+
+- Optional Profile `description` (nullable text, max 500 characters after strip). Blank stores as `nil`.
+- Edit Profile has an **About you** textarea. My Profile shows that bio on the card when it is present, as plain text with line breaks kept and HTML escaped.
+- `record_profile!` writes `description` only when that key is in the call. A name-only revise keeps the existing bio.
+
+### Upgrade notes
+
+- Bump to `0.52.0`. Run `bin/rails generate recording_studio_user:migrations` and `bin/rails db:migrate`.
+- That adds a nullable `description` text column on `recording_studio_user_profiles`. The migration does nothing when the column is already there.
+- Signup pending profile hashes and the API/MCP profile schemas are unchanged. Pass `description:` to `record_profile!` or submit it from Edit Profile.
+- Translate `recording_studio_user.profile.description`, `recording_studio_user.profile.description_placeholder`, and the updated `recording_studio_user.profile.subtitle` / `subtitle_with_language` keys.
+
 ## [0.51.0] - 2026-12-17
 
 ### Added

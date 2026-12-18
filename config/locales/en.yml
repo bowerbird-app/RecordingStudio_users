@@ -9,6 +9,8 @@ en:
       language: Language
       first_name: First name
       last_name: Last name
+      description: About you
+      description_placeholder: A short bio. Optional.
       time_zone: Time zone
       update: Update profile
       cancel: Cancel
@@ -21,8 +23,8 @@ en:
       change_email: Change email
       change_password: Change password
       set_password: Set password
-      subtitle_with_language: Change your name, email, time zone, language, photo, or cover.
-      subtitle: Change your name, email, time zone, photo, or cover.
+      subtitle_with_language: Change your name, a short bio, email, time zone, language, photo, or cover.
+      subtitle: Change your name, a short bio, email, time zone, photo, or cover.
       email_change:
         title: Change email
         subtitle: We'll send a code to the new address.

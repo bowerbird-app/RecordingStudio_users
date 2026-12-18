@@ -10,7 +10,7 @@ module RecordingStudioUser
   module Directory
     extend UnconfirmedUser
 
-    PROFILE_ATTRIBUTE_KEYS = %i[first_name last_name time_zone additional_profile_attributes].freeze
+    PROFILE_ATTRIBUTE_KEYS = %i[first_name last_name description time_zone additional_profile_attributes].freeze
 
     module_function
 
@@ -119,6 +119,7 @@ module RecordingStudioUser
         profile.user_id = user.id
         profile.first_name = attrs[:first_name]
         profile.last_name = attrs[:last_name]
+        profile.description = attrs[:description] if attrs.key?(:description)
         profile.time_zone = attrs.key?(:time_zone) ? attrs[:time_zone] : "UTC"
         profile.additional_profile_attributes = attrs[:additional_profile_attributes] || {}
       end

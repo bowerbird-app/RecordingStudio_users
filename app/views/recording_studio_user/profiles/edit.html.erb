@@ -112,6 +112,17 @@
           error: @profile.errors[:last_name].first
         ) %>
 
+        <%= render FlatPack::TextArea::Component.new(
+          name: "user[description]",
+          id: "user_description",
+          label: t("recording_studio_user.profile.description"),
+          placeholder: t("recording_studio_user.profile.description_placeholder"),
+          value: @profile.description,
+          rows: 4,
+          maxlength: 500,
+          error: @profile.errors[:description].first
+        ) %>
+
         <%= render FlatPack::TextInput::Component.new(
           name: "current_email",
           id: "current_email",

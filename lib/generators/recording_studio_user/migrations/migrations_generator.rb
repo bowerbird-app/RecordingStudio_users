@@ -29,7 +29,9 @@ module RecordingStudioUser
         "create_recording_studio_user_sign_in_lockouts" => "create_recording_studio_user_sign_in_lockouts.rb.tt",
         "create_recording_studio_user_sign_in_links" => "create_recording_studio_user_sign_in_links.rb.tt",
         "allow_blank_profile_surname_and_time_zone" => "allow_blank_profile_surname_and_time_zone.rb.tt",
-        "add_pending_profile_attributes_to_users" => "add_pending_profile_attributes_to_users.rb.tt"
+        "add_pending_profile_attributes_to_users" => "add_pending_profile_attributes_to_users.rb.tt",
+        "add_description_to_recording_studio_user_profiles" =>
+          "add_description_to_recording_studio_user_profiles.rb.tt"
       }.freeze
 
       def copy_migrations

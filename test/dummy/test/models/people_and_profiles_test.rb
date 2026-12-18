@@ -185,6 +185,64 @@ class PeopleAndProfilesTest < ActiveSupport::TestCase
     assert_equal({}, cleared.additional_profile_attributes)
   end
 
+  test "record_profile! writes description and keeps it on a name-only revise" do
+    user = RecordingStudioUser.create_user!(
+      email: "bio-#{SecureRandom.hex(4)}@example.com",
+      password: "Password123!",
+      first_name: "Bio",
+      last_name: "Saver",
+      description: "  Hello from the card.  ",
+      time_zone: "UTC",
+      confirm: true
+    )
+
+    profile = RecordingStudioUser.profile_for(user)
+    assert_equal "Hello from the card.", profile.description
+
+    RecordingStudioUser.record_profile!(
+      user,
+      first_name: "Renamed",
+      last_name: "Saver",
+      time_zone: "UTC"
+    )
+
+    updated = RecordingStudioUser.profile_for(user)
+    assert_equal "Renamed", updated.first_name
+    assert_equal "Hello from the card.", updated.description
+
+    RecordingStudioUser.record_profile!(
+      user,
+      first_name: "Renamed",
+      last_name: "Saver",
+      time_zone: "UTC",
+      description: "   "
+    )
+
+    cleared = RecordingStudioUser.profile_for(user)
+    assert_nil cleared.description
+  end
+
+  test "profile description rejects more than 500 characters" do
+    user = User.create!(
+      email: "long-bio-#{SecureRandom.hex(4)}@example.com",
+      password: "Password123!",
+      password_confirmation: "Password123!"
+    )
+
+    error = assert_raises(ActiveRecord::RecordInvalid) do
+      RecordingStudioUser.record_profile!(
+        user,
+        actor: user,
+        first_name: "Long",
+        last_name: "Bio",
+        time_zone: "UTC",
+        description: "a" * 501
+      )
+    end
+
+    assert_match(/Description is too long/i, error.message)
+  end
+
   test "a profile can be recorded without a surname or time zone" do
     user = User.create!(
       email: "one-name-#{SecureRandom.hex(4)}@example.com",

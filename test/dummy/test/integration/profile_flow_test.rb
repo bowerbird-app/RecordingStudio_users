@@ -338,7 +338,7 @@ class ProfileFlowTest < ActionDispatch::IntegrationTest
     refute_includes response.body, "Add a photo"
     refute_includes response.body, "Swap this photo"
     refute_includes response.body, "Choose File"
-    assert_includes response.body, "Change your name, email, time zone, language, photo, or cover."
+    assert_includes response.body, "Change your name, a short bio, email, time zone, language, photo, or cover."
     assert_includes response.body, "user_locale"
     assert_includes response.body, "Language"
     assert_includes response.body, "Default English"
@@ -350,6 +350,9 @@ class ProfileFlowTest < ActionDispatch::IntegrationTest
     assert_equal 1, response.body.scan("md:grid-cols-2").size
     assert_includes response.body, "user_first_name"
     assert_includes response.body, "user_last_name"
+    assert_includes response.body, "user_description"
+    assert_includes response.body, "About you"
+    assert_select %(textarea[name="user[description]"][rows="4"][maxlength="500"])
     refute_includes response.body, "[&>*]:rounded-none"
     refute_includes response.body, "[&>*:first-child]:rounded-l-md"
     assert_includes response.body, "Update profile"
@@ -508,6 +511,76 @@ class ProfileFlowTest < ActionDispatch::IntegrationTest
     assert_includes response.body, image.recordable.original_filename
   end
 
+  test "profile description saves, shows with line breaks escaped, and clears" do
+    sign_in @user
+    bio = "Line one\nLine two & <script>alert(1)</script>"
+
+    patch recording_studio_users.profile_path, params: {
+      user: {
+        first_name: "Profile",
+        last_name: "User",
+        time_zone: "UTC",
+        description: bio
+      }
+    }
+
+    assert_redirected_to recording_studio_users.profile_path
+    profile = RecordingStudioUser.profile_for(@user)
+    assert_equal bio, profile.description
+
+    follow_redirect!
+    assert_response :success
+    assert_includes response.body, "<p>Line one\n<br />Line two &amp; alert(1)</p>"
+    rendered_bio = Nokogiri::HTML(response.body).at_css("div.fp-text")
+    assert rendered_bio
+    assert_equal 0, rendered_bio.css("script").size
+
+    patch recording_studio_users.profile_path, params: {
+      user: {
+        first_name: "Profile",
+        last_name: "User",
+        time_zone: "UTC"
+      }
+    }
+
+    assert_redirected_to recording_studio_users.profile_path
+    assert_equal bio, RecordingStudioUser.profile_for(@user).description
+
+    patch recording_studio_users.profile_path, params: {
+      user: {
+        first_name: "Profile",
+        last_name: "User",
+        time_zone: "UTC",
+        description: "   "
+      }
+    }
+
+    assert_redirected_to recording_studio_users.profile_path
+    assert_nil RecordingStudioUser.profile_for(@user).description
+
+    follow_redirect!
+    assert_response :success
+    refute_includes response.body, "Line one"
+    assert_nil Nokogiri::HTML(response.body).at_css("div.fp-text")
+  end
+
+  test "profile update rejects a description longer than 500 characters" do
+    sign_in @user
+
+    patch recording_studio_users.profile_path, params: {
+      user: {
+        first_name: "Profile",
+        last_name: "User",
+        time_zone: "UTC",
+        description: "a" * 501
+      }
+    }
+
+    assert_response :unprocessable_entity
+    assert_nil RecordingStudioUser.profile_for(@user).description
+    assert_match(/too long/i, response.body)
+  end
+
   test "edit profile persists preferred language in extras and blank unsets it" do
     sign_in @user
 
@@ -557,8 +630,8 @@ class ProfileFlowTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     refute_includes response.body, "user_locale"
-    refute_includes response.body, "Change your name, email, time zone, language, photo, or cover."
-    assert_includes response.body, "Change your name, email, time zone, photo, or cover."
+    refute_includes response.body, "Change your name, a short bio, email, time zone, language, photo, or cover."
+    assert_includes response.body, "Change your name, a short bio, email, time zone, photo, or cover."
   ensure
     RecordingStudioUser.config.additional_profile_attributes = original
   end
