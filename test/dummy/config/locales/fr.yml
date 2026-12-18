@@ -32,6 +32,9 @@ fr:
       background: Couverture
       background_hint: Une image large derrière votre photo.
       email: E-mail
+      phone_number: Numéro de téléphone
+      show_phone_number: Afficher mon numéro de téléphone sur mon profil
+      phone_hidden: Masqué
       change_email: Changer l'e-mail
       change_password: Changer le mot de passe
       set_password: Définir le mot de passe
@@ -100,6 +103,8 @@ fr:
         prevented_save:
           one: "%{count} erreur a empêché l'enregistrement de votre profil"
           other: "%{count} erreurs ont empêché l'enregistrement de votre profil"
+        phone_number: n'est pas un numéro de téléphone valide
+        phone_country: doit être un pays connu
     auth:
       login_title: Heureux de vous revoir
       signed_in_title: Vous voilà

@@ -92,6 +92,10 @@ end
 
 While it is false, Change email stays off the profile page nav. Edit Profile still shows the current address in a disabled field. `GET` and `POST` `/profile/email`, `/profile/email/verify`, and `/profile/email/resend` respond with 404 and do not issue a code or change `users.email`.
 
+### Profile phone number
+
+`0.55.0` requires FlatPack `0.5.13` or newer. It adds `phone_country`, `phone_number`, and `show_phone_number` on `recording_studio_user_profiles`. Run `bin/rails generate recording_studio_user:migrations` and `bin/rails db:migrate`. The migration does nothing when a column is already there. `config.profile_phone_enabled` defaults to false. Set it to true to edit the number and choose whether `RecordingStudioUser.public_phone_for` returns it.
+
 ### Profile description
 
 `0.52.0` adds a nullable `description` text column on `recording_studio_user_profiles`. Run `bin/rails generate recording_studio_user:migrations` and `bin/rails db:migrate`. The migration does nothing when the column is already there. Edit Profile writes it. `record_profile!` without `:description` leaves the existing value. Signup pending hashes and the API/MCP profile schemas do not include it.

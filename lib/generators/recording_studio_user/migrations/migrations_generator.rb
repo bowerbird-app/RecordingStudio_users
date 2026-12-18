@@ -33,6 +33,8 @@ module RecordingStudioUser
         "add_invited_at_to_users" => "add_invited_at_to_users.rb.tt",
         "add_description_to_recording_studio_user_profiles" =>
           "add_description_to_recording_studio_user_profiles.rb.tt",
+        "add_phone_to_recording_studio_user_profiles" =>
+          "add_phone_to_recording_studio_user_profiles.rb.tt",
         "add_remember_token_to_users" => "add_remember_token_to_users.rb.tt"
       }.freeze
 

@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "pending_profile"
+require_relative "profile_assignment"
 require_relative "profile_memo"
 require_relative "profile_owner"
 require_relative "unconfirmed_user"
@@ -10,7 +11,10 @@ module RecordingStudioUser
   module Directory
     extend UnconfirmedUser
 
-    PROFILE_ATTRIBUTE_KEYS = %i[first_name last_name description time_zone additional_profile_attributes].freeze
+    PHONE_ATTRIBUTE_KEYS = %i[phone_country phone_number show_phone_number].freeze
+    PROFILE_ATTRIBUTE_KEYS = (
+      %i[first_name last_name description time_zone additional_profile_attributes] + PHONE_ATTRIBUTE_KEYS
+    ).freeze
 
     module_function
 
@@ -115,14 +119,7 @@ module RecordingStudioUser
     end
 
     def profile_assignment(user, attrs)
-      lambda do |profile|
-        profile.user_id = user.id
-        profile.first_name = attrs[:first_name]
-        profile.last_name = attrs[:last_name]
-        profile.description = attrs[:description] if attrs.key?(:description)
-        profile.time_zone = attrs.key?(:time_zone) ? attrs[:time_zone] : "UTC"
-        profile.additional_profile_attributes = attrs[:additional_profile_attributes] || {}
-      end
+      ProfileAssignment.for(user, attrs)
     end
   end
 end

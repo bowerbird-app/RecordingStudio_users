@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative "phone_payload"
+
 module RecordingStudioUser
   module Api
     module Serialize
@@ -48,7 +50,7 @@ module RecordingStudioUser
           last_name: fields[:last_name],
           email: identity[:email],
           avatar: avatar_payload(record, actor: actor)
-        }
+        }.merge(PhonePayload.profile_fields(Directory.profile_for(record)))
       end
 
       def avatar_payload(record, actor:)
@@ -77,7 +79,7 @@ module RecordingStudioUser
           last_name: profile&.last_name,
           time_zone: profile&.time_zone,
           additional_profile_attributes: extras
-        }
+        }.merge(PhonePayload.user_fields(profile))
       end
 
       def timestamps(record)

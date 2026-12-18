@@ -804,6 +804,116 @@ class ProfileFlowTest < ActionDispatch::IntegrationTest
     assert_nil RecordingStudioUser.profile_background_image_recording_for(other)
   end
 
+  test "profile phone saves, stays the same on resubmit, and hides until the switch is on" do
+    sign_in @user
+
+    get recording_studio_users.edit_profile_path
+    assert_response :success
+    filtered = ActiveSupport::ParameterFilter.new(Rails.application.config.filter_parameters)
+    assert_equal "[FILTERED]", filtered.filter(phone_number: "+61412345678").fetch(:phone_number)
+    assert_select %(input[type="hidden"][name="user[phone_country]"])
+    assert_select %(input[type="tel"][name="user[phone_number]"][id="user_phone_number"][autocomplete="tel-national"])
+    assert_select %(input[type="hidden"][name="user[show_phone_number]"][value="0"])
+    assert_select %(input[type="checkbox"][name="user[show_phone_number]"][value="1"])
+    assert_includes response.body, "Show my phone number on my profile"
+
+    patch recording_studio_users.profile_path, params: profile_fields.deep_merge(
+      user: { phone_country: "AU", phone_number: "0412 345 678", show_phone_number: "0" }
+    )
+    assert_redirected_to recording_studio_users.profile_path
+    profile = RecordingStudioUser.profile_for(@user)
+    assert_equal "+61412345678", profile.phone_number
+    assert_equal "AU", profile.phone_country
+    refute profile.show_phone_number?
+    assert_nil RecordingStudioUser.public_phone_for(@user)
+
+    follow_redirect!
+    assert_select "#profile-phone", text: /\+61412345678/
+    assert_select "#profile-phone", text: /Hidden/
+
+    get recording_studio_users.edit_profile_path
+    assert_equal "412345678", css_select(%(input[name="user[phone_number]"])).first["value"]
+    assert_equal "AU", css_select(%(input[name="user[phone_country]"])).first["value"]
+
+    patch recording_studio_users.profile_path, params: profile_fields.deep_merge(
+      user: {
+        phone_country: "AU",
+        phone_number: "412345678",
+        show_phone_number: "1"
+      }
+    )
+    assert_redirected_to recording_studio_users.profile_path
+    profile = RecordingStudioUser.profile_for(@user)
+    assert_equal "+61412345678", profile.phone_number
+    assert profile.show_phone_number?
+    assert_equal "+61412345678", RecordingStudioUser.public_phone_for(profile)
+
+    follow_redirect!
+    assert_select "#profile-phone", text: /\+61412345678/
+    assert_select "#profile-phone", text: /Hidden/, count: 0
+  end
+
+  test "profile phone rejects an invalid number and a blank number clears it" do
+    sign_in @user
+
+    patch recording_studio_users.profile_path, params: profile_fields.deep_merge(
+      user: { phone_country: "US", phone_number: "+61412345678", show_phone_number: "1" }
+    )
+    assert_response :unprocessable_entity
+    assert_includes response.body, "is not a valid phone number"
+    assert_nil RecordingStudioUser.profile_for(@user).phone_number
+
+    patch recording_studio_users.profile_path, params: profile_fields.deep_merge(
+      user: { phone_country: "AU", phone_number: "+61 412 345 678", show_phone_number: "1" }
+    )
+    assert_redirected_to recording_studio_users.profile_path
+    assert_equal "+61412345678", RecordingStudioUser.profile_for(@user).phone_number
+
+    patch recording_studio_users.profile_path, params: profile_fields.deep_merge(
+      user: { phone_country: "AU", phone_number: "", show_phone_number: "1" }
+    )
+    assert_redirected_to recording_studio_users.profile_path
+    cleared = RecordingStudioUser.profile_for(@user)
+    assert_nil cleared.phone_number
+    assert_nil cleared.phone_country
+    assert cleared.show_phone_number?
+
+    get recording_studio_users.profile_path
+    assert_select "#profile-phone", count: 0
+  end
+
+  test "profile phone stays off the edit and show screens when the feature is disabled" do
+    previous = RecordingStudioUser.config.profile_phone_enabled
+    sign_in @user
+    patch recording_studio_users.profile_path, params: profile_fields.deep_merge(
+      user: { phone_country: "AU", phone_number: "0412345678", show_phone_number: "1" }
+    )
+    assert_equal "+61412345678", RecordingStudioUser.profile_for(@user).phone_number
+
+    RecordingStudioUser.config.profile_phone_enabled = false
+
+    get recording_studio_users.edit_profile_path
+    assert_response :success
+    assert_select %(input[name="user[phone_number]"]), count: 0
+    assert_select %(input[name="user[show_phone_number]"]), count: 0
+
+    get recording_studio_users.profile_path
+    assert_select "#profile-phone", count: 0
+    refute_includes response.body, "+61412345678"
+
+    patch recording_studio_users.profile_path, params: profile_fields.deep_merge(
+      user: { phone_country: "US", phone_number: "(415) 555-2671", show_phone_number: "0" }
+    )
+    assert_redirected_to recording_studio_users.profile_path
+    kept = RecordingStudioUser.profile_for(@user)
+    assert_equal "+61412345678", kept.phone_number
+    assert_equal "AU", kept.phone_country
+    assert kept.show_phone_number?
+    assert_nil RecordingStudioUser.public_phone_for(@user)
+  ensure
+    RecordingStudioUser.config.profile_phone_enabled = previous
+  end
+
   private
 
   def profile_fields

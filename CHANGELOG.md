@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.55.0] - 2026-12-18
+
+### Added
+
+- Optional international phone number on Profile. `config.profile_phone_enabled` defaults to false. Set it to true after the phone migration.
+- Columns on `recording_studio_user_profiles`: `phone_country` (nullable ISO alpha-2), `phone_number` (nullable E.164), and `show_phone_number` (boolean, default false).
+- Edit Profile uses `FlatPack::PhoneInput` and a visibility switch when the flag is on. My Profile shows the number to the owner, with **Hidden** when the switch is off.
+- `RecordingStudioUser.public_phone_for` returns the number only when the flag is on and `show_phone_number` is true.
+- The public profile payload includes `show_phone_number` when the flag is on, and includes `phone_number` only when that switch is on. The operations users payload includes the number for site admins even when the switch is off.
+- `phone_number` is filtered from logs.
+
+### Upgrade notes
+
+- Bump to `0.55.0` and require `flat_pack` >= 0.5.13. Run `bin/rails generate recording_studio_user:migrations` and `bin/rails db:migrate`.
+- That adds `phone_country`, `phone_number`, and `show_phone_number` on `recording_studio_user_profiles`. The migration does nothing when a column is already there.
+- Leave `config.profile_phone_enabled` false to keep Edit Profile, My Profile, and the profile API free of phone fields. The API schema reads the flag at boot.
+- `record_profile!` keeps an existing number when the phone keys are omitted. Pass a blank `phone_number` to clear it.
+- Translate `recording_studio_user.profile.phone_number`, `recording_studio_user.profile.show_phone_number`, `recording_studio_user.profile.phone_hidden`, `recording_studio_user.profile.errors.phone_number`, and `recording_studio_user.profile.errors.phone_country`.
+
 ## [0.54.0] - 2026-12-18
 
 ### Added

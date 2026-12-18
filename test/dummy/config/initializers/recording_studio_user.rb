@@ -52,6 +52,9 @@ RecordingStudioUser.configure do |config|
   # Hosts leave both false.
   config.email_change_enabled = true
   config.password_change_enabled = true
+  # Dummy opts in so Edit Profile shows the phone field and visibility switch.
+  # Hosts leave this false until they want international numbers.
+  config.profile_phone_enabled = true
   config.otp_login_enabled = true
   config.otp_registration_enabled = true
   config.registration_authentication_methods = %i[password otp]

@@ -52,7 +52,10 @@ module RecordingStudioUser
     end
 
     def permitted_profile_attributes
-      %i[first_name last_name description time_zone] + RecordingStudioUser.config.additional_profile_attributes
+      keys = %i[first_name last_name description time_zone]
+      phone_keys = RecordingStudioUser::Directory::PHONE_ATTRIBUTE_KEYS
+      keys += phone_keys if RecordingStudioUser.config.profile_phone_enabled?
+      keys + RecordingStudioUser.config.additional_profile_attributes
     end
 
     def render_invalid_profile(profile)

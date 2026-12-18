@@ -130,6 +130,10 @@ RecordingStudioUser.configure do |config|
   # password on the profile page nav. No extra migration. It uses the OTP
   # challenges table. It works with otp_enabled on or off.
   config.password_change_enabled = false
+  # International phone number on Edit Profile. Leave false until
+  # add_phone_to_recording_studio_user_profiles has been migrated. When true,
+  # the owner can save a number and choose whether other people see it.
+  config.profile_phone_enabled = false
   # Account lockout. Failures in the window pause that sign-in method for the
   # duration. A correct code or password during the pause looks like a normal
   # miss. Code and password pauses are separate. One email is sent when a

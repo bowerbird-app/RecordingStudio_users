@@ -67,9 +67,20 @@ module RecordingStudioUser
         endpoint: ENDPOINTS.fetch(name),
         title: Copy::TITLES.fetch(name),
         description: Copy::DESCRIPTIONS.fetch(name),
-        input: Copy::INPUTS.fetch(name),
+        input: tool_input(name),
         output: Copy::OUTPUTS.fetch(name)
       }
+    end
+
+    def tool_input(name)
+      input = Copy::INPUTS.fetch(name)
+      return input unless name == "profile_update" && RecordingStudioUser.config.profile_phone_enabled?
+
+      input.merge(
+        "phone_country" => { description: "ISO alpha-2 country code, such as AU." },
+        "phone_number" => { description: "National number or E.164. Blank clears the number." },
+        "show_phone_number" => { description: "When true, the number is on the public profile." }
+      )
     end
   end
 end

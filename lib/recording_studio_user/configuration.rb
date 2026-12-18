@@ -24,6 +24,7 @@ module RecordingStudioUser
     BOOLEAN_SETTINGS = %i[
       require_password_confirmation otp_enabled otp_registration_enabled
       email_change_enabled password_change_enabled remember_me_on_sign_in
+      profile_phone_enabled
     ].freeze
     DURATION_SETTINGS = %i[
       otp_expires_in otp_resend_cooldown unconfirmed_user_retention
@@ -72,7 +73,8 @@ module RecordingStudioUser
       password_reset_email_limit: 3,
       password_reset_ip_limit: 10,
       password_reset_period: 15.minutes,
-      minimum_password_length: 12
+      minimum_password_length: 12,
+      profile_phone_enabled: false
     }.freeze
 
     attr_accessor :user_class_name, :auth_site_root_resolver, :after_auth_path

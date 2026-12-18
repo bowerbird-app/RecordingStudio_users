@@ -669,6 +669,101 @@ class UsersOperationsApiTest < ActionDispatch::IntegrationTest
     assert User.exists?(user.id)
   end
 
+  test "public profile hides a private number and operations users still return it" do
+    RecordingStudioUser.record_profile!(
+      @staff,
+      first_name: "Api",
+      last_name: "Staff",
+      time_zone: "UTC",
+      phone_country: "AU",
+      phone_number: "0412 345 678",
+      show_phone_number: false
+    )
+
+    get "#{PUBLIC_ROOT}/users/#{@staff.id}/profile", headers: auth(@workspace_token), as: :json
+    assert_response :success
+    hidden = response.parsed_body
+    assert_equal false, hidden.fetch("show_phone_number")
+    refute hidden.key?("phone_number")
+    refute hidden.key?("phone_country")
+
+    get "#{OPERATIONS_ROOT}/users/#{@staff.id}/profile", headers: auth(@viewer_token), as: :json
+    assert_response :success
+    assert_equal false, response.parsed_body.fetch("show_phone_number")
+    refute response.parsed_body.key?("phone_number")
+
+    get "#{OPERATIONS_ROOT}/users/#{@staff.id}", headers: auth(@viewer_token), as: :json
+    assert_response :success
+    admin = response.parsed_body
+    assert_equal "+61412345678", admin.fetch("phone_number")
+    assert_equal "AU", admin.fetch("phone_country")
+    assert_equal false, admin.fetch("show_phone_number")
+
+    patch "#{PUBLIC_ROOT}/users/#{@staff.id}/profile",
+          headers: auth(@public_editor_token),
+          params: { phone_country: "US", phone_number: "(415) 555-2671", show_phone_number: true },
+          as: :json
+    assert_response :success
+    shown = response.parsed_body
+    assert_equal "+14155552671", shown.fetch("phone_number")
+    assert_equal "US", shown.fetch("phone_country")
+    assert_equal true, shown.fetch("show_phone_number")
+    assert_equal "+14155552671", RecordingStudioUser.public_phone_for(@staff.reload)
+
+    patch "#{PUBLIC_ROOT}/users/#{@staff.id}/profile",
+          headers: auth(@public_editor_token),
+          params: { phone_number: "12", phone_country: "US" },
+          as: :json
+    assert_response :unprocessable_entity
+    assert_equal "+14155552671", RecordingStudioUser.profile_for(@staff).phone_number
+
+    patch "#{PUBLIC_ROOT}/users/#{@staff.id}/profile",
+          headers: auth(@public_editor_token),
+          params: { phone_number: "" },
+          as: :json
+    assert_response :success
+    cleared = RecordingStudioUser.profile_for(@staff)
+    assert_nil cleared.phone_number
+    assert_nil cleared.phone_country
+    assert cleared.show_phone_number?
+    refute response.parsed_body.key?("phone_number")
+  end
+
+  test "profile phone writes are ignored while the feature is disabled" do
+    previous = RecordingStudioUser.config.profile_phone_enabled
+    RecordingStudioUser.record_profile!(
+      @staff,
+      first_name: "Api",
+      last_name: "Staff",
+      time_zone: "UTC",
+      phone_country: "AU",
+      phone_number: "+61412345678",
+      show_phone_number: true
+    )
+    RecordingStudioUser.config.profile_phone_enabled = false
+
+    get "#{PUBLIC_ROOT}/users/#{@staff.id}/profile", headers: auth(@workspace_token), as: :json
+    assert_response :success
+    refute response.parsed_body.key?("phone_number")
+    refute response.parsed_body.key?("show_phone_number")
+
+    get "#{OPERATIONS_ROOT}/users/#{@staff.id}", headers: auth(@viewer_token), as: :json
+    assert_response :success
+    refute response.parsed_body.key?("phone_number")
+
+    patch "#{PUBLIC_ROOT}/users/#{@staff.id}/profile",
+          headers: auth(@public_editor_token),
+          params: { phone_country: "US", phone_number: "(415) 555-2671", show_phone_number: false },
+          as: :json
+    assert_response :success
+    kept = RecordingStudioUser.profile_for(@staff)
+    assert_equal "+61412345678", kept.phone_number
+    assert_equal "AU", kept.phone_country
+    assert kept.show_phone_number?
+  ensure
+    RecordingStudioUser.config.profile_phone_enabled = previous
+  end
+
   private
 
   def assert_unknown_parameter_error(payload, field)

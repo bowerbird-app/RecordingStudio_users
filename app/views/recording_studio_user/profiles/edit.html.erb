@@ -132,6 +132,25 @@
           autocomplete: "email"
         ) %>
 
+        <% if RecordingStudioUser.config.profile_phone_enabled? %>
+          <%= render FlatPack::PhoneInput::Component.new(
+            country_name: "user[phone_country]",
+            country_value: @profile.phone_country,
+            name: "user[phone_number]",
+            id: "user_phone_number",
+            label: t("recording_studio_user.profile.phone_number"),
+            value: @profile.phone_number_for_input,
+            error: @profile.errors[:phone_number].first,
+            country_error: @profile.errors[:phone_country].first
+          ) %>
+          <%= hidden_field_tag "user[show_phone_number]", "0" %>
+          <%= render FlatPack::Switch::Component.new(
+            name: "user[show_phone_number]",
+            checked: @profile.show_phone_number?,
+            label: t("recording_studio_user.profile.show_phone_number")
+          ) %>
+        <% end %>
+
         <%= render FlatPack::Select::Component.new(
           name: "user[time_zone]",
           id: "user_time_zone",

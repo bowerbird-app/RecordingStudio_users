@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -553,6 +553,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_120000) do
     t.string "last_name"
     t.string "time_zone", default: "UTC"
     t.uuid "user_id", null: false
+    t.string "phone_country", limit: 2
+    t.string "phone_number"
+    t.boolean "show_phone_number", default: false, null: false
     t.index ["user_id"], name: "index_recording_studio_user_profiles_on_user_id"
   end
 

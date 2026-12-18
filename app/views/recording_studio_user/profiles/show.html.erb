@@ -43,6 +43,22 @@
             style: :muted,
             class: "mt-[var(--space-1)]"
           ) %>
+      <% if RecordingStudioUser.config.profile_phone_enabled? && @profile.phone_number.present? %>
+        <%= tag.div(id: "profile-phone", class: "mt-[var(--space-1)]") do %>
+          <%= render FlatPack::Text::Component.new(
+                text: @profile.phone_number,
+                size: :sm,
+                style: :muted
+              ) %>
+          <% unless @profile.show_phone_number? %>
+            <%= render FlatPack::Text::Component.new(
+                  text: t("recording_studio_user.profile.phone_hidden"),
+                  size: :sm,
+                  style: :muted
+                ) %>
+          <% end %>
+        <% end %>
+      <% end %>
       <% if @profile.description.present? %>
         <%= render FlatPack::Text::Component.new(
               size: :sm,

@@ -19,6 +19,7 @@ require "recording_studio_user/auth_email_prefill"
 require "recording_studio_user/invite"
 require "recording_studio_user/invite_mail"
 require "recording_studio_user/profile_memo"
+require "recording_studio_user/phone"
 require "recording_studio_user/directory"
 require "recording_studio_user/profile_locales"
 require "recording_studio_user/profile_attributes"
@@ -55,12 +56,14 @@ require "recording_studio_user/after_registration"
 require "recording_studio_user/signup_source"
 require "recording_studio_user/registration_completed"
 require "recording_studio_user/omniauth"
+require "recording_studio_user/public_phone"
 
 locale_files = Dir[File.expand_path("../config/locales/**/*.{yml,rb}", __dir__)]
 I18n.load_path |= locale_files
 
 module RecordingStudioUser
   extend ProfileImages
+  extend PublicPhone
 
   RateLimited = Services::OtpRateLimiter::RateLimited
   OtpProof = Struct.new(:purpose, keyword_init: true)
