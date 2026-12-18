@@ -52,7 +52,7 @@ module RecordingStudioUser
     end
 
     def permitted_profile_attributes
-      %i[first_name last_name time_zone] + RecordingStudioUser.config.additional_profile_attributes
+      %i[first_name last_name description time_zone] + RecordingStudioUser.config.additional_profile_attributes
     end
 
     def render_invalid_profile(profile)

@@ -92,6 +92,10 @@ end
 
 While it is false, Change email stays off the profile page nav. Edit Profile still shows the current address in a disabled field. `GET` and `POST` `/profile/email`, `/profile/email/verify`, and `/profile/email/resend` respond with 404 and do not issue a code or change `users.email`.
 
+### Profile description
+
+`0.52.0` adds a nullable `description` text column on `recording_studio_user_profiles`. Run `bin/rails generate recording_studio_user:migrations` and `bin/rails db:migrate`. The migration does nothing when the column is already there. Edit Profile writes it. `record_profile!` without `:description` leaves the existing value. Signup pending hashes and the API/MCP profile schemas do not include it.
+
 ### Change or set a password
 
 `0.51.0` adds no migration. `config.password_change_enabled` defaults to `false`. Opt in when the challenges table is already present:

@@ -209,4 +209,22 @@ class MigrationsGeneratorTest < Minitest::Test
     assert_includes template, "column_exists?(:users, :pending_profile_attributes)"
     assert_includes template, "add_column :users, :pending_profile_attributes, :jsonb"
   end
+
+  def test_description_migration_is_idempotent
+    template = File.read(
+      File.expand_path(
+        "../lib/generators/recording_studio_user/migrations/templates/" \
+        "add_description_to_recording_studio_user_profiles.rb.tt",
+        __dir__
+      )
+    )
+
+    assert_includes template, "class AddDescriptionToRecordingStudioUserProfiles"
+    assert_includes template, "column_exists?(:recording_studio_user_profiles, :description)"
+    assert_includes template, "add_column :recording_studio_user_profiles, :description, :text"
+    assert_includes(
+      RecordingStudioUser::Generators::MigrationsGenerator::MIGRATIONS,
+      "add_description_to_recording_studio_user_profiles"
+    )
+  end
 end

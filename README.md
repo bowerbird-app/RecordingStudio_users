@@ -492,7 +492,7 @@ acceptance inside one of these hooks.
 
 ## User contract
 
-The configured `user_class_name` must name the existing, Devise-compatible Active Record class returned by `current_user`. It must use the host's UUID primary key and provide `email`, password digest, and timestamps. It must **not** store `first_name`, `last_name`, `time_zone`, or `additional_profile_attributes` — those belong on Profile. It does store `pending_profile_attributes`, a nullable jsonb column that holds those fields until a password sign-up is confirmed. Run the Users migrations generator to add it.
+The configured `user_class_name` must name the existing, Devise-compatible Active Record class returned by `current_user`. It must use the host's UUID primary key and provide `email`, password digest, and timestamps. It must **not** store `first_name`, `last_name`, `description`, `time_zone`, or `additional_profile_attributes` — those belong on Profile. It does store `pending_profile_attributes`, a nullable jsonb column that holds those fields until a password sign-up is confirmed. Run the Users migrations generator to add it.
 
 ## People and Profile
 
@@ -524,7 +524,7 @@ end
 
 `max_file_count` is the Attachable per-upload batch limit, not a lifetime cap. Each slot keeps one current image: upload when that slot is empty, replace in place when it already has a file. A cover upload does not replace the photo.
 
-Profile snapshots hold `first_name`, `last_name`, `time_zone`, and `additional_profile_attributes`. Writes go through public helpers, never raw `Recording` / `Event` inserts:
+Profile snapshots hold `first_name`, `last_name`, `description`, `time_zone`, and `additional_profile_attributes`. `description` is optional text, at most 500 characters after surrounding whitespace is stripped; blank stores as `nil`. Writes go through public helpers, never raw `Recording` / `Event` inserts:
 
 ```ruby
 user = RecordingStudioUser.create_user!(
@@ -543,6 +543,7 @@ RecordingStudioUser.record_profile!(
   user,
   first_name: "Ada",
   last_name: "Byron",
+  description: "Mathematician.",
   time_zone: "UTC"
 )
 

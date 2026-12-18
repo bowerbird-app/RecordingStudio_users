@@ -6,6 +6,7 @@ class UserProfileContractTest < ActiveSupport::TestCase
   test "the host user is a Devise actor without profile columns or recordable status" do
     refute User.column_names.include?("first_name")
     refute User.column_names.include?("last_name")
+    refute User.column_names.include?("description")
     refute User.column_names.include?("time_zone")
     refute User.column_names.include?("additional_profile_attributes")
     refute User.column_names.include?("admin")

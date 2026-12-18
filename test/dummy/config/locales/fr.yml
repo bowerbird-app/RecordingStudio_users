@@ -21,6 +21,8 @@ fr:
       language: Langue
       first_name: Prénom
       last_name: Nom
+      description: À propos de vous
+      description_placeholder: Une courte bio. Facultatif.
       time_zone: Fuseau horaire
       update: Enregistrer le profil
       cancel: Annuler
@@ -33,8 +35,8 @@ fr:
       change_email: Changer l'e-mail
       change_password: Changer le mot de passe
       set_password: Définir le mot de passe
-      subtitle_with_language: Changez votre nom, e-mail, fuseau horaire, langue, photo ou couverture.
-      subtitle: Changez votre nom, e-mail, fuseau horaire, photo ou couverture.
+      subtitle_with_language: Changez votre nom, une courte bio, e-mail, fuseau horaire, langue, photo ou couverture.
+      subtitle: Changez votre nom, une courte bio, e-mail, fuseau horaire, photo ou couverture.
       email_change:
         title: Changer l'e-mail
         subtitle: Nous enverrons un code à la nouvelle adresse.

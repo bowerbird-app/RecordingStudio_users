@@ -24,8 +24,11 @@ module RecordingStudioUser
     belongs_to :user, class_name: "User", inverse_of: false
 
     validates :first_name, presence: true
+    validates :description, length: { maximum: 500 }, allow_blank: true
     validates :time_zone, inclusion: { in: ->(_record) { ActiveSupport::TimeZone.all.map(&:name) } },
                           allow_blank: true
+
+    normalizes :description, with: ->(value) { value.to_s.strip.presence }
 
     before_create { self.created_at ||= Time.current }
 

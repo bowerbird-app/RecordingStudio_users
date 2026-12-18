@@ -1,5 +1,22 @@
 # Upgrading
 
+## 0.52.0
+
+Bump to `0.52.0`. Run the Users migrations and migrate:
+
+```bash
+bin/rails generate recording_studio_user:migrations
+bin/rails db:migrate
+```
+
+That adds a nullable `description` text column on `recording_studio_user_profiles`. The migration does nothing when the column is already there. Existing profiles stay without a bio until someone edits the field.
+
+Edit Profile has **About you** after Last name (max 500 characters). My Profile prints that text on the card when it is present. Line breaks stay. HTML is escaped. A blank bio is omitted.
+
+`record_profile!(user, first_name:, last_name:)` does not clear `description`. Submit `description:` (including `""`) to set or clear it. Signup `pending_profile_attributes` and the API/MCP profile schemas do not include this field.
+
+Translate `recording_studio_user.profile.description`, `recording_studio_user.profile.description_placeholder`, `recording_studio_user.profile.subtitle`, and `recording_studio_user.profile.subtitle_with_language`.
+
 ## 0.51.0
 
 Bump to `0.51.0`. There is no migration. Sign-in, stored accounts, and the challenges table stay as they are.

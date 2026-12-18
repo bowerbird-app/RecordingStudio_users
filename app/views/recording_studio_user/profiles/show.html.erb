@@ -43,6 +43,15 @@
             style: :muted,
             class: "mt-[var(--space-1)]"
           ) %>
+      <% if @profile.description.present? %>
+        <%= render FlatPack::Text::Component.new(
+              size: :sm,
+              as: :div,
+              class: "mt-[var(--space-3)]"
+            ) do %>
+          <%= simple_format(@profile.description) %>
+        <% end %>
+      <% end %>
     <% end %>
   <% end %>
 <% end %>
