@@ -7,7 +7,7 @@ class InviteOtpSignInTest < ActionDispatch::IntegrationTest
   include Devise::Test::IntegrationHelpers
   setup do
     ActionMailer::Base.deliveries.clear
-    Rails.cache = ActiveSupport::Cache::MemoryStore.new
+    Rails.cache.clear
     @config = RecordingStudioUser.config
     @otp_registration = @config.otp_registration_enabled
     @methods = @config.registration_authentication_methods.dup
