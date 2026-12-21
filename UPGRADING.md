@@ -1,5 +1,11 @@
 # Upgrading
 
+## 0.56.1
+
+Bump to `0.56.1`. No Users migration.
+
+Forgot password for an active OTP-only account now sends a sign-in code and opens the verify page. After that sign-in, the person lands on the profile password page. Turn on `password_change_enabled` if that page should be available. Translate `recording_studio_user.auth.sign_in_with_sent_code`.
+
 ## 0.55.0
 
 Bump to `0.55.0`. Require FlatPack `0.5.13` or newer (`flat_pack` >= 0.5.13). Run the Users migrations and migrate:

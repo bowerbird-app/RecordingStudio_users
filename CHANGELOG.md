@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.56.1] - 2026-12-21
+
+### Changed
+
+- Forgot password for an active OTP-only account (registered with a code, no password set) sends a sign-in code, shows **Please sign in with the code that we sent.**, and opens `/users/sign_in/verify` with the address in session. After that code signs them in, they land on the profile password page to set a password. Password accounts, unknown addresses, unconfirmed or inactive OTP-only accounts, and a spent reset or code limit keep the previous reset response.
+
+### Upgrade notes
+
+- Bump to `0.56.1`. No migration.
+- Translate `recording_studio_user.auth.sign_in_with_sent_code`.
+- Setting a password after that sign-in uses the profile password page, so `password_change_enabled` needs to be true for that landing page.
+
 ## [0.56.0] - 2026-12-21
 
 ### Added

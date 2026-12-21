@@ -46,6 +46,8 @@ class LocalesTest < Minitest::Test
       assert_equal "User", I18n.t("recording_studio_user.profile.unnamed_user")
       assert_equal "Welcome back", I18n.t("recording_studio_user.auth.login_title")
       assert_equal "Use password instead", I18n.t("recording_studio_user.sessions.use_password_instead")
+      assert_equal "Please sign in with the code that we sent.",
+                   I18n.t("recording_studio_user.auth.sign_in_with_sent_code")
       assert_equal "Profile updated.", I18n.t("recording_studio_user.profile.updated")
       assert_equal "My Profile", I18n.t("recording_studio_user.profile.my_profile")
     end

@@ -113,17 +113,18 @@ class OtpAuthFlowTest < ActionDispatch::IntegrationTest
     assert_equal User.find_by!(email: password_email).id, session[:otp_user_id]
   end
 
-  test "OTP user password reset uses the same notice as other reset requests" do
+  test "OTP user password reset sends a sign-in code and opens verify" do
     email = "otp-reset-#{SecureRandom.hex(4)}@example.com"
     confirm_otp_user!(email)
     sign_out_user!
     ActionMailer::Base.deliveries.clear
 
     post user_password_path, params: { user: { email: email } }
-    assert_redirected_to new_user_session_path
-    assert_equal I18n.t("devise.passwords.send_instructions"), flash[:notice]
-    refute_match(/email codes/i, flash[:notice].to_s)
-    assert_empty ActionMailer::Base.deliveries
+    assert_redirected_to verify_user_session_path
+    assert_equal I18n.t("recording_studio_user.auth.sign_in_with_sent_code"), flash[:notice]
+    assert_equal email, session[:auth_email]
+    assert session[:otp_challenge_id].present?
+    refute_empty ActionMailer::Base.deliveries
   end
 
   test "existing email cannot register with the other method" do

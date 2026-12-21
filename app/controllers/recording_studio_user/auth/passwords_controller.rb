@@ -6,6 +6,7 @@ module RecordingStudioUser
       include Rails.application.routes.mounted_helpers
       include RecordingStudio::ControllerLayout
       include RecordingStudioUser::AuthRoutesHelper
+      include RecordingStudioUser::Auth::PendingEmail
       include RecordingStudioUser::Auth::ReturnPath
       include RecordingStudioUser::Auth::PasswordRateLimit
       include RecordingStudioUser::Auth::PersistentSignIn
@@ -16,6 +17,8 @@ module RecordingStudioUser
         email = resource_params[:email]
         if password_attempt_allowed?(:reset, email)
           user = resource_class.find_for_database_authentication(email: email)
+          return if redirect_otp_only_user_to_sign_in_code?(user)
+
           user.send_reset_password_instructions if user && password_reset_allowed?(user)
         end
 
@@ -60,9 +63,54 @@ module RecordingStudioUser
         user.encrypted_password.present?
       end
 
-      # Same notice for a known address, an unknown address, an OTP-only
-      # account, and a request that is over the limit. Devise.paranoid does
-      # not change it, and the response never says the address was not found.
+      def redirect_otp_only_user_to_sign_in_code?(user)
+        return false unless otp_only_user_ready_for_sign_in_code?(user)
+
+        email = user.email.to_s.strip.downcase
+        return false unless login_code_issued?(email)
+
+        remember_otp_only_password_setup!(email)
+        redirect_to otp_session_verify_path,
+                    notice: I18n.t("recording_studio_user.auth.sign_in_with_sent_code")
+        true
+      end
+
+      def login_code_issued?(email)
+        RecordingStudioUser.request_otp!(
+          email: email,
+          purpose: :login,
+          request: request,
+          session: session
+        ).issued?
+      end
+
+      def remember_otp_only_password_setup!(email)
+        store_pending_auth_email!(email)
+        RecordingStudioUser::ReturnTo.remember(session, recording_studio_users.edit_password_profile_path)
+      end
+
+      def otp_only_user_ready_for_sign_in_code?(user)
+        sign_in_codes_available? && passwordless_otp_account?(user) && active_confirmed_account?(user)
+      end
+
+      def sign_in_codes_available?
+        RecordingStudioUser.config.otp_enabled? && RecordingStudioUser.config.otp_login_enabled?
+      end
+
+      def passwordless_otp_account?(user)
+        user&.registered_with_otp? && user.encrypted_password.blank?
+      end
+
+      def active_confirmed_account?(user)
+        return false unless user.confirmed? && user.active_for_authentication?
+
+        !(user.respond_to?(:access_locked?) && user.access_locked?)
+      end
+
+      # Same notice for a known address, an unknown address, an inactive or
+      # unconfirmed OTP-only account, and a request that is over the limit.
+      # Devise.paranoid does not change it, and the response never says the
+      # address was not found.
       def neutral_reset_response
         set_flash_message! :notice, :send_instructions
         redirect_to after_sending_reset_password_instructions_path_for(resource_name)
