@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.56.0] - 2026-12-21
+
+### Added
+
+- Sign-in code verification shows **Use password instead** when `primary_login_type` is `:otp` and `password_change_enabled` is true. The control opens `/users/sign_in/password` and keeps the pending email in session. Sign-up verification is unchanged. Hosts that leave `password_change_enabled` false do not show the link.
+
+### Upgrade notes
+
+- Bump to `0.56.0`. No migration.
+- Translate `recording_studio_user.sessions.use_password_instead`.
+
 ## [0.55.0] - 2026-12-18
 
 ### Added

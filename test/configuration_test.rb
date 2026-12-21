@@ -355,6 +355,20 @@ class ConfigurationTest < Minitest::Test
     assert_raises(ArgumentError) { @configuration.password_registration_confirmation = :required }
   end
 
+  def test_password_sign_in_fallback_requires_otp_primary_and_password_change
+    refute_predicate @configuration, :password_sign_in_fallback_allowed?
+
+    @configuration.otp_enabled = true
+    @configuration.primary_login_type = :otp
+    refute_predicate @configuration, :password_sign_in_fallback_allowed?
+
+    @configuration.password_change_enabled = true
+    assert_predicate @configuration, :password_sign_in_fallback_allowed?
+
+    @configuration.primary_login_type = :email
+    refute_predicate @configuration, :password_sign_in_fallback_allowed?
+  end
+
   def test_password_registration_follows_primary_login_and_methods
     assert_predicate @configuration, :password_registration_allowed?
 

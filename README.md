@@ -151,11 +151,13 @@ end
 - `:email` (default) — next screen is password
 - `:otp` — issues a code and opens the verify screen (requires `otp_enabled`, `otp_login_enabled`, `otp_registration_enabled`, and `:otp` in `registration_authentication_methods`)
 
+When `primary_login_type` is `:otp` and `password_change_enabled` is true, the sign-in code screen shows **Use password instead**. That opens `/users/sign_in/password` with the pending email still in session, so an account that has a password can sign in without the code. Sign-up verification does not show the link. Leave `password_change_enabled` false on a passwordless host and the link stays off.
+
 Password sign-up always asks for an email code before the account is confirmed. The old `password_registration_confirmation` setting is gone, and assigning it raises. The password from that sign-up stays only for the browser that set it, and only when that same browser enters the code. Any other confirmation clears the password and any remembered sign-in. A password set after the account is confirmed stays. An unconfirmed account cannot sign in with a password. The password sign-in screen can email a confirmation code instead. When login codes are off, that button does not email a login code to a confirmed account, and an unknown address gets the same notice. The confirmation email is `RecordingStudioUser::AuthMailer`. It is held until the signup transaction commits, then sent. A failure while saving the account rolls the account back and does not send.
 
 The Profile is not created at password sign-up. `first_name`, `last_name`, `time_zone`, and `additional_profile_attributes` are stored on `users.pending_profile_attributes` (jsonb). When the email code confirms the account, that hash becomes the Profile, owner access is bootstrapped as that user, and the column is cleared, in one transaction. A failure rolls the confirmation back and leaves the pending hash. The public form does not ask for a name; omitted names use the email local-part defaults when the Profile is created. Submitted name fields are kept as submitted. `create_user!(confirm: true)` and connected-account create still record the Profile immediately.
 
-Password sign-up routes are not drawn when `primary_login_type` is `:otp`, or when `registration_authentication_methods` does not include `:password`. Password sign-in stays for accounts that already have a password.
+Password sign-up routes are not drawn when `primary_login_type` is `:otp`, or when `registration_authentication_methods` does not include `:password`. Password sign-in stays for accounts that already have a password. With OTP as the primary login and `password_change_enabled` true, **Use password instead** on the sign-in code screen is how those accounts reach it.
 
 `Directory.create_user!` leaves the account unconfirmed unless the caller passes `confirm: true`. Staff create and connected-account create pass `confirm: true` and record the Profile in that call. `confirm: false` stores the profile fields on `pending_profile_attributes` and does not record a Profile. Public sign-up does not use that flag; it stores the same pending hash and records the Profile when the code is confirmed.
 
@@ -622,6 +624,9 @@ RecordingStudioUser.configure do |config|
   # config.mail_from = "People <people@example.com>"
   # Optional: make the email code the screen after the address is submitted
   # config.primary_login_type = :otp
+  # With primary OTP login, password_change_enabled also shows
+  # "Use password instead" on the sign-in code screen.
+  # config.password_change_enabled = true
 end
 ```
 

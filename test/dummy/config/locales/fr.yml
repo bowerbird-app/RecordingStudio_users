@@ -192,6 +192,7 @@ fr:
       resend_code: Renvoyer le code
       email_sign_in_code: Code de connexion par e-mail
       email_sign_in_code_subtitle: Nous enverrons un code si votre compte est admissible.
+      use_password_instead: Utiliser le mot de passe
       send_code: Envoyer le code
     registrations:
       check_email: Vérifiez vos e-mails

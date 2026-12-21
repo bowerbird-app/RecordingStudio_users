@@ -37,4 +37,14 @@
       class: "w-full"
     ) %>
   <% end %>
+
+  <% if RecordingStudioUser.config.password_sign_in_fallback_allowed? %>
+    <%= render FlatPack::Button::Component.new(
+      text: t("recording_studio_user.sessions.use_password_instead"),
+      href: otp_session_password_path,
+      style: :secondary,
+      size: :md,
+      class: "w-full"
+    ) %>
+  <% end %>
 <% end %>

@@ -240,6 +240,10 @@ module RecordingStudioUser
         (otp_enabled? && (otp_login_enabled? || otp_registration_enabled?))
     end
 
+    def password_sign_in_fallback_allowed?
+      primary_login_type_otp? && password_change_enabled?
+    end
+
     def login_title=(value)
       @login_title = value.to_s.strip.presence
     end
