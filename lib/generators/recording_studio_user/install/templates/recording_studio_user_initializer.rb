@@ -159,6 +159,20 @@ RecordingStudioUser.configure do |config|
   # copy in signup_notice_partials and record acceptance from this hook.
   # config.after_registration ->(user:, method:) { }
   # config.after_registration "Host::AfterRegistration"
+  # Impersonation is off until a site admin should be able to view the app as
+  # someone else. Start stays on the Users admin screen and requires AdminRoot.
+  # Stop is available from any screen while impersonation is active.
+  # Paths must be internal. Callables receive (person, controller).
+  # Hooks receive true_user:, impersonated_user:, and controller:.
+  # Use them for AdminAuditLog and to drop a session-cached root.
+  # RecordingStudioRootSwitchable::Selection is stored per actor, so a host
+  # that does not cache a root in the session can leave the hooks empty.
+  # Render recording_studio_user_impersonation_banner in the host layout.
+  # config.impersonation_enabled = false
+  # config.after_impersonate_path = "/"
+  # config.after_stop_impersonating_path = "/admin/screens/recording_studio_users"
+  # config.on_impersonation_start = ->(true_user:, impersonated_user:, controller:) {}
+  # config.on_impersonation_stop = ->(true_user:, impersonated_user:, controller:) {}
 end
 
 # Host Devise must skip sessions/registrations/passwords and mount Users auth:

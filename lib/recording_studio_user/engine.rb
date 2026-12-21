@@ -17,11 +17,13 @@ module RecordingStudioUser
         helper RecordingStudioUser::OmniauthHelper if respond_to?(:helper)
         helper RecordingStudioUser::AuthRoutesHelper if respond_to?(:helper)
         helper RecordingStudioUser::AuthSiteLogoHelper if respond_to?(:helper)
+        helper RecordingStudioUser::ImpersonationHelper if respond_to?(:helper)
       end
       ActiveSupport.on_load(:action_view) do
         include RecordingStudioUser::OmniauthHelper
         include RecordingStudioUser::AuthRoutesHelper
         include RecordingStudioUser::AuthSiteLogoHelper
+        include RecordingStudioUser::ImpersonationHelper
       end
     end
 
@@ -62,7 +64,10 @@ module RecordingStudioUser
     end
 
     initializer "recording_studio_user.admin_definitions" do
-      config.to_prepare { RecordingStudioUser::Admin.register! }
+      config.to_prepare do
+        RecordingStudioUser::Admin.register!
+        RecordingStudioUser::Impersonation.install!
+      end
     end
 
     initializer "recording_studio_user.api" do

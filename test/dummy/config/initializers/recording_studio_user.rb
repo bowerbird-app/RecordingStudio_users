@@ -55,6 +55,8 @@ RecordingStudioUser.configure do |config|
   # Dummy opts in so Edit Profile shows the phone field and visibility switch.
   # Hosts leave this false until they want international numbers.
   config.profile_phone_enabled = true
+  # Dummy opts in so the Users screen can show Impersonate. Hosts leave this false.
+  config.impersonation_enabled = true
   config.otp_login_enabled = true
   config.otp_registration_enabled = true
   config.registration_authentication_methods = %i[password otp]

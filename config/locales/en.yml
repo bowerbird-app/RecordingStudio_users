@@ -242,6 +242,11 @@ en:
         already_has_an_account: That email already has an account.
         otp_required: Turn on one-time code sign-in before inviting someone.
         email_invalid: Enter a valid email address.
+      impersonation:
+        action: Impersonate
+        confirm: View the app as this person?
+        banner: You're viewing the app as %{name}.
+        stop: Stop impersonating
     invite:
       heading: "You're invited to %{app_name}"
       intro: You've been invited. Open the sign-in page and confirm your account with a one-time code.
