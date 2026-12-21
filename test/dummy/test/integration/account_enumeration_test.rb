@@ -39,7 +39,7 @@ class AccountEnumerationTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "password reset uses one send-instructions notice for unknown password and OTP-only emails" do
+  test "password reset uses one send-instructions notice for unknown and password emails" do
     password_email = "enum-reset-#{SecureRandom.hex(4)}@example.com"
     RecordingStudioUser.create_user!(
       email: password_email,
@@ -55,7 +55,7 @@ class AccountEnumerationTest < ActionDispatch::IntegrationTest
     unknown = "enum-reset-unknown-#{SecureRandom.hex(4)}@example.com"
     notice = I18n.t("devise.passwords.send_instructions")
 
-    [unknown, password_email, otp_email].each do |email|
+    [unknown, password_email].each do |email|
       ActionMailer::Base.deliveries.clear
       post user_password_path, params: { user: { email: email } }
 
@@ -74,7 +74,9 @@ class AccountEnumerationTest < ActionDispatch::IntegrationTest
 
     ActionMailer::Base.deliveries.clear
     post user_password_path, params: { user: { email: otp_email } }
-    assert_empty ActionMailer::Base.deliveries
+    assert_redirected_to verify_user_session_path
+    assert_equal I18n.t("recording_studio_user.auth.sign_in_with_sent_code"), flash[:notice]
+    refute_empty ActionMailer::Base.deliveries
   end
 
   test "password reset keeps the send-instructions notice when Devise.paranoid is on" do
@@ -96,7 +98,7 @@ class AccountEnumerationTest < ActionDispatch::IntegrationTest
     unknown = "enum-paranoid-unknown-#{SecureRandom.hex(4)}@example.com"
     notice = I18n.t("devise.passwords.send_instructions")
 
-    [unknown, password_email, otp_email].each do |email|
+    [unknown, password_email].each do |email|
       ActionMailer::Base.deliveries.clear
       post user_password_path, params: { user: { email: email } }
 
@@ -104,6 +106,12 @@ class AccountEnumerationTest < ActionDispatch::IntegrationTest
       assert_equal notice, flash[:notice], email
       refute_match(/not found/i, flash[:notice].to_s)
     end
+
+    ActionMailer::Base.deliveries.clear
+    post user_password_path, params: { user: { email: otp_email } }
+    assert_redirected_to verify_user_session_path
+    assert_equal I18n.t("recording_studio_user.auth.sign_in_with_sent_code"), flash[:notice]
+    refute_match(/not found/i, flash[:notice].to_s)
   ensure
     Devise.paranoid = original_paranoid
   end

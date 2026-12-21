@@ -141,6 +141,7 @@ fr:
       email_or_password_mismatch: E-mail ou mot de passe incorrect.
       otp_account_password: Ce compte se connecte avec un code par e-mail.
       otp_account_reset: Ce compte se connecte avec un code par e-mail. Utilisez le code e-mail sur la page de connexion.
+      sign_in_with_sent_code: Connectez-vous avec le code que nous avons envoyé.
       eligible_code_sent: Si un compte admissible existe, nous avons envoyé un code.
       that_code_did_not_work: "Ce code n'a pas fonctionné."
       email_taken: Cet e-mail a déjà un compte. Essayez de vous connecter.

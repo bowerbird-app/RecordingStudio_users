@@ -223,8 +223,11 @@ class PasswordChangeFlowTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity
     ActionMailer::Base.deliveries.clear
     post "/users/password", params: { user: { email: user.email } }
-    assert_empty ActionMailer::Base.deliveries
+    assert_redirected_to verify_user_session_path
+    assert_equal I18n.t("recording_studio_user.auth.sign_in_with_sent_code"), flash[:notice]
+    refute_empty ActionMailer::Base.deliveries
 
+    Rails.cache.clear
     sign_in user
     get recording_studio_users.profile_path
     assert_select %(a[href="#{recording_studio_users.edit_password_profile_path}"]), text: "Set password"
