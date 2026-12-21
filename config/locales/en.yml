@@ -180,6 +180,7 @@ en:
       resend_code: Resend code
       email_sign_in_code: Email sign-in code
       email_sign_in_code_subtitle: We will email a code if your account is eligible.
+      use_password_instead: Use password instead
       send_code: Send code
     registrations:
       check_email: Check your email

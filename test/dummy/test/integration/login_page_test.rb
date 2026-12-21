@@ -163,6 +163,7 @@ class LoginPageTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "input[type='password'][name='user[password]']"
     assert_select "input[type='hidden'][name='user[email]'][value='member@admin.com']"
+    assert_includes response.body, "member@admin.com"
     assert_select "input[type='email']", count: 0
     assert_select "button[type='submit']", text: "Sign in"
     assert_select "a[href='#{new_user_password_path}']", text: "Forgot your password?"
@@ -178,6 +179,58 @@ class LoginPageTest < ActionDispatch::IntegrationTest
   test "password sign in path without email sends you back to start" do
     get "#{new_user_session_path}/password"
 
+    assert_redirected_to "#{new_user_session_path}/email"
+  end
+
+  test "password sign in accepts a direct email query and signs in" do
+    user = RecordingStudioUser.create_user!(
+      email: "direct-password-#{SecureRandom.hex(4)}@example.com",
+      password: "Password123!",
+      first_name: "Direct",
+      last_name: "Password",
+      time_zone: "UTC",
+      confirm: true
+    )
+    accept_pending_live_terms!(user)
+
+    get "#{new_user_session_path}/password", params: { email: user.email }
+
+    assert_response :success
+    assert_equal user.email, session[:auth_email]
+    assert_includes response.body, user.email
+    assert_select "input[type='hidden'][name='user[email]'][value='#{user.email}']"
+    assert_select "input[type='password'][name='user[password]']"
+    assert_select "button", text: I18n.t("recording_studio_user.sessions.email_sign_in_code")
+
+    post user_session_code_path, params: { user: { email: user.email } }
+    assert_redirected_to verify_user_session_path
+    follow_redirect!
+    assert_response :success
+    assert_select "input[name='code']"
+
+    get "#{new_user_session_path}/password", params: { email: user.email }
+    post user_session_path, params: { user: { email: user.email, password: "Password123!" } }
+    assert_redirected_to root_path
+    assert_equal user.id, session["warden.user.user.key"]&.dig(0, 0)
+  end
+
+  test "password sign in query email replaces a different pending email" do
+    get "#{new_user_session_path}/password", params: { email: "first@example.com" }
+    assert_response :success
+    assert_equal "first@example.com", session[:auth_email]
+
+    get "#{new_user_session_path}/password", params: { email: "second@example.com" }
+    assert_response :success
+    assert_equal "second@example.com", session[:auth_email]
+    assert_includes response.body, "second@example.com"
+    refute_includes response.body, "first@example.com"
+  end
+
+  test "password sign in rejects a missing or invalid email query" do
+    get "#{new_user_session_path}/password", params: { email: "not-an-email" }
+    assert_redirected_to "#{new_user_session_path}/email"
+
+    get "#{new_user_session_path}/password"
     assert_redirected_to "#{new_user_session_path}/email"
   end
 
