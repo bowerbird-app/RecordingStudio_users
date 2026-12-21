@@ -24,7 +24,7 @@ module RecordingStudioUser
     BOOLEAN_SETTINGS = %i[
       require_password_confirmation otp_enabled otp_registration_enabled
       email_change_enabled password_change_enabled remember_me_on_sign_in
-      profile_phone_enabled
+      profile_phone_enabled impersonation_enabled
     ].freeze
     DURATION_SETTINGS = %i[
       otp_expires_in otp_resend_cooldown unconfirmed_user_retention
@@ -74,7 +74,8 @@ module RecordingStudioUser
       password_reset_ip_limit: 10,
       password_reset_period: 15.minutes,
       minimum_password_length: 12,
-      profile_phone_enabled: false
+      profile_phone_enabled: false,
+      impersonation_enabled: false
     }.freeze
 
     attr_accessor :user_class_name, :auth_site_root_resolver, :after_auth_path
@@ -85,7 +86,10 @@ module RecordingStudioUser
       :auth_body_start_partial,
       :signup_notice_partials,
       :popup_opener_origins,
-      :sign_up_variants
+      :sign_up_variants,
+      :on_impersonation_start,
+      :on_impersonation_stop,
+      :after_impersonate_path
     )
 
     BOOLEAN_SETTINGS.each do |setting|
@@ -130,15 +134,28 @@ module RecordingStudioUser
 
     def initialize
       DEFAULTS.each { |setting, value| instance_variable_set("@#{setting}", value) }
-      @login_title = nil
-      @auth_body_start_partial = nil
-      @signup_notice_partials = []
-      @omniauth_providers = {}
-      @auth_site_root_resolver = nil
-      @after_auth_path = nil
-      @after_registration_hooks = []
-      @popup_opener_origins = []
-      assign_sign_up_variants(empty_sign_up_variants)
+      assign_auth_defaults
+      assign_impersonation_defaults
+    end
+
+    def after_impersonate_path=(value)
+      @after_impersonate_path = value.nil? ? "/" : cast_impersonation_path(value)
+    end
+
+    def after_stop_impersonating_path
+      @after_stop_impersonating_path || RecordingStudioUser::Impersonation.default_stop_path
+    end
+
+    def after_stop_impersonating_path=(value)
+      @after_stop_impersonating_path = value.nil? ? nil : cast_impersonation_path(value)
+    end
+
+    def on_impersonation_start=(value)
+      @on_impersonation_start = cast_impersonation_hook(value)
+    end
+
+    def on_impersonation_stop=(value)
+      @on_impersonation_stop = cast_impersonation_hook(value)
     end
 
     # Register a host callback that runs after a successful sign-up (password,
@@ -410,6 +427,41 @@ module RecordingStudioUser
       return if value.positive?
 
       raise ArgumentError, "#{name} must be positive"
+    end
+
+    def assign_auth_defaults
+      @login_title = nil
+      @auth_body_start_partial = nil
+      @signup_notice_partials = []
+      @omniauth_providers = {}
+      @auth_site_root_resolver = nil
+      @after_auth_path = nil
+      @after_registration_hooks = []
+      @popup_opener_origins = []
+      assign_sign_up_variants(empty_sign_up_variants)
+    end
+
+    def assign_impersonation_defaults
+      @after_impersonate_path = "/"
+      @after_stop_impersonating_path = nil
+      @on_impersonation_start = nil
+      @on_impersonation_stop = nil
+    end
+
+    def cast_impersonation_path(value)
+      return value if value.respond_to?(:call)
+
+      path = RecordingStudioUser::ReturnTo.accept(value.to_s)
+      return path if path
+
+      raise ArgumentError, "impersonation redirect must be an internal path"
+    end
+
+    def cast_impersonation_hook(value)
+      return if value.nil?
+      return value if value.respond_to?(:call)
+
+      raise ArgumentError, "impersonation hook must be callable"
     end
 
     def compile_sign_up_variants(value)

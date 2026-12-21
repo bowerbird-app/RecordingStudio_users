@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.57.0] - 2026-12-21
+
+### Added
+
+- Opt-in admin impersonation via `pretender` `~> 1.0`. `config.impersonation_enabled` defaults to `false`. A site admin in AdminRoot can start from the Users screen. `current_user` becomes the other person and `true_user` stays the admin. Stop works from any screen. Signing out clears the impersonation session. `recording_studio_user_impersonation_banner` shows who is being viewed and a **Stop impersonating** button.
+- The Users screen search field matches email and profile name, ignoring case.
+
+### Upgrade notes
+
+- Bump to `0.57.0`. No migration. Sign-in, sessions, and accounts are unchanged until a host sets `config.impersonation_enabled = true`.
+- Add `pretender` `~> 1.0` (the gemspec already depends on it).
+- Translate `recording_studio_user.admin.impersonation`.
+- Call `recording_studio_user_impersonation_banner` in the layout that should show the banner.
+- `after_impersonate_path` and `after_stop_impersonating_path` accept an internal path or a callable. External URLs are rejected.
+- `on_impersonation_start` and `on_impersonation_stop` receive `true_user:`, `impersonated_user:`, and `controller:`. Use them for `AdminAuditLog`. `RecordingStudioRootSwitchable::Selection` is per actor, so clear a session-cached root only if the host stores one.
+
 ## [0.56.1] - 2026-12-21
 
 ### Changed

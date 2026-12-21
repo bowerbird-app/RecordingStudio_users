@@ -1,5 +1,29 @@
 # Upgrading
 
+## 0.57.0
+
+Bump to `0.57.0`. No Users migration. Sign-in, sessions, and accounts stay as they are until impersonation is turned on.
+
+`config.impersonation_enabled` defaults to `false`. Set it to `true` when a site admin should view the app as someone else. The Users screen then shows **Impersonate** on other people. The admin must be signed in, inside AdminRoot, and allowed at site blast radius. Self-impersonation and a second impersonation are refused. Start redirects to `after_impersonate_path` (default `/`). Stop redirects to `after_stop_impersonating_path` (default the Admin Users screen). Both settings accept an internal path or a callable `(person, controller)`. An external URL is rejected and the session is left unchanged.
+
+```ruby
+config.impersonation_enabled = true
+config.on_impersonation_start = lambda do |true_user:, impersonated_user:, controller:|
+  controller.session.delete(:cached_root_id)
+  AdminAuditLog.record!(actor: true_user, subject: impersonated_user, action: "impersonation.start")
+end
+config.on_impersonation_stop = lambda do |true_user:, impersonated_user:, controller:|
+  controller.session.delete(:cached_root_id)
+  AdminAuditLog.record!(actor: true_user, subject: impersonated_user, action: "impersonation.stop")
+end
+```
+
+`RecordingStudioRootSwitchable::Selection` is stored per actor. The hooks only need to clear a root when the host cached one in the session.
+
+Call `recording_studio_user_impersonation_banner` in the host layout. It renders nothing unless an impersonation is active. Translate `recording_studio_user.admin.impersonation`.
+
+The Users screen search box matches email and profile name, ignoring case. A blank search does not filter.
+
 ## 0.56.1
 
 Bump to `0.56.1`. No Users migration.

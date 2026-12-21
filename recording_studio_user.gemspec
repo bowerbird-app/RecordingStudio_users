@@ -31,6 +31,7 @@ Gem::Specification.new do |spec|
   spec.add_dependency "omniauth-linkedin-openid", "~> 1.0"
   spec.add_dependency "omniauth-microsoft_graph", "~> 2.0"
   spec.add_dependency "omniauth-rails_csrf_protection", "~> 2.0"
+  spec.add_dependency "pretender", "~> 1.0"
   spec.add_dependency "rails", "~> 8.1.0"
   spec.add_dependency "recording_studio", ">= 7.1", "< 8.0"
   spec.add_dependency "recording_studio_accessible", ">= 0.64.0", "< 1"

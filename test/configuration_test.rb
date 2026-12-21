@@ -49,6 +49,45 @@ class ConfigurationTest < Minitest::Test
     assert_equal 12, @configuration.minimum_password_length
     refute @configuration.profile_phone_enabled
     refute_predicate @configuration, :profile_phone_enabled?
+    refute @configuration.impersonation_enabled
+    refute_predicate @configuration, :impersonation_enabled?
+    assert_equal "/", @configuration.after_impersonate_path
+    assert_match %r{\A/}, @configuration.after_stop_impersonating_path
+    assert_nil @configuration.on_impersonation_start
+    assert_nil @configuration.on_impersonation_stop
+  end
+
+  def test_impersonation_enabled_casts_booleans
+    @configuration.impersonation_enabled = "true"
+    assert_predicate @configuration, :impersonation_enabled?
+
+    @configuration.impersonation_enabled = "0"
+    refute_predicate @configuration, :impersonation_enabled?
+  end
+
+  def test_impersonation_paths_accept_internal_paths_and_callables
+    destination = ->(person, controller) { [person, controller] }
+    @configuration.after_impersonate_path = "/workspace"
+    @configuration.after_stop_impersonating_path = destination
+
+    assert_equal "/workspace", @configuration.after_impersonate_path
+    assert_equal destination, @configuration.after_stop_impersonating_path
+  end
+
+  def test_impersonation_paths_reject_external_urls
+    assert_raises(ArgumentError) { @configuration.after_impersonate_path = "https://evil.example/phish" }
+    assert_raises(ArgumentError) { @configuration.after_stop_impersonating_path = "//evil.example" }
+    assert_equal "/", @configuration.after_impersonate_path
+  end
+
+  def test_impersonation_hooks_must_be_callable
+    hook = ->(true_user:, impersonated_user:, controller:) { [true_user, impersonated_user, controller] }
+    @configuration.on_impersonation_start = hook
+    @configuration.on_impersonation_stop = nil
+
+    assert_equal hook, @configuration.on_impersonation_start
+    assert_nil @configuration.on_impersonation_stop
+    assert_raises(ArgumentError) { @configuration.on_impersonation_start = "AdminAuditLog" }
   end
 
   def test_profile_phone_enabled_casts_booleans

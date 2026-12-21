@@ -54,6 +54,8 @@ module RecordingStudioUser
       mapper.get path, to: "admin/users#index", as: :admin
       mapper.get "#{path}/invites/new", to: "admin/invites#new", as: :new_admin_invite
       mapper.post "#{path}/invites", to: "admin/invites#create", as: :admin_invites
+      mapper.post "#{path}/impersonations/:user_id", to: "admin/impersonations#create", as: :admin_impersonation
+      mapper.delete "impersonation", to: "admin/impersonations#destroy", as: :impersonation
     end
 
     def draw_auth(mapper)
@@ -97,8 +99,8 @@ module RecordingStudioUser
     end
 
     def signup_code_routes?
-      RecordingStudioUser.config.password_registration_allowed? ||
-        (RecordingStudioUser.config.otp_enabled? && RecordingStudioUser.config.otp_registration_enabled?)
+      config = RecordingStudioUser.config
+      config.password_registration_allowed? || (config.otp_enabled? && config.otp_registration_enabled?)
     end
 
     def draw_session_auth(mapper)
@@ -141,10 +143,8 @@ module RecordingStudioUser
     end
 
     def direct_otp_routes?
-      RecordingStudioUser.config.otp_enabled? && (
-        RecordingStudioUser.config.otp_login_enabled? ||
-        RecordingStudioUser.config.otp_registration_enabled?
-      )
+      config = RecordingStudioUser.config
+      config.otp_enabled? && (config.otp_login_enabled? || config.otp_registration_enabled?)
     end
 
     def draw_password_auth(mapper)

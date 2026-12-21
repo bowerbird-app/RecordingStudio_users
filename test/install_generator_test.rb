@@ -44,6 +44,9 @@ class InstallGeneratorTest < Minitest::Test
     assert_includes initializer, 'config.mount_path = "/recording_studio_users"'
     assert_includes initializer, 'config.profile_route_path = "profile"'
     assert_includes initializer, 'config.admin_route_path = "admin"'
+    assert_includes initializer, "config.impersonation_enabled = false"
+    assert_includes initializer, "recording_studio_user_impersonation_banner"
+    assert_includes initializer, "on_impersonation_start"
   end
 
   def test_generator_source_does_not_create_users_or_devise

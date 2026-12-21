@@ -254,6 +254,11 @@ fr:
         already_has_an_account: Cette adresse a déjà un compte.
         otp_required: Activez la connexion par code à usage unique avant d'inviter quelqu'un.
         email_invalid: Entrez une adresse e-mail valide.
+      impersonation:
+        action: Voir en tant que
+        confirm: Voir l'application avec ce compte ?
+        banner: Vous utilisez le compte de %{name}.
+        stop: Reprendre mon compte
     invite:
       heading: "Vous êtes invité sur %{app_name}"
       intro: Vous avez été invité. Ouvrez la page de connexion et confirmez votre compte avec un code à usage unique.

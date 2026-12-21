@@ -720,7 +720,25 @@ Show sets `content_for :title` to **My Profile**. The default layout draws that 
 
 ## Users administration
 
-The engine still registers a reusable `users` section, a site-level `recording_studio_users` screen, and a compact total-users widget with `RecordingStudioAdmin`. The screen lists name, email, and created-at. It does not add user editing, deletion, impersonation, password operations, or admin/role columns.
+The engine registers a reusable `users` section, a site-level `recording_studio_users` screen, and a compact total-users widget with `RecordingStudioAdmin`. The screen lists name, email, and created-at. Search matches email and profile name, ignoring case. A blank search leaves the list unchanged. The screen does not add user editing, deletion, password operations, or admin/role columns.
+
+Impersonation is off until `config.impersonation_enabled = true`. A site admin inside AdminRoot can choose **Impersonate** on someone else's row. That posts to `/recording_studio_users/admin/impersonations/:user_id`. The admin stays signed in as `true_user`. `current_user` becomes the other person, and the browser leaves `/admin` for `after_impersonate_path` (default `/`). Paths must stay on this host. An external URL is rejected. The admin cannot impersonate themself or start a second impersonation. Turning the flag off hides the action and returns 404 for a new start. Existing sign-in, sessions, and accounts are unchanged. There is no migration.
+
+Stopping does not require AdminRoot, because the admin is in the other person's workspace. `DELETE /recording_studio_users/impersonation` restores the admin and redirects to `after_stop_impersonating_path` (default the Users screen). Signing out clears the impersonation session. Call `recording_studio_user_impersonation_banner` in the host layout. It renders nothing unless impersonation is active. The banner names the person and offers **Stop impersonating**.
+
+`RecordingStudioRootSwitchable::Selection` is stored per actor. Clear a session-cached root in the hooks only if the host keeps one. The same hooks are where a host writes `AdminAuditLog`.
+
+```ruby
+config.impersonation_enabled = true
+config.on_impersonation_start = lambda do |true_user:, impersonated_user:, controller:|
+  controller.session.delete(:cached_root_id)
+  AdminAuditLog.record!(actor: true_user, subject: impersonated_user, action: "impersonation.start")
+end
+config.on_impersonation_stop = lambda do |true_user:, impersonated_user:, controller:|
+  controller.session.delete(:cached_root_id)
+  AdminAuditLog.record!(actor: true_user, subject: impersonated_user, action: "impersonation.stop")
+end
+```
 
 A site admin (`:admin` on the admin root, blast radius `:site`) sees **Invite user** in the page nav. That opens `/recording_studio_users/admin/invites/new`. The form asks for an email and, optionally, a first and last name. Sending it creates an unconfirmed `registered_with: otp` user with a blank password, stores the names in `pending_profile_attributes`, sets `invited_at`, and emails a link to the normal sign-in page. The link fills the email field when the address is a plain single address. It does not submit the form and it does not carry a token. `RecordingStudioUser.access_eligible?` stays false until the person confirms. An address that already has a confirmed account is rejected with "already has an account" and is not emailed or changed. An existing unconfirmed address is reused: `invited_at` moves forward and the invite is sent again. Names on that resend replace the pending profile. A resend with no names leaves the pending profile alone. The write is audited as `recording_studio_user_invites` / `create`.
 

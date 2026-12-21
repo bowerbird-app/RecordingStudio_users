@@ -39,8 +39,12 @@ module RecordingStudioUser
       subtitle "Review sitewide user accounts"
       blast_radius :site
       query { |_context| RecordingStudioUser.config.user_class.order(created_at: :desc) }
+      filter_presentation :inline
       date_range_filter field: :created_at
       filter :group_by, values: %i[day week month], default: :day
+      filter :search,
+             display_label: "Search",
+             apply: ->(relation, term, _context) { RecordingStudioUser::AdminUserLookup.search_users(relation, term) }
 
       chart do
         title "Users over time"
@@ -55,6 +59,13 @@ module RecordingStudioUser
                value: ->(user, _context) { RecordingStudioUser.display_name_for(user) }
         column :email, title: "Email"
         column :created_at, title: "Created at"
+        action :impersonate,
+               text: -> { I18n.t("recording_studio_user.admin.impersonation.action") },
+               url: ->(user, context) { RecordingStudioUser::AdminUserLookup.impersonation_start_path(user, context) },
+               method: :post,
+               confirm: -> { I18n.t("recording_studio_user.admin.impersonation.confirm") },
+               blast_radius: :site,
+               visible_if: ->(user, context) { RecordingStudioUser::AdminUserLookup.impersonation_visible?(user, context) }
       end
       widget "widgets.users.total"
 
@@ -121,8 +132,12 @@ module RecordingStudioUser
       end
 
       def engine_route(context, name)
-        controller = context.controller if context.respond_to?(:controller)
-        routes = controller.main_app if controller.respond_to?(:main_app)
+        return unless context.respond_to?(:controller)
+
+        controller = context.controller
+        return unless controller.respond_to?(:main_app)
+
+        routes = controller.main_app
         proxy = routes.recording_studio_users if routes.respond_to?(:recording_studio_users)
         proxy.public_send(name) if proxy.respond_to?(name)
       end

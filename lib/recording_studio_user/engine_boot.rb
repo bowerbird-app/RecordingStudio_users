@@ -10,6 +10,7 @@ module RecordingStudioUser
         omniauth_helper
         auth_routes_helper
         auth_site_logo_helper
+        impersonation_helper
       ].each do |name|
         require engine_root.join("app/helpers/recording_studio_user/#{name}").to_s
       end
