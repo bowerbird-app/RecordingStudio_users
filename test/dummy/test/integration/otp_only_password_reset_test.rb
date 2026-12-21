@@ -88,18 +88,18 @@ class OtpOnlyPasswordResetTest < ActionDispatch::IntegrationTest
     refute login_code_challenge?(user)
   end
 
-  test "an inactive OTP-only user keeps the neutral reset response and sends no code" do
-    user = confirm_otp_user!("otp-reset-inactive")
+  test "a locked OTP-only user keeps the neutral reset response and sends no code" do
+    user = confirm_otp_user!("otp-reset-locked")
     sign_out :user
+    RecordingStudioUser::SignInLock.create!(user: user, kind: "otp", locked_at: Time.current)
     ActionMailer::Base.deliveries.clear
 
-    with_disabled_email(user.email) do
-      post user_password_path, params: { user: { email: user.email } }
-    end
+    post user_password_path, params: { user: { email: user.email } }
 
     assert_neutral_reset
     assert_empty ActionMailer::Base.deliveries
     refute login_code_challenge?(user)
+    assert RecordingStudioUser::Services::AccountLockout.locked?(user, :otp)
   end
 
   test "a spent password-reset limit keeps the neutral response and sends no OTP" do
@@ -180,22 +180,5 @@ class OtpOnlyPasswordResetTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_user_session_path
     assert_equal I18n.t("devise.passwords.send_instructions"), flash[:notice]
     refute_match(/not found/i, flash[:notice].to_s)
-  end
-
-  def with_disabled_email(email)
-    User.class_eval do
-      alias_method :active_for_authentication_without_test_disable, :active_for_authentication?
-      define_method(:active_for_authentication?) do
-        return false if self.email == email
-
-        active_for_authentication_without_test_disable
-      end
-    end
-    yield
-  ensure
-    User.class_eval do
-      alias_method :active_for_authentication?, :active_for_authentication_without_test_disable
-      remove_method :active_for_authentication_without_test_disable
-    end
   end
 end

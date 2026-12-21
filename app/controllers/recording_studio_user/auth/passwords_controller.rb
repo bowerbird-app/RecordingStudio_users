@@ -103,11 +103,12 @@ module RecordingStudioUser
 
       def active_confirmed_account?(user)
         return false unless user.confirmed? && user.active_for_authentication?
+        return false if RecordingStudioUser::Services::AccountLockout.locked?(user, :otp)
 
         !(user.respond_to?(:access_locked?) && user.access_locked?)
       end
 
-      # Same notice for a known address, an unknown address, an inactive or
+      # Same notice for a known address, an unknown address, a locked or
       # unconfirmed OTP-only account, and a request that is over the limit.
       # Devise.paranoid does not change it, and the response never says the
       # address was not found.

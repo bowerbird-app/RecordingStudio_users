@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Forgot password for an active OTP-only account (registered with a code, no password set) sends a sign-in code, shows **Please sign in with the code that we sent.**, and opens `/users/sign_in/verify` with the address in session. After that code signs them in, they land on the profile password page to set a password. Password accounts, unknown addresses, unconfirmed or inactive OTP-only accounts, and a spent reset or code limit keep the previous reset response.
+- Forgot password for an active OTP-only account (registered with a code, no password set) sends a sign-in code, shows **Please sign in with the code that we sent.**, and opens `/users/sign_in/verify` with the address in session. After that code signs them in, they land on the profile password page to set a password. Password accounts, unknown addresses, unconfirmed or code-locked OTP-only accounts, and a spent reset or code limit keep the previous reset response.
 
 ### Security
 
