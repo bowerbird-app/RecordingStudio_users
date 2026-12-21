@@ -27,7 +27,9 @@ module RecordingStudioUser
       end
 
       def password
-        @email = pending_auth_email
+        email = RecordingStudioUser::AuthEmailPrefill.safe_email(params[:email])
+        store_pending_auth_email!(email) if email.present?
+        @email = email.presence || pending_auth_email
         return if @email.present?
 
         redirect_to auth_sign_in_email_path, alert: start_with_email_alert

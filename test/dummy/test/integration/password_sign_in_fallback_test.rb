@@ -41,6 +41,7 @@ class PasswordSignInFallbackTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_equal user.email, session[:auth_email]
     assert_select "input[type='hidden'][name='user[email]'][value='#{user.email}']"
+    assert_includes response.body, user.email
     assert_select "input[type='password'][name='user[password]']"
     assert_select "a[href='#{new_user_password_path}']",
                   text: I18n.t("recording_studio_user.auth.forgot_password")

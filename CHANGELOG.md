@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Sign-in code verification shows **Use password instead** when `primary_login_type` is `:otp` and `password_change_enabled` is true. The control opens `/users/sign_in/password` and keeps the pending email in session. Sign-up verification is unchanged. Hosts that leave `password_change_enabled` false do not show the link.
+- `/users/sign_in/password?email=` accepts a plain address, stores it as the pending sign-in email, and shows that address under the title. A missing or invalid `email` still starts from the email screen when no pending email is in session.
 
 ### Upgrade notes
 
