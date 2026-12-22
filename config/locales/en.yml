@@ -229,6 +229,13 @@ en:
       creation_disabled: Account creation from this provider is disabled
       email_required: Email is required from the provider
       email_not_verified: Email was not verified by the provider
+    notifications:
+      new_user_registration:
+        label: New registration
+        description: Notifies admins when a new user registers.
+        title: New registration
+        body: "%{user} registered."
+        trigger: Sent when a new user account is created.
     admin:
       invites:
         title: Invite user

@@ -21,6 +21,7 @@ module RecordingStudioUser
       ActiveRecord.after_all_transactions_commit do
         ActiveSupport::Notifications.instrument(EVENT, payload)
         AfterRegistration.run!(user_id: user_id, method: method, source: source)
+        RegistrationNotifications.notify!(user_id: user_id)
       end
     end
   end

@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.58.0] - 2026-12-22
+
+### Added
+
+- When `recording_studio_notifications` 0.32.0 or newer is installed, a completed password, OTP, OAuth, invite, or email-proof registration sends the optional admin notice `new_user_registration`. Admins choose channels and cadence, or turn it off. The notice links to the Users admin screen when Admin is mounted. Hosts without Notifications, or without an AdminRoot, skip the notice. A delivery failure does not undo the new account.
+
+### Changed
+
+- Runtime Admin requirement is `>= 2.34.0`, `< 3`. Development and dummy pin Admin `v2.34.0`. Dummy pins notifications `v0.32.0`. Dummy pins Terms and Conditions `v0.28.3` so Admin screen widgets keep rendering.
+
+### Upgrade notes
+
+- Bump to `0.58.0`. No Users migration.
+- Install Admin `2.34.0` or newer.
+- To send the new-registration notice, install `recording_studio_notifications` `0.32.0` or newer and keep an AdminRoot that Accessible can resolve. Translate `recording_studio_user.notifications.new_user_registration`.
+- Sign-in, sessions, and existing accounts are unchanged. `create_user!` and the operations create API still do not send this notice.
+
 ## [0.57.1] - 2026-12-22
 
 ### Changed

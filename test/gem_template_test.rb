@@ -4,7 +4,7 @@ require "test_helper"
 
 class RecordingStudioUserTest < Minitest::Test
   def test_version_and_engine_exist
-    assert_equal "0.57.1", RecordingStudioUser::VERSION
+    assert_equal "0.58.0", RecordingStudioUser::VERSION
     assert_equal "recording_studio_user/code_sign_in", RecordingStudioUser::CodeSignInToken::PURPOSE
     assert_operator RecordingStudioUser::Services::OpenCodeSignIn, :<, RecordingStudio::Services::BaseService
     assert_kind_of Class, RecordingStudioUser::Engine
@@ -348,9 +348,9 @@ class RecordingStudioUserTest < Minitest::Test
     [File.expand_path("../Gemfile", __dir__), File.expand_path("dummy/Gemfile", __dir__)].each do |gemfile|
       contents = File.read(gemfile)
 
-      assert_includes contents, 'gem "recording_studio_admin", "~> 2.20"'
+      assert_includes contents, 'gem "recording_studio_admin", "~> 2.34"'
       assert_includes contents, 'github: "bowerbird-app/RecordingStudio_admin"'
-      assert_includes contents, 'tag: "v2.20.0"'
+      assert_includes contents, 'tag: "v2.34.0"'
       refute_includes contents, 'tag: "v2.3.0"'
       assert_includes contents, 'gem "recording_studio_logs", "~> 0.9"'
       assert_includes contents, 'github: "bowerbird-app/RecordingStudio_logs"'
@@ -363,9 +363,9 @@ class RecordingStudioUserTest < Minitest::Test
 
     [File.expand_path("../Gemfile.lock", __dir__), File.expand_path("dummy/Gemfile.lock", __dir__)].each do |lockfile|
       lock = File.read(lockfile)
-      assert_includes lock, "tag: v2.20.0"
-      assert_includes lock, "060c1f40714d76e78aef0251cae3e5056cf0a663"
-      assert_includes lock, "recording_studio_admin (2.20.0)"
+      assert_includes lock, "tag: v2.34.0"
+      assert_includes lock, "3a6948c73c35ceb3669e69ea8105f9bb7d8b7537"
+      assert_includes lock, "recording_studio_admin (2.34.0)"
       refute_includes lock, "recording_studio_admin (2.3.0)"
       assert_includes lock, "tag: v0.9.0"
       assert_includes lock, "bd39e2691f888af2d9a317553cd892a1b92428d1"
@@ -384,21 +384,26 @@ class RecordingStudioUserTest < Minitest::Test
 
     gemspec = File.read(File.expand_path("../recording_studio_user.gemspec", __dir__))
     assert_includes gemspec, '"flat_pack", ">= 0.5.13"'
-    assert_includes gemspec, '"recording_studio_admin", ">= 2.16.0", "< 3"'
+    assert_includes gemspec, '"recording_studio_admin", ">= 2.34.0", "< 3"'
   end
 
-  def test_dummy_gemfile_pins_notifications_v0250_tag
+  def test_dummy_gemfile_pins_notifications_v0320_tag
     gemfile = File.read(File.expand_path("dummy/Gemfile", __dir__))
     lock = File.read(File.expand_path("dummy/Gemfile.lock", __dir__))
+    root_gemfile = File.read(File.expand_path("../Gemfile", __dir__))
+    root_lock = File.read(File.expand_path("../Gemfile.lock", __dir__))
 
-    assert_includes gemfile, 'gem "recording_studio_notifications", "~> 0.25"'
+    assert_includes gemfile, 'gem "recording_studio_notifications", "~> 0.32"'
     assert_includes gemfile, 'github: "bowerbird-app/RecordingStudio_notifications"'
-    assert_includes gemfile, 'tag: "v0.25.0"'
+    assert_includes gemfile, 'tag: "v0.32.0"'
     refute_includes gemfile, 'path: "../../vendor/recording_studio_notifications"'
     assert_includes lock, "remote: https://github.com/bowerbird-app/RecordingStudio_notifications.git"
-    assert_includes lock, "tag: v0.25.0"
-    assert_includes lock, "be1bf1a4b6e2929b3ba8133004b2e5eef5bb926d"
-    assert_includes lock, "recording_studio_notifications (0.25.0)"
+    assert_includes lock, "tag: v0.32.0"
+    assert_includes lock, "e75dfe42fb16fb46c214aad73911da4b30ad2c56"
+    assert_includes lock, "recording_studio_notifications (0.32.0)"
+    assert_includes root_gemfile, 'gem "recording_studio_notifications", "~> 0.32"'
+    assert_includes root_gemfile, 'tag: "v0.32.0"'
+    assert_includes root_lock, "recording_studio_notifications (0.32.0)"
   end
 
   def test_ci_uses_recording_studio_user_test_database

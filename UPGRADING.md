@@ -1,5 +1,13 @@
 # Upgrading
 
+## 0.58.0
+
+Bump to `0.58.0`. No Users migration. Install Admin `2.34.0` or newer.
+
+A completed sign-up can notify admins. That notice needs `recording_studio_notifications` `0.32.0` or newer. Without that gem, or without an AdminRoot, sign-up stays the same and no notice is written. Admins pick channels and cadence in notification settings, or turn the notice off. Translate `recording_studio_user.notifications.new_user_registration`.
+
+The notice fires after password, OTP, OAuth, invite, and email-proof registration complete. Profile edits and `create_user!` do not send it. A notice failure does not roll back the new account.
+
 ## 0.57.1
 
 Bump to `0.57.1`. No Users migration.

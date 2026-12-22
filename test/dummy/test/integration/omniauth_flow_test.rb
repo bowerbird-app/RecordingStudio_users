@@ -112,6 +112,8 @@ class OmniauthFlowTest < ActionDispatch::IntegrationTest
     )
     uid = "returning-#{SecureRandom.hex(4)}"
     user.identities.create!(provider: "google_oauth2", uid: uid, email: user.email)
+    # create_user! skips signup, so dummy live Terms still gate this returning sign-in.
+    accept_pending_live_terms!(user)
     mock_provider_auth!(
       :google_oauth2,
       uid: uid,

@@ -70,6 +70,10 @@ module RecordingStudioUser
       end
     end
 
+    initializer "recording_studio_user.registration_notifications" do
+      config.to_prepare { RecordingStudioUser::RegistrationNotifications.register! }
+    end
+
     initializer "recording_studio_user.api" do
       config.to_prepare { RecordingStudioUser::Api.register! }
     end
