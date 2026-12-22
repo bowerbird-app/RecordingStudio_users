@@ -4,7 +4,7 @@ require "test_helper"
 
 class RecordingStudioUserTest < Minitest::Test
   def test_version_and_engine_exist
-    assert_equal "0.57.0", RecordingStudioUser::VERSION
+    assert_equal "0.57.1", RecordingStudioUser::VERSION
     assert_equal "recording_studio_user/code_sign_in", RecordingStudioUser::CodeSignInToken::PURPOSE
     assert_operator RecordingStudioUser::Services::OpenCodeSignIn, :<, RecordingStudio::Services::BaseService
     assert_kind_of Class, RecordingStudioUser::Engine
@@ -98,7 +98,8 @@ class RecordingStudioUserTest < Minitest::Test
 
     show = profile_views.first
     edit = profile_views.last
-    refute_includes show, "flat_pack_page_nav"
+    assert_includes show, "flat_pack_page_nav"
+    refute_includes show, "with_back"
     assert_includes edit, "flat_pack_page_nav"
     assert_includes edit, "with_back"
     assert_includes edit, "profile_path"

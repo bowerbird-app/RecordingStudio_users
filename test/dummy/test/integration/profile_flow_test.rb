@@ -67,7 +67,8 @@ class ProfileFlowTest < ActionDispatch::IntegrationTest
     get profile
 
     assert_response :success
-    assert_select "nav.flat-pack-page-nav", count: 0
+    assert_select "nav.flat-pack-page-nav", count: 1
+    assert_select %(nav.flat-pack-page-nav button[aria-label="Go back"]), count: 1
     assert_select "[aria-label=Close]", count: 0
     assert_select %(a[href="#{recording_studio_users.edit_profile_path}"]), text: "Edit"
 

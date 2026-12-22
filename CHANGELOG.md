@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.57.1] - 2026-12-22
+
+### Changed
+
+- My Profile (`/recording_studio_users/profile`) draws FlatPack's default history Back button on the left via `flat_pack_page_nav(round: true, style: :default)`. Right-hand **Edit** / **Change email** / **Change password** / **Sign-in methods** stay on `register_page_nav`. There is still no Close X (`anchor_href` is not passed).
+
+### Upgrade notes
+
+- Bump to `0.57.1`. No migration.
+- Hosts that override `profiles/show.html.erb` and want the same chrome should call `flat_pack_page_nav(round: true, style: :default)` without `anchor_href`.
+
 ## [0.57.0] - 2026-12-21
 
 ### Added
