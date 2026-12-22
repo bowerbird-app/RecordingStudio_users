@@ -1,5 +1,11 @@
 # Upgrading
 
+## 0.57.1
+
+Bump to `0.57.1`. No Users migration.
+
+My Profile draws FlatPack's default history Back button on the left. Right-hand actions are unchanged. There is still no Close X. Hosts that override `profiles/show.html.erb` should call `flat_pack_page_nav(round: true, style: :default)` without `anchor_href` if they want the same chrome.
+
 ## 0.57.0
 
 Bump to `0.57.0`. No Users migration. Sign-in, sessions, and accounts stay as they are until impersonation is turned on.
