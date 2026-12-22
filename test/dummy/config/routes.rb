@@ -18,7 +18,7 @@ Rails.application.routes.draw do
   mount RecordingStudioRootSwitchable::Engine, at: "/recording_studio_root_switchable"
   mount RecordingStudioTermsAndConditions::Engine, at: "/recording_studio_terms_and_conditions"
   mount RecordingStudioPublishable::Engine, at: "/", as: :recording_studio_publishable
-  recording_studio_admin_for :admin, at: "/admin", root_section: :site_settings
+  recording_studio_admin_for :admin, at: "/admin"
   mount RecordingStudioUser::Engine => RecordingStudioUser.config.mount_path, as: :recording_studio_users
   mount RecordingStudioNotificationsPush::Engine, at: "/notifications/push"
   mount RecordingStudioNotifications::Engine, at: "/notifications"
