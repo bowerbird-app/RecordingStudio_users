@@ -13,16 +13,20 @@ module RecordingStudioUser
         new(...).call
       end
 
-      def initialize(challenge_id:, code:, purpose:, session:, after_success: nil)
+      BINDINGS = %i[session presented].freeze
+
+      def initialize(challenge_id:, code:, purpose:, session:, after_success: nil, binding: :session)
         @challenge_id = challenge_id
         @code = code.to_s.strip
         @purpose = purpose.to_s
         @session = session
         @after_success = after_success
+        @binding = binding.to_sym
+        raise ArgumentError, "unknown binding" unless BINDINGS.include?(@binding)
       end
 
       def call
-        return failure(:session_mismatch) unless session_challenge_matches?
+        return failure(:session_mismatch) unless challenge_binding_matches?
 
         result, lock = OtpChallenge.transaction { consume_challenge }
         AccountLockout.deliver!(lock)
@@ -72,7 +76,10 @@ module RecordingStudioUser
         nil
       end
 
-      def session_challenge_matches?
+      def challenge_binding_matches?
+        return true if @binding == :presented
+        return false unless @session.respond_to?(:[])
+
         @session[:otp_challenge_id].to_s == @challenge_id.to_s &&
           @session[:otp_purpose].to_s == @purpose
       end

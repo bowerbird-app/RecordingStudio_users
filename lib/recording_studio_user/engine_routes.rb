@@ -41,6 +41,7 @@ module RecordingStudioUser
       draw_profile(mapper)
       draw_admin(mapper)
       draw_auth(mapper)
+      HeadlessRoutes.draw(mapper)
     end
 
     def draw_otp_codes(mapper)
@@ -152,6 +153,19 @@ module RecordingStudioUser
       mapper.get "password/edit", to: "passwords#edit", as: :edit_password
       mapper.post "password", to: "passwords#create", as: :password
       mapper.match "password", to: "passwords#update", via: %i[put patch]
+    end
+  end
+
+  module HeadlessRoutes
+    module_function
+
+    def draw(mapper)
+      return unless RecordingStudioUser.config.headless_registration_enabled?
+
+      mapper.scope path: "headless", module: :headless, defaults: { format: :json } do
+        mapper.post "registrations", to: "registrations#create"
+        mapper.post "registrations/verify", to: "registrations#verify"
+      end
     end
   end
 end
