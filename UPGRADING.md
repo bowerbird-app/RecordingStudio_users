@@ -1,5 +1,11 @@
 # Upgrading
 
+## 0.59.0
+
+Bump to `0.59.0`. No Users migration.
+
+`config.headless_registration_enabled` defaults to `false`. Set it to `true` only when a CLI or agent should register with two JSON requests. OTP registration must already be on. The start path is `POST {mount_path}/headless/registrations`. The verify path is `POST {mount_path}/headless/registrations/verify`. Both require `Content-Type: application/json`. Success returns `{ "status": "registered" }` and does not create a browser session. Invited people still finish in the browser. Sign-in, sessions, and existing accounts are unchanged.
+
 ## 0.58.0
 
 Bump to `0.58.0`. No Users migration. Install Admin `2.34.0` or newer.

@@ -24,7 +24,7 @@ module RecordingStudioUser
     BOOLEAN_SETTINGS = %i[
       require_password_confirmation otp_enabled otp_registration_enabled
       email_change_enabled password_change_enabled remember_me_on_sign_in
-      profile_phone_enabled impersonation_enabled
+      profile_phone_enabled impersonation_enabled headless_registration_enabled
     ].freeze
     DURATION_SETTINGS = %i[
       otp_expires_in otp_resend_cooldown unconfirmed_user_retention
@@ -75,7 +75,8 @@ module RecordingStudioUser
       password_reset_period: 15.minutes,
       minimum_password_length: 12,
       profile_phone_enabled: false,
-      impersonation_enabled: false
+      impersonation_enabled: false,
+      headless_registration_enabled: false
     }.freeze
 
     attr_accessor :user_class_name, :auth_site_root_resolver, :after_auth_path
@@ -255,6 +256,10 @@ module RecordingStudioUser
     def sign_in_code_allowed?
       password_registration_allowed? ||
         (otp_enabled? && (otp_login_enabled? || otp_registration_enabled?))
+    end
+
+    def headless_registration_active?
+      headless_registration_enabled? && otp_enabled? && otp_registration_enabled?
     end
 
     def password_sign_in_fallback_allowed?

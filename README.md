@@ -322,6 +322,44 @@ The code page shows the code field, a masked address, resend, and a link back to
 
 An existing person gets a sign-in code only when `otp_enabled?` and `otp_login_enabled?` are on. A new address creates an account only when `otp_enabled?` and `otp_registration_enabled?` are on. `after_registration` runs for that new account. Otherwise nothing is sent and no account is created. The redirect and the notice stay the same either way. Rate limits match the other code requests, per email and per IP. The route is absent when one-time codes are off.
 
+## Register with a code over JSON
+
+Programmatic clients can create an OTP account without a browser session. The routes stay off until `config.headless_registration_enabled = true`. They also need `otp_enabled` and `otp_registration_enabled`. Invites stay on the browser sign-in path.
+
+```ruby
+RecordingStudioUser.configure do |config|
+  config.otp_enabled = true
+  config.otp_registration_enabled = true
+  config.headless_registration_enabled = true
+end
+```
+
+Send `Content-Type: application/json`. A missing or other type returns `415`. The mount path below is the default `/recording_studio_users`.
+
+```bash
+curl -sS -X POST "$HOST/recording_studio_users/headless/registrations" \
+  -H "Content-Type: application/json" \
+  -d '{"email":"ada@example.com"}'
+```
+
+```json
+{ "status": "verification_required", "challenge_id": "3b1e0c2a-7d44-4f0a-9c1b-2f6a8d9e0b11", "expires_in": 600 }
+```
+
+A confirmed, invited, disabled, locked, or unfinished password address gets that same `200` body. The `challenge_id` is then a decoy, and no code is emailed. A blank or invalid email returns `422`. A second start for the same address waits for `otp_resend_cooldown` and otherwise returns `429`. Calling start again after the cooldown revokes the previous challenge.
+
+```bash
+curl -sS -X POST "$HOST/recording_studio_users/headless/registrations/verify" \
+  -H "Content-Type: application/json" \
+  -d '{"challenge_id":"3b1e0c2a-7d44-4f0a-9c1b-2f6a8d9e0b11","code":"123456"}'
+```
+
+```json
+{ "status": "registered" }
+```
+
+A wrong, expired, revoked, consumed, or unknown code returns `422` with `{ "error": "verification_failed" }`. Success confirms the user, creates the Profile, and fires `after_registration` plus `registration.completed.recording_studio_user` once. The response sets no session cookie. The client signs in afterwards with the normal OTP or password flow.
+
 ## Pass a signup source
 
 A sibling gem can record where a new account came from. Call one of the two methods below from server-side Ruby. This gem stores the hash in the session and copies it onto `registration.completed.recording_studio_user` when the account is created. It never reads `source` from a form, a query string, `POST` `auth/otp/start`, or an OAuth start URL.
@@ -629,6 +667,7 @@ RecordingStudioUser.configure do |config|
   # With primary OTP login, password_change_enabled also shows
   # "Use password instead" on the sign-in code screen.
   # config.password_change_enabled = true
+  # config.headless_registration_enabled = true
 end
 ```
 

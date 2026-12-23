@@ -84,6 +84,7 @@ class PhoneTest < Minitest::Test
 
     assert_includes engine, "phone_number"
     assert_match(/filter_parameters \+= %i\[[^\]]*\bphone_number\b/m, engine)
+    assert_match(/filter_parameters \+= %i\[[^\]]*\bchallenge_id\b/m, engine)
   end
 
   private

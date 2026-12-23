@@ -51,10 +51,26 @@ class ConfigurationTest < Minitest::Test
     refute_predicate @configuration, :profile_phone_enabled?
     refute @configuration.impersonation_enabled
     refute_predicate @configuration, :impersonation_enabled?
+    refute @configuration.headless_registration_enabled
+    refute_predicate @configuration, :headless_registration_enabled?
+    refute_predicate @configuration, :headless_registration_active?
     assert_equal "/", @configuration.after_impersonate_path
     assert_match %r{\A/}, @configuration.after_stop_impersonating_path
     assert_nil @configuration.on_impersonation_start
     assert_nil @configuration.on_impersonation_stop
+  end
+
+  def test_headless_registration_stays_off_until_otp_registration_is_on
+    refute_predicate @configuration, :headless_registration_active?
+
+    @configuration.headless_registration_enabled = true
+    refute_predicate @configuration, :headless_registration_active?
+
+    @configuration.otp_enabled = true
+    assert_predicate @configuration, :headless_registration_active?
+
+    @configuration.otp_registration_enabled = false
+    refute_predicate @configuration, :headless_registration_active?
   end
 
   def test_impersonation_enabled_casts_booleans

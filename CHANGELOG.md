@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.59.0] - 2026-12-23
+
+### Added
+
+- Opt-in headless OTP registration. `config.headless_registration_enabled` defaults to `false`. When that flag, `otp_enabled`, and `otp_registration_enabled` are on, `POST {mount_path}/headless/registrations` and `POST {mount_path}/headless/registrations/verify` accept JSON, reuse the existing OTP registration lifecycle, and return JSON. The start response is the same for a new address and for an address that cannot register. Verify failures share one `422`. Success confirms the user and creates the Profile. It does not sign the client in.
+
+### Upgrade notes
+
+- Bump to `0.59.0`. No Users migration.
+- Leave `headless_registration_enabled` false unless a CLI or agent must register without a browser. Turning it on also needs OTP registration.
+- Browser sign-in, sessions, invites, password signup, and existing accounts stay as they are.
+
 ## [0.58.0] - 2026-12-22
 
 ### Added
