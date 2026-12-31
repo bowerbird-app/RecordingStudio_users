@@ -395,8 +395,8 @@ class UsersMcpMetricsTest < ActiveSupport::TestCase
       arguments: { "filters" => {} },
       access_grant: @viewer_grant
     )
-    assert_equal "Unknown argument group_by", grouped.dig(:content, 0, :text)
-    assert_equal "Unknown argument filters", filtered.dig(:content, 0, :text)
+    assert_equal "Unknown argument group_by. Send a support ticket about this problem?", grouped.dig(:content, 0, :text)
+    assert_equal "Unknown argument filters. Send a support ticket about this problem?", filtered.dig(:content, 0, :text)
   end
 
   private
@@ -446,8 +446,7 @@ class UsersMcpMetricsTest < ActiveSupport::TestCase
       access_point_recording: access_point,
       manager_actor: @staff,
       role: role,
-      name: "#{name} #{SecureRandom.hex(4)}",
-      api: :operations
+      name: "#{name} #{SecureRandom.hex(4)}"
     )
     raise result.error unless result.success?
 

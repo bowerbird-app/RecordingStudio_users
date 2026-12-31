@@ -107,6 +107,6 @@ class AuthLayoutTest < ActionDispatch::IntegrationTest
     alert = I18n.t("recording_studio_user.auth.email_or_password_mismatch")
     assert_equal alert, flash[:alert]
     assert_includes response.body, alert
-    assert_select "[role='alert']", text: alert
+    assert_select "[role='status']", text: alert
   end
 end

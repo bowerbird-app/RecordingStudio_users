@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.60.0] - 2026-12-31
+
+### Changed
+
+- Development and dummy Gemfiles pin Recording Studio `v7.17.0`, FlatPack `v0.5.42`, Accessible `v0.71.0`, Admin `v2.35.0`, API `v1.34.0`, Attachable `v0.50.0`, Cache `v0.11.0`, Icons `v0.6.0`, Logs `v0.10.0`, Metrics `v0.12.0`, Moveable `v6.2.0`, Notifications `v0.33.0`, Orderable `v0.13.0`, and Trashable `v1.4.0`. Dummy also pins Notifications Email `v0.9.0` (`~> 0.9`), Notifications Push `v0.13.0` (`~> 0.13`), Site Settings `v0.7.1` (`~> 0.7`), Terms and Conditions `v0.36.0` (`~> 0.36`), Publishable `v1.19.0`, Root Switchable `v0.23.0`, OAuth `v0.30.0` (`~> 0.30`), and MCP `v0.58.0` (`~> 0.58`). These pins are development and test dependencies. Gemspec runtime floors are unchanged, so host runtime ranges do not change.
+- Dummy API initializer sets `config.root_type` (`Workspace` on the public API, `AdminRoot` on operations) and drops `api_management_authorization_required` for API 1.26. Dummy installs Admin home widgets, Trashable `trash_root` and retention tables, Orderable position, MCP usage and event-delivery tables, and Publishable `first_published_at`.
+- Security: lockfile-only dependency updates (root: debug 1.11.1 → 1.13.3, nokogiri 1.19.7 → 1.20.0, puma 8.1.3 → 8.2.1, rdoc 8.1.0 → 8.2.0, simplecov 1.3.2 → 1.3.3; dummy: bootsnap 1.26.1 → 1.27.1, debug 1.11.1 → 1.13.3, kamal 2.12.0 → 2.13.0, nokogiri 1.19.7 → 1.20.0, puma 8.1.3 → 8.2.1, rdoc 8.1.0 → 8.2.0).
+
+### Upgrade notes
+
+- Bump to `0.60.0`. No Users migration.
+- Gemspec floors stay the same. Hosts that follow the development GitHub tags should move to the pins above.
+
 ## [0.59.0] - 2026-12-23
 
 ### Added

@@ -806,8 +806,7 @@ class UsersOperationsApiTest < ActionDispatch::IntegrationTest
       access_point_recording: access_point,
       manager_actor: actor,
       role: role,
-      name: name,
-      api: api
+      name: name
     )
     raise result.error unless result.success?
 

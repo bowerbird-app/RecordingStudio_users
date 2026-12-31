@@ -31,7 +31,8 @@ RecordingStudio.configure do |config|
     "RecordingStudioTermsAndConditions::Terms",
     "RecordingStudioTermsAndConditions::Section",
     "RecordingStudioTermsAndConditions::Clause",
-    "RecordingStudioPublishable::Publishable"
+    "RecordingStudioPublishable::Publishable",
+    "AdminHomeWidget"
   ]
   config.recordable_types += [
     "RecordingStudio::Access",

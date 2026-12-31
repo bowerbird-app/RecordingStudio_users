@@ -1,5 +1,9 @@
 # Upgrading
 
+## 0.60.0
+
+Bump to `0.60.0`. No Users migration. Development and dummy GitHub tags move to the current Recording Studio gem releases, including Recording Studio `v7.17.0` and FlatPack `v0.5.42`. Gemspec runtime floors stay the same.
+
 ## 0.59.0
 
 Bump to `0.59.0`. No Users migration.
