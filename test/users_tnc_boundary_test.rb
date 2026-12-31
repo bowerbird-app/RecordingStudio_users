@@ -37,23 +37,24 @@ class UsersTncBoundaryTest < Minitest::Test
     dummy_gemfile = File.read(File.expand_path("dummy/Gemfile", __dir__))
     dummy_lock = File.read(File.expand_path("dummy/Gemfile.lock", __dir__))
 
+    assert_includes dummy_gemfile, 'gem "recording_studio_terms_and_conditions", "~> 0.36"'
     assert_includes dummy_gemfile, 'github: "bowerbird-app/RecordingStudio_terms_and_conditions"'
-    assert_includes dummy_gemfile, 'tag: "v0.28.3"'
+    assert_includes dummy_gemfile, 'tag: "v0.36.0"'
     assert_includes dummy_gemfile, 'gem "recording_studio_publishable", "~> 1.5"'
     assert_includes dummy_gemfile, 'github: "bowerbird-app/RecordingStudio_publishable"'
-    assert_includes dummy_gemfile, 'tag: "v1.5.0"'
-    assert_includes dummy_gemfile, 'gem "flat_pack", "~> 0.5", github: "bowerbird-app/flatpack", tag: "v0.5.13"'
+    assert_includes dummy_gemfile, 'tag: "v1.19.0"'
+    assert_includes dummy_gemfile, 'gem "flat_pack", "~> 0.5", github: "bowerbird-app/flatpack", tag: "v0.5.42"'
     refute_match(/recording_studio_terms_and_conditions.*ref:/, dummy_gemfile)
-    assert_includes dummy_lock, "tag: v0.28.3"
-    assert_includes dummy_lock, "recording_studio_terms_and_conditions (0.28.3)"
-    assert_includes dummy_lock, "2783d422474a5b4e44a92ef8d6e41e894bac484d"
-    assert_includes dummy_lock, "tag: v1.5.0"
-    assert_includes dummy_lock, "recording_studio_publishable (1.5.0)"
-    assert_includes dummy_lock, "d505827b5ea2eeabafd9101392e9c8c7523f22b9"
+    assert_includes dummy_lock, "tag: v0.36.0"
+    assert_includes dummy_lock, "recording_studio_terms_and_conditions (0.36.0)"
+    assert_includes dummy_lock, "f6915ad5348f78ee8a7e575a90e6df0317aca4b7"
+    assert_includes dummy_lock, "tag: v1.19.0"
+    assert_includes dummy_lock, "recording_studio_publishable (1.19.0)"
+    assert_includes dummy_lock, "83fa4ac58bf315daaab24c22a86cfe694cbcb786"
     refute_includes dummy_lock, "recording_studio_publishable (0.6.0)"
     refute_includes dummy_lock, "recording_studio_publishable (1.1.0)"
     refute_includes dummy_lock, "6e7da3c8a9359dfcde7a177d29a49886f85fdbf8"
-    assert_includes dummy_lock, "flat_pack (0.5.13)"
+    assert_includes dummy_lock, "flat_pack (0.5.42)"
   end
 
   private
